@@ -626,7 +626,9 @@
           <button class="tag-pill" data-tag="最短路">最短路<span class="tag-count">1</span></button>
           <button class="tag-pill" data-tag="博客">博客<span class="tag-count">1</span></button>
           <button class="tag-pill" data-tag="可解释性">可解释性<span class="tag-count">1</span></button>
+          <button class="tag-pill" data-tag="合集">合集<span class="tag-count">1</span></button>
           <button class="tag-pill" data-tag="后门">后门<span class="tag-count">1</span></button>
+          <button class="tag-pill" data-tag="基础知识">基础知识<span class="tag-count">1</span></button>
           <button class="tag-pill" data-tag="多 Agent 编排">多 Agent 编排<span class="tag-count">1</span></button>
           <button class="tag-pill" data-tag="威胁建模">威胁建模<span class="tag-count">1</span></button>
           <button class="tag-pill" data-tag="学习路线">学习路线<span class="tag-count">1</span></button>
@@ -643,6 +645,7 @@
           <button class="tag-pill" data-tag="性能基准">性能基准<span class="tag-count">1</span></button>
           <button class="tag-pill" data-tag="技巧">技巧<span class="tag-count">1</span></button>
           <button class="tag-pill" data-tag="技术调研">技术调研<span class="tag-count">1</span></button>
+          <button class="tag-pill" data-tag="投资">投资<span class="tag-count">1</span></button>
           <button class="tag-pill" data-tag="护栏工程">护栏工程<span class="tag-count">1</span></button>
           <button class="tag-pill" data-tag="推测解码">推测解码<span class="tag-count">1</span></button>
           <button class="tag-pill" data-tag="推理加速">推理加速<span class="tag-count">1</span></button>
@@ -686,13 +689,14 @@
           <button class="tag-pill" data-tag="路径规划">路径规划<span class="tag-count">1</span></button>
           <button class="tag-pill" data-tag="路由">路由<span class="tag-count">1</span></button>
           <button class="tag-pill" data-tag="软件测试">软件测试<span class="tag-count">1</span></button>
+          <button class="tag-pill" data-tag="金融">金融<span class="tag-count">1</span></button>
           <button class="tag-pill" data-tag="高可用">高可用<span class="tag-count">1</span></button>
           <button class="tag-pill" data-tag="高性能计算">高性能计算<span class="tag-count">1</span></button>
       </div>
     </div>
 
     <div class="sidebar-footer">
-      共 182 篇文章
+      共 183 篇文章
     </div>
   </aside>
 
@@ -716,12 +720,23 @@
     <section>
       <div class="section-header">
         <h2>最新文章</h2>
-        <span class="section-count" id="visibleCount">15 / 182</span>
+        <span class="section-count" id="visibleCount">15 / 183</span>
       </div>
 
       <div class="active-filters" id="activeFilters" style="display:none"></div>
 
       <ul class="post-list" id="postList">
+          <li class="post-card" data-tags="投资,金融,基础知识,合集">
+            <div class="post-card-body">
+              <h3 class="post-card-title"><a href="posts/2026-11-30-finance-101-41/finance-101-41.html">每日金融小知识 41 讲：从股票到比特币</a></h3>
+              <p class="post-preview">这是 2026 年 10 月 22 日到 11 月 30 日每天一条的金融小知识合集，共 41 讲。每讲固定三段：一句话定义、一个具体例子、一个常见坑</p>
+              <div class="post-card-meta">
+                <span class="post-date">2026-11-30</span>
+                <span class="post-card-tags"><span class="post-tag">投资</span><span class="post-tag">金融</span><span class="post-tag">基础知识</span><span class="post-tag">合集</span></span>
+              </div>
+            </div>
+            <a href="posts/2026-11-30-finance-101-41/finance-101-41.html" class="post-card-arrow" aria-hidden="true">→</a>
+          </li>
           <li class="post-card" data-tags="agent安全,权重空间编程,后门,研究提案,tool-use">
             <div class="post-card-body">
               <h3 class="post-card-title"><a href="posts/2026-11-16-structural-backdoor-wsp/structural-backdoor-wsp.html">结构性后门：当触发器就是 tool_use 本身——一个 WSP 边界研究提案</a></h3>
@@ -876,20 +891,9 @@
             </div>
             <a href="posts/2026-07-27-grouped-topk-operator-optimization/grouped-topk-operator-optimization.html" class="post-card-arrow" aria-hidden="true">→</a>
           </li>
-          <li class="post-card" data-tags="AI Infra,MoE,Transformer,路由,GroupedTopK,算子优化,入门">
-            <div class="post-card-body">
-              <h3 class="post-card-title"><a href="posts/2026-07-27-moe-routing-primer/moe-routing-primer.html">MoE 路由入门：从 Dense FFN 到 GroupedTopK</a></h3>
-              <p class="post-preview">在研究 GroupedTopK 算子之前，我发现自己虽然知道 MoE 的全称是 Mixture of Experts，却没有真正想清楚：expert 到底是什么、router 输出的数字代表什么、TopK 之后数据怎样流动，以及一个看...</p>
-              <div class="post-card-meta">
-                <span class="post-date">2026-07-27</span>
-                <span class="post-card-tags"><span class="post-tag">AI Infra</span><span class="post-tag">MoE</span><span class="post-tag">Transformer</span><span class="post-tag">路由</span><span class="post-tag">GroupedTopK</span><span class="post-tag">算子优化</span><span class="post-tag">入门</span></span>
-              </div>
-            </div>
-            <a href="posts/2026-07-27-moe-routing-primer/moe-routing-primer.html" class="post-card-arrow" aria-hidden="true">→</a>
-          </li>
       </ul>
 
-      <a href="posts/index.html" class="view-all">查看全部 182 篇文章 →</a>
+      <a href="posts/index.html" class="view-all">查看全部 183 篇文章 →</a>
     </section>
   </main>
 
