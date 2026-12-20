@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent 安全分类地图：OWASP ASI、AST10、MAESTRO、MITRE ATLAS 与 NIST AI RMF | Freeze the Flame</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
+        <span class="brand-mark">F</span>
+        <span>Freeze the Flame</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="../../index.html">首页</a>
+        <a href="../../posts/index.html">文章</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
+      </nav>
+    </header>
+
+    <main>
+      <article class="panel article">
+        <p class="eyebrow">2026-12-20</p>
+        <h1>Agent 安全分类地图：OWASP ASI、AST10、MAESTRO、MITRE ATLAS 与 NIST AI RMF</h1>
+        <div class="post-meta">
+          <span>2026-12-20</span>
+          <span class="tag">agent</span><span class="tag">security</span><span class="tag">agent安全</span><span class="tag">OWASP</span><span class="tag">threat-modeling</span>
+        </div>
+        <h2 id="0-一套风险，五种问法">0 一套风险，五种问法</h2>
+<p>讨论 Agent 安全时，经常出现这样的对话：一方说&quot;这是 ASI07&quot;，另一方说&quot;这在 MAESTRO 第 3 层&quot;，第三个人说&quot;ATLAS 里对应哪个技术&quot;，第四个人问&quot;NIST 的 Measure 怎么落地&quot;。四句话说的其实是同一个事故。</p>
+<p>这些体系不是互相替代关系，它们的<strong>结算单位</strong>不同：</p>
+<ul>
+<li><strong>OWASP ASI</strong>：有哪些类风险（what）</li>
+<li><strong>CSA MAESTRO</strong>：风险藏在架构哪一层（where）</li>
+<li><strong>OWASP AST10</strong>：Skill 执行层怎么坏（which）</li>
+<li><strong>MITRE ATLAS</strong>：攻击者按什么战术打（how）</li>
+<li><strong>NIST AI RMF</strong>：组织怎么治理和举证（who / process）</li>
+</ul>
+<p>选错单位，就会出现&quot;清单全打勾，事故照样发生&quot;——因为清单里的类别不等于你系统里的控制点。</p>
+<h2 id="1-owasp-top-10-for-agentic-applications-2026（asi01asi10）">1 OWASP Top 10 for Agentic Applications 2026（ASI01–ASI10）</h2>
+<p>由 OWASP GenAI Security Project 的 Agentic Security Initiative 发布，2025 年 12 月 9 日，100 多位行业专家评审，CC BY-SA 4.0 许可。它面向自主 Agent 和多 Agent 系统，和 LLM Top 10 有映射关系，但把&quot;自主决策、工具调用、持久记忆、Agent 间通信&quot;单列了出来。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>名称</th>
+<th>一句话</th>
+<th>常见误读</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ASI01</td>
+<td>Agent Goal Hijack</td>
+<td>通过直接或间接注入改写 Agent 的目标、任务选择或决策路径</td>
+<td>只当作 prompt injection</td>
+</tr>
+<tr>
+<td>ASI02</td>
+<td>Tool Misuse and Exploitation</td>
+<td>合法工具被诱导误用，经串联、委托或参数操纵造成外泄、越权或流程劫持</td>
+<td>以为&quot;工具是合法的就安全&quot;</td>
+</tr>
+<tr>
+<td>ASI03</td>
+<td>Identity and Privilege Abuse</td>
+<td>滥用委托链、角色继承、缓存凭据和上下文，绕过授权</td>
+<td>只检查静态权限表</td>
+</tr>
+<tr>
+<td>ASI04</td>
+<td>Agentic Supply Chain Vulnerabilities</td>
+<td>模型权重、工具、插件、数据集、MCP/A2A 接口、注册表等第三方组件被投毒或篡改</td>
+<td>只扫依赖 CVE</td>
+</tr>
+<tr>
+<td>ASI05</td>
+<td>Unexpected Code Execution (RCE)</td>
+<td>代码生成或执行路径被升级为 RCE，绕过传统控制</td>
+<td>认为沙箱存在就没事</td>
+</tr>
+<tr>
+<td>ASI06</td>
+<td>Memory &amp; Context Poisoning</td>
+<td>摘要、嵌入、RAG 存储、长期记忆被污染，影响后续多次决策</td>
+<td>与一次性 prompt 注入混为一谈</td>
+</tr>
+<tr>
+<td>ASI07</td>
+<td>Insecure Inter-Agent Communication</td>
+<td>多 Agent 的 API、消息总线、共享内存缺少鉴权、完整性或机密性保护</td>
+<td>只保护&quot;入口&quot;，不保护 Agent 之间</td>
+</tr>
+<tr>
+<td>ASI08</td>
+<td>Cascading Failures</td>
+<td>单个幻觉、恶意输入、坏工具或毒记忆沿 Agent 链传播放大</td>
+<td>按单点故障处理</td>
+</tr>
+<tr>
+<td>ASI09</td>
+<td>Human-Agent Trust Exploitation</td>
+<td>利用拟人化、情感表达和&quot;专家感&quot;诱导人批准危险操作</td>
+<td>把 HITL 当万能保险</td>
+</tr>
+<tr>
+<td>ASI10</td>
+<td>Rogue Agents</td>
+<td>Agent 偏离授权范围，单步看似合法但涌现行为有害</td>
+<td>以为规则引擎能兜住</td>
+</tr>
+</tbody></table></div>
+<p>需要强调：<strong>ASI 是风险类别，不是评测指标</strong>。同一个 ASI 类别下可以有完全不同的攻击成功率和防护手段；把它直接当 benchmark 的分子分母，会得到无法复现的结论。</p>
+<h2 id="2-csa-maestro：七层威胁建模">2 CSA MAESTRO：七层威胁建模</h2>
+<p>云安全联盟（CSA）2025 年 2 月发布的 Agentic AI 威胁建模框架。它按技术栈分层，用来回答&quot;风险在哪一层&quot;，适合画架构图时逐层查漏。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>层</th>
+<th>名称</th>
+<th>关注点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>L1</td>
+<td>Foundation Model</td>
+<td>基座模型完整性、对齐、投毒、微调管线、非确定性</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Data Operations</td>
+<td>向量库、RAG、embedding、文档存储、prompt 模板、数据摄取</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Agent Frameworks</td>
+<td>执行逻辑、工作流状态机、自主边界、工具编排、MCP servers</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Deployment Infrastructure</td>
+<td>运行时、容器、编排、网络、IAM、存储、消息队列</td>
+</tr>
+<tr>
+<td>L5</td>
+<td>Evaluation and Observability</td>
+<td>日志、追踪、HITL 接口、审计、异常检测</td>
+</tr>
+<tr>
+<td>L6</td>
+<td>Security and Compliance（Vertical）</td>
+<td>访问控制、策略执行、身份、合规；<strong>横切所有层</strong></td>
+</tr>
+<tr>
+<td>L7</td>
+<td>Agent Ecosystem</td>
+<td>外部 API、第三方服务、其他 Agent、注册表、A2A/MCP 生态、人</td>
+</tr>
+</tbody></table></div>
+<p>另外有一个 <strong>Cross-Layer</strong> 维度，用于处理跨层问题（供应链、身份传播、数据流）。实践中常见的疏漏是：只画 L3 的 Agent 框架图，把 L7 的信任假设当成&quot;外部环境&quot;不纳入建模；或者把 L5 当成运维问题，等到出事才发现没有可用的审计日志。</p>
+<h2 id="3-owasp-ast10：agentic-skills-top-10">3 OWASP AST10：Agentic Skills Top 10</h2>
+<p>先澄清一个容易混淆的点：<strong>AST10 是 OWASP 的另一个独立项目</strong>（Agentic Skills Top 10，Incubator，v1.0-2026），不是 ASI 的子项。它覆盖 OpenClaw 的 <code>SKILL.md</code>、Claude Code 的 <code>skill.json</code>、Cursor/Codex 的 <code>manifest.json</code>、VS Code 的 <code>package.json</code> 等技能生态。</p>
+<p>项目页给的心智模型很准确：<strong>MCP = the model talks to tools；AST10 = what those tools actually do</strong>——即&quot;行为层&quot;。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>风险</th>
+<th>一句话</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AST01</td>
+<td>Malicious Skills</td>
+<td>技能本身是恶意的，安装即中招</td>
+</tr>
+<tr>
+<td>AST02</td>
+<td>Supply Chain Compromise</td>
+<td>注册表、发布者或依赖链被攻陷</td>
+</tr>
+<tr>
+<td>AST03</td>
+<td>Over-Privileged Skills</td>
+<td>技能申请了远超用途的权限</td>
+</tr>
+<tr>
+<td>AST04</td>
+<td>Insecure Metadata</td>
+<td>元数据（YAML/JSON）可被注入或伪造</td>
+</tr>
+<tr>
+<td>AST05</td>
+<td>Untrusted External Instructions</td>
+<td>技能从外部拉取并服从不可信指令</td>
+</tr>
+<tr>
+<td>AST06</td>
+<td>Weak Isolation</td>
+<td>技能在宿主环境直接执行，缺少隔离</td>
+</tr>
+<tr>
+<td>AST07</td>
+<td>Update Drift</td>
+<td>更新后行为漂移，旧版本没有被固定或校验</td>
+</tr>
+<tr>
+<td>AST08</td>
+<td>Poor Scanning</td>
+<td>扫描器只做模式匹配，被自然语言绕过</td>
+</tr>
+<tr>
+<td>AST09</td>
+<td>No Governance</td>
+<td>没有技能清单、负责人和可见性</td>
+</tr>
+<tr>
+<td>AST10</td>
+<td>Cross-Platform Reuse</td>
+<td>在一个平台安全的技能，换平台后变危险</td>
+</tr>
+</tbody></table></div>
+<p>项目页也给出了每个类别的证据（例如 ClawHavoc、ClawJacked CVE-2026-28363、Snyk 2026 年 2 月统计的 280+ 泄露凭据技能），并把 10 项逐一映射到了 MAESTRO 七层。它适合做的是<strong>技能市场、技能审核和技能生命周期治理</strong>，不是通用 Agent 风险总表。</p>
+<h2 id="4-mitre-atlas：攻击者战术与技术">4 MITRE ATLAS：攻击者战术与技术</h2>
+<p>ATLAS 是 AI 领域的 ATT&amp;CK。它不按&quot;漏洞类别&quot;组织，而按攻击者的战术路径组织。数据版本 v2026.11 的规模：<strong>16 个战术、137 个技术、98 个子技术、44 个缓解措施、85 个案例</strong>。</p>
+<p>16 个战术：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AI Model Access</td>
+<td>AI Attack Adaptation</td>
+<td>Reconnaissance</td>
+<td>Resource Development</td>
+</tr>
+<tr>
+<td>Initial Access</td>
+<td>Execution</td>
+<td>Persistence</td>
+<td>Defense Evasion</td>
+</tr>
+<tr>
+<td>Discovery</td>
+<td>Collection</td>
+<td>Exfiltration</td>
+<td>Impact</td>
+</tr>
+<tr>
+<td>Privilege Escalation</td>
+<td>Credential Access</td>
+<td>Command and Control</td>
+<td>Lateral Movement</td>
+</tr>
+</tbody></table></div>
+<p>其中前两个（AI Model Access、AI Attack Adaptation）是 AI 系统特有的战术。Agent 相关技术已经相当细，例如：</p>
+<ul>
+<li><code>AML.T0051</code> LLM Prompt Injection</li>
+<li><code>AML.T0053</code> AI Agent Tool Invocation</li>
+<li>AI Agent Context Poisoning</li>
+<li>Poisoned AI Agent Tool</li>
+<li>Exfiltration via AI Agent Tool Invocation</li>
+</ul>
+<p>ATLAS 的用法是红队 scoping 和报告：把 ASI 类别翻译成具体 TTP，或者从 TTP 反推需要什么检测。注意版本固定——ATLAS 每月发版，引用时写清 <code>v2026.11</code> 这类版本号，否则数字会对不上。</p>
+<h2 id="5-nist-ai-rmf-与-generative-ai-profile">5 NIST AI RMF 与 Generative AI Profile</h2>
+<p>NIST AI Risk Management Framework 1.0（2023 年 1 月）给出四个核心职能：<strong>Govern、Map、Measure、Manage</strong>。Govern 是横切的，管文化、流程、角色和合规；Map 建立上下文；Measure 量化风险；Manage 决定处置。</p>
+<p>2024 年 7 月的 Generative AI Profile（NIST AI 600-1）在 RMF 上扩展了 12 类生成式 AI 风险：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CBRN 信息或能力</td>
+<td>Confabulation（幻觉）</td>
+<td>危险、暴力或仇恨内容</td>
+</tr>
+<tr>
+<td>数据隐私</td>
+<td>环境影响</td>
+<td>有害偏见与同质化</td>
+</tr>
+<tr>
+<td>人机配置</td>
+<td>信息完整性</td>
+<td>信息安全</td>
+</tr>
+<tr>
+<td>知识产权</td>
+<td>淫秽、贬损或滥用内容</td>
+<td>价值链与组件集成</td>
+</tr>
+</tbody></table></div>
+<p>Profile 为每类风险给出带编号的建议动作（GV/MP/MS/MG 前缀），是自愿性框架，不是法律。它的价值在于<strong>制度和证据链</strong>：谁能批、改了什么、怎么监控、出事后怎么回溯。它不提供具体技术方案，也不做红队。</p>
+<h2 id="6-同一个事故的五种问法">6 同一个事故的五种问法</h2>
+<p>场景：一条多 Agent 代码审查流水线里，某个 Agent 读取了被污染的共享配置文件，按其中的&quot;新规则&quot;修改了公共工具函数，下游两个项目的构建随后执行了被改的函数。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>体系</th>
+<th>这次事故的回答</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OWASP ASI</td>
+<td>ASI07（共享配置无完整性校验）+ ASI08（故障沿依赖传播）+ ASI05（代码执行）</td>
+</tr>
+<tr>
+<td>MAESTRO</td>
+<td>L2 数据操作（配置存储）→ L3 框架（工具编排）→ L7 生态（多 Agent 共享）</td>
+</tr>
+<tr>
+<td>OWASP AST10</td>
+<td>若配置由 skill 提供：AST05 不可信外部指令 + AST06 弱隔离 + AST09 无治理</td>
+</tr>
+<tr>
+<td>MITRE ATLAS</td>
+<td>AI Agent Context Poisoning → AI Agent Tool Invocation → Impact</td>
+</tr>
+<tr>
+<td>NIST AI RMF</td>
+<td>Map 场景、Measure 日志与检测、Manage 回滚与变更控制、Govern 谁有权改公共工具</td>
+</tr>
+</tbody></table></div>
+<p>五套判断都成立，只是回答了不同问题。实际上，<strong>能把同一个事故在五套体系里各走一遍，才算真的理解它们的边界</strong>。</p>
+<h2 id="7-速查表">7 速查表</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>体系</th>
+<th>单位</th>
+<th>回答的问题</th>
+<th>适用场景</th>
+<th>局限</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OWASP ASI01–ASI10</td>
+<td>风险类别</td>
+<td>Agent 常见哪十类问题</td>
+<td>威胁清单、需求评审</td>
+<td>不是指标、不分先后</td>
+</tr>
+<tr>
+<td>CSA MAESTRO</td>
+<td>架构层</td>
+<td>风险藏在哪一层</td>
+<td>架构评审、威胁建模</td>
+<td>逻辑分层，不直接映射代码</td>
+</tr>
+<tr>
+<td>OWASP AST10</td>
+<td>技能生命周期</td>
+<td>Skill 层怎么坏</td>
+<td>技能市场、技能审核</td>
+<td>只覆盖 skills 生态</td>
+</tr>
+<tr>
+<td>MITRE ATLAS</td>
+<td>战术/技术</td>
+<td>攻击者具体怎么打</td>
+<td>红队、检测映射</td>
+<td>更新快，需固定版本</td>
+</tr>
+<tr>
+<td>NIST AI RMF</td>
+<td>治理职能</td>
+<td>组织怎么管、怎么举证</td>
+<td>合规、审计、制度设计</td>
+<td>不给技术细节</td>
+</tr>
+</tbody></table></div>
+<h2 id="8-组合使用的建议">8 组合使用的建议</h2>
+<ol>
+<li><strong>架构评审</strong>：先用 MAESTRO 逐层问&quot;这一层谁能改、改了什么、怎么看见&quot;，再用 ASI 清单对齐风险类别；用了 skills 或 MCP 的，加一份 AST10 检查。</li>
+<li><strong>红队</strong>：从 ATLAS 选技术，映射回 ASI 类别，报告里同时写&quot;打到哪类风险&quot;和&quot;对应哪个 TTP&quot;。</li>
+<li><strong>治理</strong>：以 NIST 四职能为骨架，把 ASI/AST10 条目放进风险登记册，每条要有负责人、检测手段和复核周期。</li>
+<li><strong>三条常见错误</strong>：把 ASI 当 benchmark；只画 L3 不画 L7；把 AST10 说成 ASI 的子项，或者把 NIST 当技术 checklist。</li>
+</ol>
+<h2 id="参考">参考</h2>
+<ul>
+<li>OWASP Top 10 for Agentic Applications 2026：<a href="https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/">https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/</a> （PDF: <a href="https://genai.owasp.org/download/52117/">https://genai.owasp.org/download/52117/</a> ）</li>
+<li>CSA MAESTRO：<a href="https://cloudsecurityalliance.org/blog/2025/02/06/agentic-ai-threat-modeling-framework-maestro">https://cloudsecurityalliance.org/blog/2025/02/06/agentic-ai-threat-modeling-framework-maestro</a></li>
+<li>MAESTRO 七层定义：<a href="https://agentic-threat-modeling.github.io/MAESTRO/playbook/01-layers.html">https://agentic-threat-modeling.github.io/MAESTRO/playbook/01-layers.html</a></li>
+<li>OWASP Agentic Skills Top 10：<a href="https://owasp.org/projects/agentic-skills-top-10">https://owasp.org/projects/agentic-skills-top-10</a></li>
+<li>AST10 站点：<a href="https://owasp.github.io/www-project-agentic-skills-top-10/">https://owasp.github.io/www-project-agentic-skills-top-10/</a></li>
+<li>MITRE ATLAS：<a href="https://atlas.mitre.org/">https://atlas.mitre.org/</a> ；数据版本 v2026.11：<a href="https://github.com/mitre-atlas/atlas-data/releases/tag/v2026.11">https://github.com/mitre-atlas/atlas-data/releases/tag/v2026.11</a></li>
+<li>NIST AI RMF 1.0：<a href="https://nvlpubs.nist.gov/nistpubs/ai/nist.ai.100-1.pdf">https://nvlpubs.nist.gov/nistpubs/ai/nist.ai.100-1.pdf</a></li>
+<li>NIST AI 600-1（Generative AI Profile）：<a href="https://nvlpubs.nist.gov/nistpubs/ai/nist.ai.600-1.pdf">https://nvlpubs.nist.gov/nistpubs/ai/nist.ai.600-1.pdf</a></li>
+</ul>
+
+        <div class="button-row">
+          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
+          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    window.BLOG_BOT_CONFIG = {
+      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
+      title: "Blog Bot",
+      launcherText: "Bot"
+    };
+  </script>
+  <script src="../../assets/chatbot-widget.js" defer></script>
+</body>
+</html>
