@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crouzeix 常数 2 实验室</title>
+<style>
+:root{
+  --bg:#f6f6f3; --panel:#fff; --line:#e3e3dc; --ink:#1b1b1f; --mute:#6c6c74;
+  --blue:#2563eb; --red:#dc2626; --amber:#b45309; --green:#15803d; --violet:#7c3aed;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);display:flex;flex-direction:column;
+  font:14px/1.55 -apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+header{padding:12px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{margin:0;font-size:17px;letter-spacing:.01em}
+header .thm{margin-top:3px;color:var(--mute);font-size:13px}
+header .thm code{font-family:var(--mono);color:var(--ink);font-size:13px}
+.wrap{flex:1;display:grid;grid-template-columns:300px 1fr;gap:14px;padding:14px;min-height:0}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;
+  overflow:auto;display:flex;flex-direction:column;gap:14px}
+main{display:flex;flex-direction:column;min-width:0;min-height:0;gap:10px}
+h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 6px;font-weight:600}
+.hint{color:var(--mute);font-size:12px;margin:0}
+
+/* 矩阵编辑器 */
+table.mat{border-collapse:separate;border-spacing:3px;margin:0 auto}
+table.mat input{width:60px;height:28px;text-align:center;font-family:var(--mono);font-size:12px;
+  border:1px solid var(--line);border-radius:5px;background:#fcfcfa;color:var(--ink);padding:0 2px}
+table.mat input:focus{outline:none;border-color:var(--blue);background:#fff}
+table.mat input.bad{border-color:var(--red);background:#fef2f2}
+.brk{display:flex;gap:4px;flex-wrap:wrap}
+.brk button{flex:1;min-width:34px}
+button{font:inherit;font-size:12px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;
+  background:#fcfcfa;color:var(--ink);cursor:pointer}
+button:hover{border-color:#c9c9c0;background:#f2f2ee}
+button.on{border-color:var(--blue);color:var(--blue);background:#eff4ff}
+button.wide{width:100%}
+button:disabled{opacity:.5;cursor:default}
+
+dl.kv{margin:0;display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:12.5px}
+dl.kv dt{color:var(--mute)}
+dl.kv dd{margin:0;font-family:var(--mono);text-align:right}
+
+/* 标签页 */
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap}
+nav.tabs button{padding:7px 13px;font-size:13px;border-radius:8px}
+section.mod{display:none;flex:1;min-height:0;background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;padding:14px;overflow:auto}
+section.mod.on{display:flex;flex-direction:column;gap:12px}
+.note{background:#fbfbf8;border-left:3px solid var(--blue);padding:8px 12px;border-radius:0 6px 6px 0;
+  font-size:13px;color:#33333a}
+.note b{color:var(--ink)}
+.row{display:grid;gap:12px}
+.row.two{grid-template-columns:1fr 1fr}
+@media (max-width:900px){.row.two{grid-template-columns:1fr}.wrap{grid-template-columns:1fr}}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:12.5px;color:var(--mute)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:110px;accent-color:var(--blue)}
+.ctl .val{font-family:var(--mono);color:var(--ink);min-width:34px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;border-radius:0;border-right:1px solid var(--line);padding:4px 9px}
+.seg button:last-child{border-right:0}
+canvas{width:100%;display:block;border:1px solid var(--line);border-radius:8px;background:#fff}
+.cv-lg{height:430px}
+.cv-md{height:300px}
+.cv-sm{height:210px}
+table.data{border-collapse:collapse;font-family:var(--mono);font-size:12px;width:100%}
+table.data th,table.data td{padding:3px 8px;text-align:right;border-bottom:1px solid #f0f0ea}
+table.data th{color:var(--mute);font-weight:600;font-family:inherit}
+table.data td:first-child,table.data th:first-child{text-align:left}
+.verdict{font-size:13px;padding:7px 11px;border-radius:6px;background:#f7f7f4;border:1px solid var(--line)}
+.verdict.ok{border-color:#bbf7d0;background:#f0fdf4;color:#14532d}
+.verdict.bad{border-color:#fecaca;background:#fef2f2;color:#7f1d1d}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.legend i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Crouzeix 常数 2 实验室</h1>
+  <div class="thm">完全 Crouzeix 不等式：<code>‖P[A]‖ ≤ 2 · max<sub>z∈W(A)</sub>‖P(z)‖</code>
+    对任意矩阵值多项式 P、任意阶矩阵 A 成立，且常数 2 不可改进。</div>
+</header>
+
+<div class="wrap">
+<aside>
+  <div>
+    <h2>矩阵 A</h2>
+    <div id="editor"></div>
+    <div class="brk" id="sizes" style="margin-top:8px"></div>
+    <p class="hint" style="margin-top:6px">单元格式：<code>2</code>、<code>-1.5</code>、<code>1+2i</code>、<code>0.5-0.25i</code></p>
+  </div>
+  <div>
+    <h2>预设</h2>
+    <div class="brk" id="presets" style="flex-direction:column"></div>
+  </div>
+  <div>
+    <h2>读数</h2>
+    <dl class="kv" id="stats"></dl>
+  </div>
+</aside>
+
+<main>
+  <nav class="tabs" id="tabs"></nav>
+
+  <section class="mod" id="mod-A">
+    <div class="note">
+      <b>动机：</b>非正规矩阵没有谱定理，特征值不能控制 <code>‖P[A]‖</code>。数值域
+      <code>W(A) = {x*Ax : ‖x‖=1}</code> 是紧凸集、包含谱，而且能控制矩阵函数——这正是 Crouzeix 猜想
+      要回答的问题：<b>用 W(A) 上的最大值控制 P[A] 的算子范数，最好的常数是多少？</b>答案是 2。
+    </div>
+    <div class="ctl">
+      <label><input type="checkbox" id="A-cloud" checked> 显示 <code>x*Ax</code> 采样点</label>
+      <label>采样数 <input type="range" id="A-ns" min="200" max="4000" step="200" value="1200"><span class="val" id="A-ns-v">1200</span></label>
+      <label><input type="checkbox" id="A-hull" checked> 显示谱的凸包</label>
+      <label><input type="checkbox" id="A-grid" checked> 网格</label>
+    </div>
+    <canvas class="cv-lg" id="cvA"></canvas>
+    <div class="legend">
+      <span><i style="background:#2563eb"></i>W(A) 边界（Johnson 算法）</span>
+      <span><i style="background:#dc2626"></i>特征值</span>
+      <span><i style="background:#94a3b8"></i>谱的凸包</span>
+      <span><i style="background:#b45309"></i>原点</span>
+    </div>
+  </section>
+
+  <section class="mod" id="mod-B">
+    <div class="note">
+      <b>动机：</b>不等式里的 2 是<b>紧的</b>：<code>A = [[0,t],[0,0]]</code>、<code>P(z)=z</code> 给出
+      <code>‖A‖ = t</code> 而 <code>max<sub>W(A)</sub>|z| = t/2</code>，比值恰为 2。本模块对当前矩阵做大量试验，
+      检验比值 <code>ρ(P) = ‖P[A]‖ / max<sub>W(A)</sub>‖P(z)‖</code> 是否永远 ≤ 2，
+      并搜索让 ρ 逼近 2 的最坏多项式。
+    </div>
+    <div class="ctl">
+      <span>模式</span>
+      <span class="seg" id="B-mode">
+        <button data-v="rand" class="on">随机标量多项式</button>
+        <button data-v="worst">极值搜索</button>
+        <button data-v="mv">矩阵值系数 (m=2)</button>
+      </span>
+      <label>次数 d <input type="range" id="B-deg" min="1" max="8" value="4"><span class="val" id="B-deg-v">4</span></label>
+      <label>试验数 <input type="range" id="B-n" min="100" max="3000" step="100" value="800"><span class="val" id="B-n-v">800</span></label>
+      <button id="B-run">重新计算</button>
+    </div>
+    <div class="row two">
+      <div>
+        <canvas class="cv-md" id="cvB1"></canvas>
+        <div class="legend" style="margin-top:6px">
+          <span><i style="background:#2563eb"></i>ρ 的分布</span>
+          <span><i style="background:#dc2626"></i>ρ = 2（定理的界）</span>
+          <span><i style="background:#94a3b8"></i>ρ = 1（正规矩阵）</span>
+        </div>
+      </div>
+      <div>
+        <canvas class="cv-md" id="cvB2"></canvas>
+        <div class="legend" style="margin-top:6px">
+          <span><i style="background:#2563eb"></i>W(A)</span>
+          <span><i style="background:#dc2626"></i>特征值</span>
+        </div>
+      </div>
+    </div>
+    <div class="verdict" id="B-verdict"></div>
+    <dl class="kv" id="B-stats" style="grid-template-columns:repeat(4,1fr)"></dl>
+    <div class="ctl">
+      <span>尖锐例子 <code>A = [[0,t],[0,0]]</code>，<code>P(z)=z</code></span>
+      <label>t <input type="range" id="B-t" min="0.1" max="6" step="0.1" value="2"><span class="val" id="B-t-v">2.0</span></label>
+      <span id="B-sharp" style="font-family:var(--mono);color:var(--ink)"></span>
+    </div>
+  </section>
+
+  <section class="mod" id="mod-C">
+    <div class="note">
+      <b>怎么用：</b>GMRES 的残差满足 <code>‖r_k‖/‖r_0‖ ≤ min<sub>p∈P_k, p(0)=1</sub> max<sub>z∈K</sub>|p(z)|</code>，
+      其中 K 可以取谱（谱界）或数值域（数值域界）。Crouzeix 定理给后者的界乘上 2：
+      <code>‖r_k‖/‖r_0‖ ≤ 2·min<sub>p</sub> max<sub>W(A)</sub>|p(z)|</code>。
+      <b>谱界对非正规矩阵完全失效，数值域界永远成立。</b>
+    </div>
+    <div class="ctl">
+      <span>右端 b</span>
+      <span class="seg" id="C-b">
+        <button data-v="ones" class="on">全 1</button>
+        <button data-v="e1">e₁</button>
+        <button data-v="rnd">随机</button>
+      </span>
+      <label>迭代步数 <input type="range" id="C-k" min="1" max="6" value="6"><span class="val" id="C-k-v">6</span></label>
+      <button id="C-run">重新计算</button>
+    </div>
+    <div class="ctl">
+      <span>快速换矩阵</span>
+      <span class="brk" id="C-presets" style="flex:0 1 auto"></span>
+    </div>
+    <canvas class="cv-lg" id="cvC"></canvas>
+    <div class="legend">
+      <span><i style="background:#1b1b1f"></i>实际残差 ‖r_k‖/‖r_0‖</span>
+      <span><i style="background:#2563eb"></i>数值域界 2·min max<sub>W(A)</sub>|p|</span>
+      <span><i style="background:#dc2626"></i>谱界 min max<sub>σ(A)</sub>|p|</span>
+    </div>
+    <div class="verdict" id="C-verdict"></div>
+    <table class="data" id="C-table"></table>
+  </section>
+
+  <section class="mod" id="mod-D">
+    <div class="note">
+      <b>常数 2 从哪来：</b>结构定理给出相似变换 <code>S</code> 使 <code>D = S·f(A)·S⁻¹</code> 成为压缩
+      （<code>‖D‖ ≤ 1</code>），且条件数 <code>κ(S) = ‖S‖‖S⁻¹‖ ≤ 2</code>。于是
+      <code>‖v[A]‖ = ‖S⁻¹v(D)S‖ ≤ κ(S)·max<sub>W(A)</sub>|v|</code>——常数 2 就是这个条件数。
+      对 <code>A = [[a,b],[0,a]]</code> 可以手算：<code>S = diag(1,2)</code>，<code>κ = 2</code>，<code>‖D‖ = 1</code>。
+    </div>
+    <div class="ctl">
+      <label>a <input type="range" id="D-a" min="-2" max="2" step="0.05" value="0"><span class="val" id="D-a-v">0.00</span></label>
+      <label>|b| <input type="range" id="D-b" min="0.2" max="4" step="0.05" value="2"><span class="val" id="D-b-v">2.00</span></label>
+      <label>arg b <input type="range" id="D-th" min="-180" max="180" step="5" value="0"><span class="val" id="D-th-v">0°</span></label>
+      <button id="D-run">重新计算</button>
+    </div>
+    <div class="row two">
+      <div>
+        <canvas class="cv-md" id="cvD1"></canvas>
+        <div class="legend" style="margin-top:6px">
+          <span><i style="background:#2563eb"></i>W(A) = 圆盘(a, |b|/2)</span>
+          <span><i style="background:#7c3aed"></i>W(D) = 单位圆盘</span>
+          <span><i style="background:#dc2626"></i>特征值</span>
+        </div>
+      </div>
+      <div>
+        <canvas class="cv-md" id="cvD2"></canvas>
+        <div class="legend" style="margin-top:6px">
+          <span><i style="background:#2563eb"></i>ρ(v) = ‖v[A]‖ / max<sub>W(A)</sub>|v|</span>
+          <span><i style="background:#dc2626"></i>ρ = 2</span>
+        </div>
+      </div>
+    </div>
+    <div class="verdict" id="D-verdict"></div>
+    <dl class="kv" id="D-stats" style="grid-template-columns:repeat(4,1fr)"></dl>
+  </section>
+</main>
+</div>
+
+<script>
+'use strict';
+/* Crouzeix 实验室 —— 数学核心
+ * 复数用 [re, im] 表示；矩阵是二维数组。
+ * 全部算法自包含，无外部依赖。 */
+
+// ───────────── 复数 ─────────────
+const cadd = (a, b) => [a[0] + b[0], a[1] + b[1]];
+const csub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const cmul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+const cconj = a => [a[0], -a[1]];
+const cscale = (a, s) => [a[0] * s, a[1] * s];
+const cabs = a => Math.hypot(a[0], a[1]);
+const cdiv = (a, b) => {
+  const d = b[0] * b[0] + b[1] * b[1];
+  return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d];
+};
+const cexp = a => { const e = Math.exp(a[0]); return [e * Math.cos(a[1]), e * Math.sin(a[1])]; };
+
+// ───────────── 矩阵 ─────────────
+const zeros = (n, m) => Array.from({ length: n }, () => Array.from({ length: m }, () => [0, 0]));
+const cloneMat = A => A.map(r => r.map(c => [c[0], c[1]]));
+const mid = n => { const I = zeros(n, n); for (let i = 0; i < n; i++) I[i][i] = [1, 0]; return I; };
+
+function mmul(A, B) {
+  const n = A.length, p = A[0].length, m = B[0].length, C = zeros(n, m);
+  for (let i = 0; i < n; i++) for (let k = 0; k < p; k++) {
+    const a = A[i][k];
+    if (a[0] === 0 && a[1] === 0) continue;
+    for (let j = 0; j < m; j++) C[i][j] = cadd(C[i][j], cmul(a, B[k][j]));
+  }
+  return C;
+}
+const madd = (A, B) => A.map((r, i) => r.map((c, j) => cadd(c, B[i][j])));
+const msub = (A, B) => A.map((r, i) => r.map((c, j) => csub(c, B[i][j])));
+const mscale = (A, s) => A.map(r => r.map(c => cscale(c, s)));
+const mdag = A => {
+  const n = A.length, m = A[0].length, C = zeros(m, n);
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) C[j][i] = cconj(A[i][j]);
+  return C;
+};
+function mvec(A, v) {
+  return A.map(r => { let s = [0, 0]; for (let j = 0; j < r.length; j++) s = cadd(s, cmul(r[j], v[j])); return s; });
+}
+function mpow(A, k) { let R = mid(A.length); for (let i = 0; i < k; i++) R = mmul(R, A); return R; }
+function mnormF(A) { let s = 0; for (const r of A) for (const c of r) s += c[0] * c[0] + c[1] * c[1]; return Math.sqrt(s); }
+const vnorm = v => Math.sqrt(v.reduce((s, c) => s + c[0] * c[0] + c[1] * c[1], 0));
+const cdot = (a, b) => { let s = [0, 0]; for (let i = 0; i < a.length; i++) s = cadd(s, cmul(cconj(a[i]), b[i])); return s; };
+function qform(A, v) { return cdot(v, mvec(A, v)); }
+
+// 复线性方程组：列主元高斯消元
+function csolve(A, b) {
+  const n = A.length, M = cloneMat(A), x = b.map(c => [c[0], c[1]]);
+  for (let k = 0; k < n; k++) {
+    let piv = k, best = cabs(M[k][k]);
+    for (let i = k + 1; i < n; i++) { const v = cabs(M[i][k]); if (v > best) { best = v; piv = i; } }
+    if (best < 1e-300) return null;
+    if (piv !== k) { [M[k], M[piv]] = [M[piv], M[k]]; [x[k], x[piv]] = [x[piv], x[k]]; }
+    for (let i = k + 1; i < n; i++) {
+      const f = cdiv(M[i][k], M[k][k]);
+      if (f[0] === 0 && f[1] === 0) continue;
+      for (let j = k; j < n; j++) M[i][j] = csub(M[i][j], cmul(f, M[k][j]));
+      x[i] = csub(x[i], cmul(f, x[k]));
+    }
+  }
+  for (let i = n - 1; i >= 0; i--) {
+    let s = x[i];
+    for (let j = i + 1; j < n; j++) s = csub(s, cmul(M[i][j], x[j]));
+    x[i] = cdiv(s, M[i][i]);
+  }
+  return x;
+}
+
+// ───────────── 实对称 Jacobi 特征分解 ─────────────
+function jacobiReal(S) {
+  const n = S.length, A = S.map(r => r.slice());
+  const V = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)));
+  const scale = Math.max(1, Math.sqrt(A.reduce((s, r) => s + r.reduce((t, x) => t + x * x, 0), 0)));
+  for (let sweep = 0; sweep < 200; sweep++) {
+    let off = 0;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) off += A[i][j] * A[i][j];
+    if (Math.sqrt(off) < 1e-15 * scale) break;
+    for (let p = 0; p < n - 1; p++) for (let q = p + 1; q < n; q++) {
+      const apq = A[p][q];
+      if (Math.abs(apq) < 1e-300) continue;
+      const theta = (A[q][q] - A[p][p]) / (2 * apq);
+      const t = (theta >= 0 ? 1 : -1) / (Math.abs(theta) + Math.sqrt(theta * theta + 1));
+      const c = 1 / Math.sqrt(t * t + 1), s = t * c;
+      for (let k = 0; k < n; k++) { const x = A[k][p], y = A[k][q]; A[k][p] = c * x - s * y; A[k][q] = s * x + c * y; }
+      for (let k = 0; k < n; k++) { const x = A[p][k], y = A[q][k]; A[p][k] = c * x - s * y; A[q][k] = s * x + c * y; }
+      for (let k = 0; k < n; k++) { const x = V[k][p], y = V[k][q]; V[k][p] = c * x - s * y; V[k][q] = s * x + c * y; }
+    }
+  }
+  return { vals: A.map((r, i) => r[i]), vecs: V };   // vecs[k][j]：第 j 个特征向量的第 k 个分量
+}
+
+// Hermitian 矩阵的最大特征对（实嵌入 2n×2n 后做 Jacobi）
+function hermMaxEig(H) {
+  const n = H.length, N = 2 * n;
+  const S = Array.from({ length: N }, () => new Array(N).fill(0));
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const re = H[i][j][0], im = H[i][j][1];
+    S[i][j] = re; S[i][j + n] = -im; S[i + n][j] = im; S[i + n][j + n] = re;
+  }
+  const { vals, vecs } = jacobiReal(S);
+  let idx = 0;
+  for (let i = 1; i < N; i++) if (vals[i] > vals[idx]) idx = i;
+  const v = [];
+  for (let i = 0; i < n; i++) v.push([vecs[i][idx], vecs[i + n][idx]]);
+  const s = vnorm(v) || 1;
+  return { val: vals[idx], vec: v.map(c => cscale(c, 1 / s)) };
+}
+
+// 算子范数（最大奇异值）
+function mnorm2(A) {
+  return Math.sqrt(Math.max(0, hermMaxEig(mmul(mdag(A), A)).val));
+}
+
+// ───────────── 数值域边界（Johnson 算法）─────────────
+// 对每个方向 θ，取 H(θ)=Re(e^{-iθ}A) 的最大特征向量 v，边界点为 v*Av。
+function nrBoundary(A, M = 240) {
+  const n = A.length, Ad = mdag(A), pts = [];
+  for (let k = 0; k < M; k++) {
+    const th = 2 * Math.PI * k / M, e = [Math.cos(th), -Math.sin(th)], ec = cconj(e);
+    const H = zeros(n, n);
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++)
+      H[i][j] = cscale(cadd(cmul(e, A[i][j]), cmul(ec, Ad[i][j])), 0.5);
+    pts.push(qform(A, hermMaxEig(H).vec));
+  }
+  return pts;
+}
+
+// ───────────── 特征值（Faddeev–LeVerrier + Durand–Kerner）─────────────
+function polyEvalComplex(coef, z) {   // coef[k] 是 z^k 的系数
+  let s = [0, 0];
+  for (let k = coef.length - 1; k >= 0; k--) s = cadd(cmul(s, z), coef[k]);
+  return s;
+}
+function polyRoots(coef) {
+  const n = coef.length - 1;
+  if (n === 0) return [];
+  if (n === 1) return [cdiv(cscale(coef[0], -1), coef[1])];
+  const lead = coef[n], c = coef.map(x => cdiv(x, lead));
+  const roots = [];
+  let z = [1, 0];
+  for (let i = 0; i < n; i++) { roots.push(cmul(z, [0.4, 0.9])); z = cmul(z, [0.4, 0.9]); }
+  for (let it = 0; it < 500; it++) {
+    let md = 0;
+    for (let i = 0; i < n; i++) {
+      const p = polyEvalComplex(c, roots[i]);
+      let den = [1, 0];
+      for (let j = 0; j < n; j++) if (j !== i) den = cmul(den, csub(roots[i], roots[j]));
+      const d = cdiv(p, den);
+      roots[i] = csub(roots[i], d);
+      md = Math.max(md, cabs(d));
+    }
+    if (md < 1e-15) break;
+  }
+  // Newton 抛光：p'(z) 的 z^j 系数是 (j+1)·c[j+1]
+  const dc = new Array(n).fill(null).map((_, j) => cscale(c[j + 1], j + 1));
+  for (let it = 0; it < 20; it++)
+    for (let i = 0; i < n; i++) {
+      const d = polyEvalComplex(dc, roots[i]);
+      if (cabs(d) < 1e-300) continue;
+      const cand = csub(roots[i], cdiv(polyEvalComplex(c, roots[i]), d));
+      if (cabs(polyEvalComplex(c, cand)) <= cabs(polyEvalComplex(c, roots[i]))) roots[i] = cand;
+    }
+  return roots;
+}
+function eigenvalues(A) {
+  const n = A.length, nrm = mnormF(A) || 1, B = mscale(A, 1 / nrm);
+  const coef = new Array(n + 1).fill(null).map(() => [0, 0]);
+  coef[n] = [1, 0];
+  let Bk = zeros(n, n);
+  for (let k = 1; k <= n; k++) {
+    const T = cloneMat(Bk), cprev = k === 1 ? [1, 0] : coef[n - k + 1];
+    for (let i = 0; i < n; i++) T[i][i] = cadd(T[i][i], cprev);
+    Bk = mmul(B, T);
+    let tr = [0, 0];
+    for (let i = 0; i < n; i++) tr = cadd(tr, Bk[i][i]);
+    coef[n - k] = cscale(tr, -1 / k);
+  }
+  return polyRoots(coef).map(z => cscale(z, nrm));
+}
+
+// ───────────── 多项式 / 全纯函数在矩阵上的取值 ─────────────
+function polyAtMatrix(coef, A) {     // P(A) = Σ coef[k] A^k，Horner 法
+  const n = A.length, d = coef.length - 1;
+  let R = zeros(n, n);
+  for (let i = 0; i < n; i++) R[i][i] = coef[d];
+  for (let k = d - 1; k >= 0; k--) {
+    R = mmul(R, A);
+    for (let i = 0; i < n; i++) R[i][i] = cadd(R[i][i], coef[k]);
+  }
+  return R;
+}
+function expAtMatrix(A, terms = 40) {
+  const n = A.length; let R = zeros(n, n), T = mid(n);
+  for (let k = 0; k < terms; k++) {
+    R = madd(R, mscale(T, 1 / factorial(k)));
+    T = mmul(T, A);
+    if (mnormF(T) < 1e-300) break;
+  }
+  return R;
+}
+function factorial(k) { let r = 1; for (let i = 2; i <= k; i++) r *= i; return r; }
+function minv(A) {
+  const n = A.length, R = zeros(n, n);
+  for (let j = 0; j < n; j++) {
+    const e = new Array(n).fill([0, 0]); e[j] = [1, 0];
+    const x = csolve(A, e);
+    if (!x) return null;
+    for (let i = 0; i < n; i++) R[i][j] = x[i];
+  }
+  return R;
+}
+function resolventAtMatrix(A, z) {   // (zI − A)^{-1}
+  const n = A.length, M = zeros(n, n);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) M[i][j] = cscale(A[i][j], -1);
+  for (let i = 0; i < n; i++) M[i][i] = cadd(M[i][i], z);
+  return minv(M);
+}
+
+// ───────────── 极小极大逼近（Lawson 迭代）─────────────
+// 求 min over c of max_j |1 + Σ_{i=1..k} c_i z_j^i|
+function chebMinimax(points, k, iters = 300) {
+  const M = points.length;
+  if (k === 0 || M === 0) return { value: 1, coeffs: [] };
+  const U = points.map(z => { const u = []; let p = [1, 0]; for (let i = 1; i <= k; i++) { p = cmul(p, z); u.push(p); } return u; });
+  const w = new Array(M).fill(1 / M);
+  let best = null, bestVal = Infinity;
+  for (let it = 0; it < iters; it++) {
+    const G = zeros(k, k), b = new Array(k).fill([0, 0]);
+    for (let j = 0; j < M; j++) {
+      const uj = U[j], wj = w[j];
+      for (let a = 0; a < k; a++) {
+        b[a] = cadd(b[a], cscale(uj[a], wj));
+        for (let c = 0; c < k; c++) G[a][c] = cadd(G[a][c], cscale(cmul(cconj(uj[a]), uj[c]), wj));
+      }
+    }
+    for (let a = 0; a < k; a++) G[a][a] = cadd(G[a][a], [1e-14, 0]);   // 正则化，防止奇异
+    const c = csolve(G, b.map(x => cscale(cconj(x), -1)));
+    if (!c) break;
+    const vals = new Array(M); let mx = 0;
+    for (let j = 0; j < M; j++) {
+      let s = [1, 0];
+      for (let a = 0; a < k; a++) s = cadd(s, cmul(U[j][a], c[a]));
+      vals[j] = cabs(s); if (vals[j] > mx) mx = vals[j];
+    }
+    if (mx < bestVal) { bestVal = mx; best = c.slice(); }
+    let tot = 0;
+    for (let j = 0; j < M; j++) { w[j] *= vals[j]; tot += w[j]; }
+    if (!(tot > 0)) break;
+    for (let j = 0; j < M; j++) w[j] /= tot;
+  }
+  return { value: bestVal, coeffs: best || [] };
+}
+
+// 数值域上 |p| 的最大值：|p| 是次调和的，紧凸集上的最大值取在边界
+function maxOnBoundary(coef, boundary) {
+  let mx = 0;
+  for (const z of boundary) mx = Math.max(mx, cabs(polyEvalComplex(coef, z)));
+  return mx;
+}
+
+// ───────────── 最小二乘（Householder QR）─────────────
+// 返回 min_y ‖b − A y‖₂ 以及最小范数解 y；A 秩亏时 y 取 0。
+function lsq(A, b) {
+  const m = A.length, k = A[0].length;
+  const R = A.map(r => r.map(c => [c[0], c[1]])), rhs = b.map(c => [c[0], c[1]]);
+  for (let j = 0; j < k && j < m; j++) {
+    let nx = 0;
+    for (let i = j; i < m; i++) nx += R[i][j][0] ** 2 + R[i][j][1] ** 2;
+    nx = Math.sqrt(nx);
+    if (nx < 1e-300) continue;
+    const x0 = R[j][j], ax0 = cabs(x0);
+    const alpha = ax0 > 0 ? [-nx * x0[0] / ax0, -nx * x0[1] / ax0] : [-nx, 0];
+    const v = [];
+    for (let i = j; i < m; i++) v.push(i === j ? csub(R[i][j], alpha) : [R[i][j][0], R[i][j][1]]);
+    const nv = Math.sqrt(v.reduce((s, c) => s + c[0] * c[0] + c[1] * c[1], 0));
+    if (nv < 1e-300) continue;
+    for (let i = 0; i < v.length; i++) v[i] = cscale(v[i], 1 / nv);
+    for (let col = j; col < k; col++) {
+      let s = [0, 0];
+      for (let i = j; i < m; i++) s = cadd(s, cmul(cconj(v[i - j]), R[i][col]));
+      s = cscale(s, 2);
+      for (let i = j; i < m; i++) R[i][col] = csub(R[i][col], cmul(s, v[i - j]));
+    }
+    let s = [0, 0];
+    for (let i = j; i < m; i++) s = cadd(s, cmul(cconj(v[i - j]), rhs[i]));
+    s = cscale(s, 2);
+    for (let i = j; i < m; i++) rhs[i] = csub(rhs[i], cmul(s, v[i - j]));
+  }
+  let res = 0;
+  for (let i = 0; i < m; i++) {
+    // R[i][i] = 0 的行无法被 y 消掉，其右端分量必须计入残差
+    const alive = i < k && cabs(R[i][i]) > 1e-300;
+    if (!alive) res += rhs[i][0] * rhs[i][0] + rhs[i][1] * rhs[i][1];
+  }
+  res = Math.sqrt(res);
+  const y = new Array(k).fill([0, 0]);
+  for (let i = k - 1; i >= 0; i--) {
+    let s = rhs[i];
+    for (let j = i + 1; j < k; j++) s = csub(s, cmul(R[i][j], y[j]));
+    const d = R[i][i];
+    y[i] = cabs(d) > 1e-300 ? cdiv(s, d) : [0, 0];
+  }
+  return { y, res };
+}
+
+// ───────────── GMRES ─────────────
+function gmres(A, b, kmax) {
+  const n = A.length, beta = vnorm(b);
+  if (beta === 0) return { res: [0], x: b.map(() => [0, 0]), steps: 0 };
+  const V = [b.map(c => cscale(c, 1 / beta))];
+  const H = zeros(kmax + 1, kmax);
+  const res = [beta];
+  let steps = 0, x = new Array(n).fill([0, 0]);
+  for (let j = 0; j < kmax; j++) {
+    let w = mvec(A, V[j]);
+    for (let pass = 0; pass < 2; pass++)               // 两次 MGS，保证正交性
+      for (let i = 0; i <= j; i++) {
+        const h = cdot(V[i], w);
+        H[i][j] = cadd(H[i][j], h);
+        w = w.map((c, t) => csub(c, cmul(h, V[i][t])));
+      }
+    const hn = vnorm(w);
+    H[j + 1][j] = [hn, 0];
+    steps = j + 1;
+    // 最小二乘：min_y ‖βe₁ − H_{j+1,j} y‖
+    const Hsub = [];
+    for (let i = 0; i <= j + 1; i++) Hsub.push(H[i].slice(0, j + 1));
+    const rhs = Array.from({ length: j + 2 }, (_, i) => (i === 0 ? [beta, 0] : [0, 0]));
+    const { y, res: r } = lsq(Hsub, rhs);
+    res.push(r);
+    x = new Array(n).fill([0, 0]);
+    for (let t = 0; t <= j; t++) x = x.map((c, i) => cadd(c, cmul(y[t], V[t][i])));
+    if (hn < 1e-13 * beta) break;                     // Krylov 空间不变，精确终止
+    V.push(w.map(c => cscale(c, 1 / hn)));
+  }
+  return { res, x, steps };
+}
+
+// ───────────── Crouzeix 比值 ─────────────
+// ρ(P) = ‖P[A]‖ / max_{z∈W(A)}‖P(z)‖，定理保证 ρ ≤ 2
+function crouzeixRatio(coef, A, boundary) {
+  const PA = polyAtMatrix(coef, A);
+  const num = mnorm2(PA), den = maxOnBoundary(coef, boundary);
+  return { ratio: den > 0 ? num / den : Infinity, num, den };
+}
+
+// ───────────── 幂迭代求最大奇异值（大批量内层循环用）─────────────
+function mnorm2fast(A, iters = 300) {
+  const n = A.length;
+  if (n <= 3) return mnorm2(A);
+  const G = mmul(mdag(A), A);
+  let s = 987654321;
+  const rnd = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff * 2 - 1; };
+  let v = Array.from({ length: n }, () => { const c = [rnd(), rnd()]; return cscale(c, 1 / (cabs(c) || 1)); });
+  for (let it = 0; it < iters; it++) {
+    const w = mvec(G, v), nw = vnorm(w);
+    if (nw < 1e-300) return 0;
+    v = w.map(c => cscale(c, 1 / nw));
+  }
+  const Gv = mvec(G, v);
+  return Math.sqrt(Math.max(0, cdot(v, Gv)[0]));
+}
+
+// ───────────── 矩阵值多项式（"完全" Crouzeix 不等式）─────────────
+// P(z) = Σ_k B_k z^k，B_k ∈ M_m；P[A] = Σ_k B_k ⊗ A^k ∈ M_{mn}
+function polyAtMatrixMV(B, A) {
+  const m = B[0].length, n = A.length, d = B.length - 1;
+  const pows = [mid(n)];
+  for (let k = 1; k <= d; k++) pows.push(mmul(pows[k - 1], A));
+  const R = zeros(m * n, m * n);
+  for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) {
+    for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) {
+      let s = [0, 0];
+      for (let k = 0; k <= d; k++) {
+        const c = B[k][i][j];
+        if (c[0] === 0 && c[1] === 0) continue;
+        s = cadd(s, cmul(c, pows[k][a][b]));
+      }
+      R[i * n + a][j * n + b] = s;
+    }
+  }
+  return R;
+}
+function polyAtMatrixMVeval(B, z) {   // P(z) ∈ M_m
+  const m = B[0].length, d = B.length - 1;
+  let P = B[d].map(r => r.map(c => [c[0], c[1]]));
+  for (let k = d - 1; k >= 0; k--) {
+    P = P.map(r => r.map(c => cmul(c, z)));
+    for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) P[i][j] = cadd(P[i][j], B[k][i][j]);
+  }
+  return P;
+}
+function maxOnBoundaryMV(B, boundary) {
+  let mx = 0;
+  for (const z of boundary) mx = Math.max(mx, mnorm2fast(polyAtMatrixMVeval(B, z)));
+  return mx;
+}
+function crouzeixRatioMV(B, A, boundary) {
+  const num = mnorm2(polyAtMatrixMV(B, A)), den = maxOnBoundaryMV(B, boundary);
+  return { ratio: den > 0 ? num / den : Infinity, num, den };
+}
+
+// ───────────── 极值多项式搜索 ─────────────
+// ρ(c) = ‖P_c[A]‖ / max_{W(A)}|P_c|，两个齐次函数之比，对 c 的缩放不变。
+// 直接对 ρ 做梯度上升：∇‖P[A]‖ 由最大奇异对给出，∇max|P| 由取到最大值的边界点给出。
+// ρ 不是凸函数，所以用多起点（随机 + 单项式 z^k）取最好的。
+function worstPolynomialFrom(A, boundary, deg, coef, iters, eta0) {
+  const n = A.length;
+  const pows = [mid(n)];
+  for (let k = 1; k <= deg; k++) pows.push(mmul(pows[k - 1], A));
+  coef = coef.map(c => [c[0], c[1]]);
+  let best = { ratio: 0, coef: coef.slice() };
+  for (let it = 0; it < iters; it++) {
+    let den = 0, z0 = null;
+    for (const z of boundary) {
+      const v = cabs(polyEvalComplex(coef, z));
+      if (v > den) { den = v; z0 = z; }
+    }
+    if (!(den > 1e-300)) break;
+    const PA = polyAtMatrix(coef, A);
+    const { vec: x } = hermMaxEig(mmul(mdag(PA), PA));
+    const PAx = mvec(PA, x), num = vnorm(PAx);
+    if (!(num > 1e-300)) break;
+    const rho = num / den;
+    if (rho > best.ratio) best = { ratio: rho, coef: coef.map(c => cscale(c, 1 / den)) };
+    const y = PAx.map(c => cscale(c, 1 / num));
+    const sP = polyEvalComplex(coef, z0);
+    const zk = []; let p = [1, 0];
+    for (let k = 0; k <= deg; k++) { zk.push(p); p = cmul(p, z0); }
+    const d = coef.map((_, k) => {
+      let g = [0, 0];                                   // g_k = y* A^k x
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) g = cadd(g, cmul(cmul(cconj(y[i]), pows[k][i][j]), x[j]));
+      const h = cscale(cmul(sP, cconj(zk[k])), 1 / den);   // ∇max|P| 的方向
+      return csub(cconj(g), cscale(h, rho));
+    });
+    const dn = Math.sqrt(d.reduce((t, c) => t + c[0] * c[0] + c[1] * c[1], 0)) || 1;
+    const eta = eta0 / Math.sqrt(it + 1);
+    coef = coef.map((c, k) => cadd(c, cscale(d[k], eta / dn)));
+  }
+  return best;
+}
+function worstPolynomial(A, boundary, deg, iters = 500, seeds = 3) {
+  const starts = [];
+  for (let k = 1; k <= deg; k++) starts.push(Array.from({ length: deg + 1 }, (_, j) => (j === k ? [1, 0] : [0, 0])));
+  for (let t = 0; t < seeds; t++) {
+    let s = (t + 1) * 7919;
+    const rnd = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff * 2 - 1; };
+    starts.push(Array.from({ length: deg + 1 }, () => [rnd(), rnd()]));
+  }
+  let best = { ratio: 0, coef: [] };
+  for (const c0 of starts) {
+    const r = worstPolynomialFrom(A, boundary, deg, c0, iters, 1);
+    if (r.ratio > best.ratio) best = r;
+  }
+  return best;
+}
+
+if (typeof module !== 'undefined') module.exports = {
+  cadd, csub, cmul, cconj, cscale, cabs, cdiv, cexp, zeros, cloneMat, mid, mmul, madd, msub, mscale, mdag,
+  mvec, mpow, mnormF, vnorm, cdot, qform, csolve, jacobiReal, hermMaxEig, mnorm2, nrBoundary,
+  polyEvalComplex, polyRoots, eigenvalues, polyAtMatrix, expAtMatrix, minv, resolventAtMatrix,
+  chebMinimax, maxOnBoundary, lsq, gmres, crouzeixRatio, mnorm2fast,
+  polyAtMatrixMV, polyAtMatrixMVeval, maxOnBoundaryMV, crouzeixRatioMV, worstPolynomialFrom, worstPolynomial
+};
+</script>
+<script>
+'use strict';
+// ═════════════ 工具 ═════════════
+const $ = s => document.querySelector(s);
+const fmt = (x, d = 4) => {
+  const v = Number(x);
+  if (!isFinite(v)) return '—';
+  const s = v.toFixed(d);
+  return Number(s) === 0 ? (0).toFixed(d) : s;
+};
+const fmtE = (x, d = 2) => { const v = Number(x); return !isFinite(v) ? '—' : (v === 0 ? '0' : v.toExponential(d)); };
+const DEG = Math.PI / 180;
+
+function parseComplex(str) {
+  const s = String(str).replace(/\s+/g, '').replace(/，/g, ',');
+  if (s === '') return [0, 0];
+  if (s.includes(',')) {
+    const p = s.split(',');
+    const re = Number(p[0]), im = Number(p[1]);
+    return isFinite(re) && isFinite(im) ? [re, im] : null;
+  }
+  const terms = s.match(/[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?[iI]?|[+-]?[iI]/g);
+  if (!terms || terms.join('') !== s) return null;
+  let re = 0, im = 0;
+  for (const t of terms) {
+    if (/[iI]$/.test(t)) {
+      let b = t.slice(0, -1);
+      if (b === '' || b === '+') b = '1'; else if (b === '-') b = '-1';
+      const v = Number(b);
+      if (!isFinite(v)) return null;
+      im += v;
+    } else {
+      const v = Number(t);
+      if (!isFinite(v)) return null;
+      re += v;
+    }
+  }
+  return [re, im];
+}
+function toInput(z) {
+  const r = +z[0].toFixed(4), i = +z[1].toFixed(4);
+  if (i === 0) return String(r);
+  if (r === 0) return (i === 1 ? '' : i === -1 ? '-' : String(i)) + 'i';
+  return r + (i > 0 ? '+' : '') + i + 'i';
+}
+function fmtC(z, d = 3) {
+  const re = z[0], im = z[1], eps = 0.5 * Math.pow(10, -d);
+  if (Math.abs(im) < eps) return fmt(re, d);
+  if (Math.abs(re) < eps) return (im < 0 ? '−' : '') + fmt(Math.abs(im), d) + 'i';
+  return fmt(re, d) + (im < 0 ? ' − ' : ' + ') + fmt(Math.abs(im), d) + 'i';
+}
+function niceStep(x) {
+  const p = Math.pow(10, Math.floor(Math.log10(x))), f = x / p;
+  return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p;
+}
+function mulberry(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296 * 2 - 1;
+  };
+}
+const hex = (z, s) => 'rgba(' + z + ',' + s + ')';
+
+// ═════════════ 复平面绘图 ═════════════
+class Plane {
+  constructor(cv) { this.cv = cv; this.ctx = cv.getContext('2d'); }
+  fit() {
+    const r = this.cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    const w = Math.max(40, Math.round(r.width)), h = Math.max(40, Math.round(r.height));
+    if (this.cv.width !== Math.round(w * dpr) || this.cv.height !== Math.round(h * dpr)) {
+      this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr);
+    }
+    this.w = w; this.h = h; this.dpr = dpr;
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.ctx.clearRect(0, 0, w, h);
+    this.R = Math.min(w, h) / 2 - 28;
+    this.cx = w / 2; this.cy = h / 2;
+  }
+  setView(cx, cy, half) { this.vx = cx; this.vy = cy; this.vh = half; }
+  X(z) { return this.cx + (z[0] - this.vx) / this.vh * this.R; }
+  Y(z) { return this.cy - (z[1] - this.vy) / this.vh * this.R; }
+  grid() {
+    const c = this.ctx, hx = this.vh * (this.w / 2) / this.R, hy = this.vh * (this.h / 2) / this.R;
+    const step = niceStep(Math.max(hx, hy) / 2.4), d = step < 0.05 ? 2 : step < 0.5 ? 1 : 0;
+    c.save(); c.lineWidth = 1; c.strokeStyle = '#f0f0ea'; c.beginPath();
+    for (let x = Math.floor((this.vx - hx) / step) * step; x <= this.vx + hx; x += step) {
+      const px = Math.round(this.X([x, 0])) + 0.5; c.moveTo(px, 0); c.lineTo(px, this.h);
+    }
+    for (let y = Math.floor((this.vy - hy) / step) * step; y <= this.vy + hy; y += step) {
+      const py = Math.round(this.Y([0, y])) + 0.5; c.moveTo(0, py); c.lineTo(this.w, py);
+    }
+    c.stroke();
+    c.strokeStyle = '#c9c9c0'; c.lineWidth = 1.2; c.beginPath();
+    c.moveTo(0, this.Y([0, 0])); c.lineTo(this.w, this.Y([0, 0]));
+    c.moveTo(this.X([0, 0]), 0); c.lineTo(this.X([0, 0]), this.h);
+    c.stroke();
+    c.fillStyle = '#8b8b93'; c.font = '11px ui-monospace, Menlo, Consolas, monospace';
+    const oy = this.Y([0, 0]), ox = this.X([0, 0]);
+    for (let x = Math.floor((this.vx - hx) / step) * step; x <= this.vx + hx; x += step) {
+      const px = this.X([x, 0]);
+      if (px < 24 || px > this.w - 24 || Math.abs(x) < step * 0.01) continue;
+      c.fillText(fmt(x, d), px - 10, Math.min(this.h - 4, Math.max(12, oy + 14)));
+    }
+    for (let y = Math.floor((this.vy - hy) / step) * step; y <= this.vy + hy; y += step) {
+      const py = this.Y([0, y]);
+      if (py < 14 || py > this.h - 8 || Math.abs(y) < step * 0.01) continue;
+      c.fillText(fmt(y, d) + 'i', Math.min(this.w - 30, Math.max(4, ox + 6)), py + 4);
+    }
+    c.restore();
+  }
+  path(pts, close) {
+    const c = this.ctx; c.beginPath();
+    pts.forEach((z, i) => (i ? c.lineTo(this.X(z), this.Y(z)) : c.moveTo(this.X(z), this.Y(z))));
+    if (close) c.closePath();
+  }
+  region(pts, fill, stroke, lw = 2) {
+    const c = this.ctx; c.save();
+    this.path(pts, true); c.fillStyle = fill; c.fill();
+    this.path(pts, true); c.strokeStyle = stroke; c.lineWidth = lw; c.stroke();
+    c.restore();
+  }
+  dots(pts, color, r = 3.5) {
+    const c = this.ctx; c.save(); c.fillStyle = color;
+    for (const z of pts) { c.beginPath(); c.arc(this.X(z), this.Y(z), r, 0, 6.2832); c.fill(); }
+    c.restore();
+  }
+  ring(z, color, r = 6, lw = 2) {
+    const c = this.ctx; c.save(); c.strokeStyle = color; c.lineWidth = lw;
+    c.beginPath(); c.arc(this.X(z), this.Y(z), r, 0, 6.2832); c.stroke(); c.restore();
+  }
+}
+
+// ═════════════ 直角坐标绘图 ═════════════
+class Axes {
+  constructor(cv) { this.cv = cv; this.ctx = cv.getContext('2d'); }
+  fit() {
+    const r = this.cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    const w = Math.max(40, Math.round(r.width)), h = Math.max(40, Math.round(r.height));
+    if (this.cv.width !== Math.round(w * dpr) || this.cv.height !== Math.round(h * dpr)) {
+      this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr);
+    }
+    this.w = w; this.h = h; this.dpr = dpr;
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.ctx.clearRect(0, 0, w, h);
+  }
+  set(x0, x1, y0, y1, m) {
+    m = m || { l: 52, r: 14, t: 14, b: 34 };
+    this.x0 = x0; this.x1 = x1; this.y0 = y0; this.y1 = y1; this.m = m;
+  }
+  X(x) { return this.m.l + (x - this.x0) / (this.x1 - this.x0) * (this.w - this.m.l - this.m.r); }
+  Y(y) { return this.m.t + (1 - (y - this.y0) / (this.y1 - this.y0)) * (this.h - this.m.t - this.m.b); }
+  frame(xt, yt, xlabel, ylabel) {
+    const c = this.ctx, m = this.m;
+    c.save();
+    c.strokeStyle = '#f0f0ea'; c.lineWidth = 1; c.beginPath();
+    for (const t of xt) { const px = Math.round(this.X(t)) + 0.5; c.moveTo(px, m.t); c.lineTo(px, this.h - m.b); }
+    for (const t of yt) { const py = Math.round(this.Y(t)) + 0.5; c.moveTo(m.l, py); c.lineTo(this.w - m.r, py); }
+    c.stroke();
+    c.strokeStyle = '#c9c9c0'; c.strokeRect(m.l + 0.5, m.t + 0.5, this.w - m.l - m.r - 1, this.h - m.t - m.b - 1);
+    c.fillStyle = '#6c6c74'; c.font = '11px ui-monospace, Menlo, Consolas, monospace';
+    c.textAlign = 'center';
+    for (const t of xt) c.fillText(String(t), this.X(t), this.h - m.b + 15);
+    c.textAlign = 'right';
+    for (const t of yt) c.fillText(String(t), m.l - 6, this.Y(t) + 4);
+    c.textAlign = 'center'; c.fillStyle = '#6c6c74';
+    if (xlabel) c.fillText(xlabel, (m.l + this.w - m.r) / 2, this.h - 4);
+    if (ylabel) { c.save(); c.translate(12, (m.t + this.h - m.b) / 2); c.rotate(-Math.PI / 2); c.fillText(ylabel, 0, 0); c.restore(); }
+    c.restore();
+  }
+  line(xs, ys, color, lw = 2, dash) {
+    const c = this.ctx; c.save(); c.strokeStyle = color; c.lineWidth = lw;
+    if (dash) c.setLineDash(dash);
+    c.beginPath();
+    let started = false;
+    for (let i = 0; i < xs.length; i++) {
+      if (!isFinite(ys[i])) continue;
+      const px = this.X(xs[i]), py = this.Y(Math.min(this.y1, Math.max(this.y0, ys[i])));
+      started ? c.lineTo(px, py) : c.moveTo(px, py);
+      started = true;
+    }
+    c.stroke(); c.restore();
+  }
+  points(xs, ys, color, r = 3) {
+    const c = this.ctx; c.save(); c.fillStyle = color;
+    for (let i = 0; i < xs.length; i++) {
+      if (!isFinite(ys[i])) continue;
+      c.beginPath(); c.arc(this.X(xs[i]), this.Y(Math.min(this.y1, Math.max(this.y0, ys[i]))), r, 0, 6.2832); c.fill();
+    }
+    c.restore();
+  }
+  bars(xs, hs, w, color) {
+    const c = this.ctx; c.save(); c.fillStyle = color;
+    for (let i = 0; i < xs.length; i++) {
+      if (hs[i] <= 0) continue;
+      const px = this.X(xs[i] - w / 2), pw = this.X(xs[i] + w / 2) - px;
+      const py = this.Y(hs[i]), ph = this.Y(0) - py;
+      c.fillRect(px, py, Math.max(1, pw - 1), ph);
+    }
+    c.restore();
+  }
+  vline(x, color, dash, lw = 1.5) {
+    const c = this.ctx; c.save(); c.strokeStyle = color; c.lineWidth = lw;
+    if (dash) c.setLineDash(dash);
+    c.beginPath(); c.moveTo(this.X(x), this.m.t); c.lineTo(this.X(x), this.h - this.m.b); c.stroke(); c.restore();
+  }
+}
+
+// ═════════════ 状态 ═════════════
+const BD_M = 240;
+const S = { n: 2, A: null, bd: [], spec: [], tab: 'A' };
+const PRESETS = [
+  { key: 'nil2', name: '幂零 2×2 —— 尖锐例子', rows: [['0', '2'], ['0', '0']] },
+  { key: 'nn2', name: '非正规 2×2 —— 椭圆', rows: [['1', '3'], ['0', '2']] },
+  { key: 'jor3', name: 'Jordan 块 3×3', rows: [['1', '2', '0'], ['0', '1', '2'], ['0', '0', '1']] },
+  { key: 'sh6', name: '2I + 1.2·S₆ —— 0 ∉ W(A)', rows: [['2', '1.2', '0', '0', '0', '0'], ['0', '2', '1.2', '0', '0', '0'], ['0', '0', '2', '1.2', '0', '0'], ['0', '0', '0', '2', '1.2', '0'], ['0', '0', '0', '0', '2', '1.2'], ['0', '0', '0', '0', '0', '2']] },
+  { key: 'sh6b', name: 'I + 1.2·S₆ —— 0 ∈ W(A)', rows: [['1', '1.2', '0', '0', '0', '0'], ['0', '1', '1.2', '0', '0', '0'], ['0', '0', '1', '1.2', '0', '0'], ['0', '0', '0', '1', '1.2', '0'], ['0', '0', '0', '0', '1', '1.2'], ['0', '0', '0', '0', '0', '1']] },
+  { key: 'cd3', name: '2I + 反对称 3×3 —— 正规', rows: [['2', '1', '0'], ['-1', '2', '1'], ['0', '-1', '2']] },
+  { key: 'rot2', name: '旋转 + 扰动 2×2', rows: [['0', '-1'], ['1', '0.3']] }
+];
+
+function setMatrix(rows) {
+  S.n = rows.length;
+  S.A = rows.map(r => r.map(parseComplex));
+  recompute();
+}
+function recompute() {
+  S.bd = nrBoundary(S.A, BD_M);
+  S.spec = eigenvalues(S.A);
+  buildEditor();
+  updateStats();
+  render();
+}
+function supportMin() {   // min_θ h(θ) ≥ 0 ⟺ 0 ∈ W(A)
+  let mn = Infinity;
+  S.bd.forEach((z, k) => {
+    const th = 2 * Math.PI * k / BD_M;
+    mn = Math.min(mn, Math.cos(th) * z[0] + Math.sin(th) * z[1]);
+  });
+  return mn;
+}
+function polyArea(pts) {
+  let s = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i], q = pts[(i + 1) % pts.length];
+    s += p[0] * q[1] - q[0] * p[1];
+  }
+  return Math.abs(s) / 2;
+}
+function hull(pts) {
+  const p = pts.map(z => [z[0], z[1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (p.length < 3) return p;
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+  lo.pop(); up.pop();
+  return lo.concat(up);
+}
+function viewOf(extra, pad = 1.18) {
+  const all = S.bd.concat(S.spec, [[0, 0]], extra || []);
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const z of all) { x0 = Math.min(x0, z[0]); x1 = Math.max(x1, z[0]); y0 = Math.min(y0, z[1]); y1 = Math.max(y1, z[1]); }
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const half = Math.max(x1 - x0, y1 - y0, 0.4) / 2 * pad;
+  return [cx, cy, half];
+}
+
+// ═════════════ 侧栏 ═════════════
+function buildEditor() {
+  const host = $('#editor');
+  host.innerHTML = '';
+  const tbl = document.createElement('table');
+  tbl.className = 'mat';
+  for (let i = 0; i < S.n; i++) {
+    const tr = document.createElement('tr');
+    for (let j = 0; j < S.n; j++) {
+      const td = document.createElement('td'), inp = document.createElement('input');
+      inp.value = toInput(S.A[i][j]);
+      inp.dataset.i = i; inp.dataset.j = j;
+      inp.addEventListener('change', e => {
+        const z = parseComplex(e.target.value);
+        if (!z) { e.target.classList.add('bad'); return; }
+        e.target.classList.remove('bad');
+        S.A[+e.target.dataset.i][+e.target.dataset.j] = z;
+        recompute();
+      });
+      td.appendChild(inp); tr.appendChild(td);
+    }
+    tbl.appendChild(tr);
+  }
+  host.appendChild(tbl);
+  const sz = $('#sizes');
+  sz.innerHTML = '';
+  for (let n = 2; n <= 6; n++) {
+    const b = document.createElement('button');
+    b.textContent = n + '×' + n;
+    if (n === S.n) b.className = 'on';
+    b.onclick = () => {
+      const rows = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) =>
+        toInput(i < S.n && j < S.n ? S.A[i][j] : (i === j ? [1, 0] : [0, 0]))));
+      setMatrix(rows);
+    };
+    sz.appendChild(b);
+  }
+}
+function updateStats() {
+  const A = S.A, n = A.length;
+  const nrm = mnorm2(A), rho = Math.max(...S.spec.map(cabs));
+  const wr = Math.max(...S.bd.map(cabs));
+  const sm = supportMin();
+  const comm = mnormF(msub(mmul(mdag(A), A), mmul(A, mdag(A))));
+  const den = mnormF(mmul(mdag(A), A)) || 1;
+  const rows = [
+    ['阶数 n', n],
+    ['‖A‖₂（算子范数）', fmt(nrm, 4)],
+    ['谱半径 ρ(A)', fmt(rho, 4)],
+    ['数值半径 w(A)', fmt(wr, 4)],
+    ['W(A) 面积', fmt(polyArea(S.bd), 4)],
+    ['0 ∈ W(A)', sm >= -1e-9 ? '是' : '否'],
+    ['非正规度 ‖A*A−AA*‖/‖A*A‖', fmt(comm / den, 4)]
+  ];
+  $('#stats').innerHTML = rows.map(r => '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>').join('');
+}
+
+// ═════════════ 模块 A：数值域与谱 ═════════════
+function renderA() {
+  const P = new Plane($('#cvA'));
+  P.fit();
+  P.setView(...viewOf());
+  if ($('#A-grid').checked) P.grid();
+  const showCloud = $('#A-cloud').checked, ns = +$('#A-ns').value;
+  if (showCloud) {
+    const rnd = mulberry(20261204), n = S.n, pts = [];
+    for (let t = 0; t < ns; t++) {
+      let v = Array.from({ length: n }, () => [rnd(), rnd()]);
+      const nv = vnorm(v);
+      if (nv < 1e-12) continue;
+      v = v.map(c => cscale(c, 1 / nv));
+      pts.push(qform(S.A, v));
+    }
+    P.dots(pts, hex('37,99,235', 0.11), 1.8);
+  }
+  P.region(S.bd, hex('37,99,235', 0.10), '#2563eb', 2);
+  if ($('#A-hull').checked) {
+    const h = hull(S.spec);
+    if (h.length >= 2) {
+      P.path(h, true);
+      P.ctx.save(); P.ctx.setLineDash([5, 4]); P.ctx.strokeStyle = '#94a3b8'; P.ctx.lineWidth = 1.5; P.ctx.stroke();
+      P.ctx.restore();
+    }
+  }
+  P.dots(S.spec, '#dc2626', 4.5);
+  P.ring([0, 0], '#b45309', 6, 2);
+}
+
+// ═════════════ 模块 B：常数 2 的验证 ═════════════
+function runB() {
+  const mode = document.querySelector('#B-mode button.on').dataset.v;
+  const deg = +$('#B-deg').value, N = +$('#B-n').value;
+  const A = S.A, bd = S.bd, n = A.length;
+  const rhos = [];
+  let best = { ratio: 0 }, label = '';
+  if (mode === 'rand') {
+    const rnd = mulberry(4242);
+    for (let t = 0; t < N; t++) {
+      const coef = Array.from({ length: deg + 1 }, () => [rnd(), rnd()]);
+      const PA = polyAtMatrix(coef, A);
+      const num = mnorm2fast(PA), den = maxOnBoundary(coef, bd);
+      if (den > 1e-300) rhos.push(num / den);
+    }
+    label = '随机标量多项式';
+  } else if (mode === 'mv') {
+    const rnd = mulberry(9191), m = 2;
+    for (let t = 0; t < N; t++) {
+      const B = Array.from({ length: deg + 1 }, () =>
+        Array.from({ length: m }, () => Array.from({ length: m }, () => [rnd(), rnd()])));
+      const num = mnorm2fast(polyAtMatrixMV(B, A)), den = maxOnBoundaryMV(B, bd);
+      if (den > 1e-300) rhos.push(num / den);
+    }
+    label = '矩阵值系数 m=2';
+  } else {
+    best = worstPolynomial(A, bd, deg, 400, 3);
+    for (let t = 0; t < 200; t++) {
+      const rnd = mulberry(1000 + t);
+      const coef = Array.from({ length: deg + 1 }, () => [rnd(), rnd()]);
+      const num = mnorm2fast(polyAtMatrix(coef, A)), den = maxOnBoundary(coef, bd);
+      if (den > 1e-300) rhos.push(num / den);
+    }
+    rhos.push(best.ratio);
+    label = '极值搜索（梯度上升）';
+  }
+  const mx = Math.max(...rhos, 0);
+  // 直方图
+  const H = new Axes($('#cvB1'));
+  H.fit();
+  const x0 = 0, x1 = 2.25, bw = 0.025, nb = Math.round((x1 - x0) / bw);
+  const cnt = new Array(nb).fill(0);
+  for (const r of rhos) cnt[Math.min(nb - 1, Math.max(0, Math.floor((r - x0) / bw)))]++;
+  const ymax = Math.max(...cnt, 1) * 1.08;
+  H.set(x0, x1, 0, ymax);
+  H.frame([0, 0.5, 1, 1.5, 2], [0, Math.round(ymax / 2), Math.round(ymax)], 'ρ(P)', '频数');
+  H.bars(Array.from({ length: nb }, (_, i) => x0 + (i + 0.5) * bw), cnt, bw, hex('37,99,235', 0.55));
+  H.vline(1, '#94a3b8', [4, 4]);
+  H.vline(2, '#dc2626');
+  // W(A)
+  const P = new Plane($('#cvB2'));
+  P.fit();
+  P.setView(...viewOf());
+  P.grid();
+  P.region(S.bd, hex('37,99,235', 0.10), '#2563eb', 2);
+  P.dots(S.spec, '#dc2626', 4.5);
+  P.ring([0, 0], '#b45309', 6, 2);
+  // 结论
+  const bad = rhos.filter(r => r > 2 + 1e-7).length;
+  const mean = rhos.reduce((a, b) => a + b, 0) / rhos.length;
+  const v = $('#B-verdict');
+  v.className = 'verdict ' + (bad ? 'bad' : 'ok');
+  v.innerHTML = bad
+    ? '发现 ' + bad + ' 个违反 ρ ≤ 2 的样本 —— 这与定理矛盾，请检查实现。'
+    : '<b>' + label + '</b>：' + rhos.length + ' 个样本全部满足 ρ ≤ 2，最大 ρ = <b>' + fmt(mx, 6) + '</b>。' +
+      (mode === 'rand' || mode === 'mv'
+        ? ' 随机采样很难碰到最坏情况（最坏多项式的系数高度退化），切换到「极值搜索」看优化出来的 ρ。'
+        : ' 梯度上升从多个起点出发，直接逼近使不等式取等的极值多项式。');
+  const st = [['样本数', rhos.length], ['最大 ρ', fmt(mx, 6)], ['平均 ρ', fmt(mean, 4)], ['ρ > 2 的个数', bad]];
+  $('#B-stats').innerHTML = st.map(r => '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>').join('');
+  // 尖锐例子
+  const t = +$('#B-t').value;
+  const At = [[0, t], [0, 0]].map(r => r.map(v => [v, 0]));
+  const bdt = nrBoundary(At, 360);
+  const rt = crouzeixRatio([[0, 0], [1, 0]], At, bdt);
+  $('#B-sharp').textContent = '‖A‖ = ' + fmt(rt.num, 4) + '，max_{W(A)}|z| = ' + fmt(rt.den, 4) + '，ρ = ' + fmt(rt.ratio, 10);
+}
+function renderB() { runB(); }
+
+// ═════════════ 模块 C：GMRES 收敛界 ═════════════
+function runC() {
+  const A = S.A, n = A.length;
+  const kmax = Math.min(n, +$('#C-k').value);
+  const mode = document.querySelector('#C-b button.on').dataset.v;
+  let b;
+  if (mode === 'ones') b = Array.from({ length: n }, () => [1, 0]);
+  else if (mode === 'e1') b = Array.from({ length: n }, (_, i) => [i === 0 ? 1 : 0, 0]);
+  else { const rnd = mulberry(77); b = Array.from({ length: n }, () => [rnd(), rnd()]); }
+  const g = gmres(A, b, kmax);
+  const bd = S.bd, spec = S.spec;
+  const ks = [], act = [], nrB = [], spB = [];
+  for (let k = 0; k <= kmax; k++) {
+    ks.push(k);
+    const r = g.res[k] !== undefined ? g.res[k] : g.res[g.res.length - 1];
+    act.push(r / g.res[0]);
+    // 两个界关于 k 都是单调不增的（多项式空间越大越好），用递推最小值抹掉数值抖动
+    const nr = k === 0 ? 1 : 2 * chebMinimax(bd, k, 300).value;
+    const sp = k === 0 ? 1 : chebMinimax(spec, k, 300).value;
+    nrB.push(k === 0 ? nr : Math.min(nr, nrB[k - 1]));
+    spB.push(k === 0 ? sp : Math.min(sp, spB[k - 1]));
+  }
+  const floor = 1e-17;
+  const L = v => Math.log10(Math.max(v, floor));
+  const G = new Axes($('#cvC'));
+  G.fit();
+  const ymin = -17, ymax = 0.6;
+  G.set(0, kmax, ymin, ymax, { l: 56, r: 16, t: 14, b: 40 });
+  G.frame(ks, [0, -4, -8, -12, -16].map(v => v), '迭代步数 k', 'log₁₀');
+  G.line(ks, nrB.map(L), '#2563eb', 2.2);
+  G.line(ks, spB.map(L), '#dc2626', 2, [6, 4]);
+  G.line(ks, act.map(L), '#1b1b1f', 2.4);
+  G.points(ks, act.map(L), '#1b1b1f', 3.5);
+  G.points(ks, nrB.map(L), '#2563eb', 3.5);
+  G.points(ks, spB.map(L), '#dc2626', 3.5);
+  // 表格
+  let html = '<tr><th>k</th><th>实际残差</th><th>数值域界</th><th>谱界</th><th>谱界是否被违反</th></tr>';
+  let nrOK = true, spViol = false;
+  for (let k = 1; k <= kmax; k++) {
+    const viol = act[k] > spB[k] * (1 + 1e-6);
+    if (viol) spViol = true;
+    if (act[k] > nrB[k] * (1 + 1e-6)) nrOK = false;
+    html += '<tr><td>' + k + '</td><td>' + fmtE(act[k]) + '</td><td>' + fmt(nrB[k], 5) +
+      '</td><td>' + fmtE(spB[k]) + '</td><td>' + (viol ? '是' : '否') + '</td></tr>';
+  }
+  $('#C-table').innerHTML = html;
+  const v = $('#C-verdict');
+  const sm = supportMin();
+  const spMax = Math.max(...spB.slice(1));
+  const kConv = act.findIndex((x, i) => i > 0 && x < 1e-3);
+  let txt = '';
+  if (spViol) {
+    txt += '谱界被实际残差违反：谱界在 k=1 就声称残差降到 ' + fmtE(spB[1]) + '，实际要 ' +
+      (kConv > 0 ? 'k=' + kConv : 'k≥' + kmax) + ' 才降到 1e-3 以下。<b>谱界对非正规矩阵完全失效。</b>';
+  } else if (spMax > 0.999) {
+    txt += '0 ∈ σ(A)，所以对任何 p 都有 max<sub>σ</sub>|p| ≥ |p(0)| = 1，<b>谱界恒为 1，给不出任何收敛信息</b>。';
+  } else {
+    txt += '谱界未被实际残差违反，但它只用到谱，完全忽略非正规性。';
+  }
+  txt += ' 数值域界（蓝线）始终在实际上方：' + (nrOK ? '<b>定理成立</b>。' : '<b>出现违反，需检查</b>。');
+  txt += sm >= -1e-9
+    ? ' 但 0 ∈ W(A)，最大模原理使数值域界恒为 2，同样无信息量 —— 这时应当先做位移或相似变换把 0 移出 W(A)。'
+    : ' 0 ∉ W(A)，数值域界给出真实的指数收敛速率。';
+  v.className = 'verdict ' + (nrOK ? 'ok' : 'bad');
+  v.innerHTML = txt;
+}
+
+// ═════════════ 模块 D：最优相似 ═════════════
+function runD() {
+  const a = +$('#D-a').value, bb = +$('#D-b').value, th = +$('#D-th').value * DEG;
+  const b = [bb * Math.cos(th), bb * Math.sin(th)];
+  const A = [[[a, 0], b], [[0, 0], [a, 0]]];
+  const r = bb / 2;
+  const Ssim = [[[1, 0], [0, 0]], [[0, 0], [2, 0]]];
+  const Sinv = [[[1, 0], [0, 0]], [[0, 0], [0.5, 0]]];
+  const fA = mscale(msub(A, mscale(mid(2), a)), 1 / r);        // f(A) = (A − aI)/( |b|/2 )
+  const D = mmul(mmul(Ssim, fA), Sinv);
+  const bd = nrBoundary(A, 240), bdD = nrBoundary(D, 240);
+  // 左图
+  const P = new Plane($('#cvD1'));
+  P.fit();
+  const all = bd.concat(bdD);
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const z of all) { x0 = Math.min(x0, z[0]); x1 = Math.max(x1, z[0]); y0 = Math.min(y0, z[1]); y1 = Math.max(y1, z[1]); }
+  P.setView((x0 + x1) / 2, (y0 + y1) / 2, Math.max(x1 - x0, y1 - y0, 0.5) / 2 * 1.2);
+  P.grid();
+  P.region(bd, hex('37,99,235', 0.10), '#2563eb', 2);
+  P.path(bdD, true);
+  P.ctx.save(); P.ctx.setLineDash([6, 4]); P.ctx.strokeStyle = '#7c3aed'; P.ctx.lineWidth = 2.2; P.ctx.stroke();
+  P.ctx.restore();
+  P.dots([[a, 0]], '#dc2626', 4.5);
+  P.ring([0, 0], '#b45309', 6, 2);
+  // 右图：ρ(v)
+  const tests = [];
+  for (let k = 1; k <= 6; k++) {
+    tests.push({
+      name: 'z^' + k,
+      mat: () => mpow(A, k),
+      val: z => { let p = [1, 0]; for (let i = 0; i < k; i++) p = cmul(p, z); return p; }
+    });
+  }
+  tests.push({ name: 'e^z', mat: () => expAtMatrix(A), val: z => cexp(z) });
+  tests.push({ name: '1/(1−z/3)', mat: () => mscale(resolventAtMatrix(A, [3, 0]), 3), val: z => cdiv([3, 0], csub([3, 0], z)) });
+  const names = [], vals = [];
+  const SUP = ['z', 'z²', 'z³', 'z⁴', 'z⁵', 'z⁶'];
+  for (let i = 0; i < tests.length; i++) {
+    const t = tests[i];
+    const M = t.mat();
+    if (!M) { names.push(t.name); vals.push(NaN); continue; }
+    const num = mnorm2(M);
+    let den = 0;
+    for (const z of bd) den = Math.max(den, cabs(t.val(z)));
+    names.push(i < SUP.length ? SUP[i] : t.name); vals.push(den > 1e-300 ? num / den : NaN);
+  }
+  const G = new Axes($('#cvD2'));
+  G.fit();
+  const ym = Math.max(2.15, ...vals.filter(isFinite));
+  G.set(0, names.length, 0, ym, { l: 52, r: 14, t: 14, b: 42 });
+  G.frame([], [0, 0.5, 1, 1.5, 2], '', 'ρ(v)');
+  G.bars(names.map((_, i) => i + 0.5), vals.map(v => (isFinite(v) ? v : 0)), 0.62, hex('37,99,235', 0.6));
+  G.ctx.save();
+  G.ctx.strokeStyle = '#dc2626'; G.ctx.lineWidth = 1.5; G.ctx.setLineDash([5, 4]);
+  G.ctx.beginPath(); G.ctx.moveTo(G.m.l, G.Y(2)); G.ctx.lineTo(G.w - G.m.r, G.Y(2)); G.ctx.stroke();
+  G.ctx.restore();
+  G.ctx.save(); G.ctx.fillStyle = '#6c6c74'; G.ctx.font = '11px ui-monospace, Menlo, Consolas, monospace';
+  G.ctx.textAlign = 'center';
+  names.forEach((nm, i) => G.ctx.fillText(nm, G.X(i + 0.5), G.h - G.m.b + 15));
+  G.ctx.restore();
+  // 结论
+  const kap = mnorm2(Ssim) * mnorm2(Sinv), dn = mnorm2(D);
+  const Dk = [mnorm2(mpow(D, 1)), mnorm2(mpow(D, 2)), mnorm2(mpow(D, 3)), mnorm2(mpow(D, 5))];
+  const mx = Math.max(...vals.filter(isFinite));
+  const v = $('#D-verdict');
+  const isNil = Math.abs(a) < 1e-9;
+  v.className = 'verdict ok';
+  v.innerHTML = 'S = diag(1, 2)：κ(S) = <b>' + fmt(kap, 6) + '</b>，D = S·f(A)·S⁻¹ 的算子范数 <b>' + fmt(dn, 6) +
+    '</b> ≤ 1（压缩）。' + (mx > 2 + 1e-6 ? ' <b>但出现 ρ(v) > 2，需要检查。</b>' :
+      ' 所有测试函数都满足 ρ(v) ≤ 2，最大值 <b>' + fmt(mx, 6) + '</b>。') +
+    (isNil
+      ? ' 此时 A 是幂零的，A<sup>k</sup> = 0（k ≥ 2），W(D) 与 W(A) 重合都是单位圆盘，而 ρ(z) 恰好等于 2 —— <b>常数 2 就在这里取到</b>。'
+      : ' 把 a 调回 0 可以看到 ρ = 2 恰好取到的幂零情形。');
+  const st = [['κ(S)', fmt(kap, 6)], ['‖D‖', fmt(dn, 6)], ['‖D²‖, ‖D³‖, ‖D⁵‖', Dk.slice(1).map(x => fmt(x, 3)).join(', ')],
+    ['max_v ρ(v)', fmt(mx, 6)]];
+  $('#D-stats').innerHTML = st.map(r => '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>').join('');
+}
+
+// ═════════════ 渲染调度 ═════════════
+function render() {
+  if (S.tab === 'A') renderA();
+  else if (S.tab === 'B') renderB();
+  else if (S.tab === 'C') runC();
+  else runD();
+}
+function setTab(t) {
+  S.tab = t;
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  document.querySelectorAll('section.mod').forEach(s => s.classList.toggle('on', s.id === 'mod-' + t));
+  render();
+}
+
+// ═════════════ 初始化 ═════════════
+(function init() {
+  const tabs = $('#tabs');
+  [['A', '① 数值域与谱'], ['B', '② 常数 2 的验证'], ['C', '③ GMRES 收敛界'], ['D', '④ 最优相似（常数 2 的来源）']]
+    .forEach(([t, name]) => {
+      const b = document.createElement('button');
+      b.textContent = name; b.dataset.t = t;
+      b.onclick = () => setTab(t);
+      tabs.appendChild(b);
+    });
+  const host = $('#presets');
+  PRESETS.forEach(p => {
+    const b = document.createElement('button');
+    b.textContent = p.name; b.className = 'wide';
+    b.onclick = () => setMatrix(p.rows);
+    host.appendChild(b);
+  });
+  [['nil2', '幂零 2×2'], ['sh6', '2I+1.2·S₆（0 ∉ W）'], ['sh6b', 'I+1.2·S₆（0 ∈ W）'], ['jor3', 'Jordan 3×3']]
+    .forEach(([k, name]) => {
+      const p = PRESETS.find(x => x.key === k);
+      const b = document.createElement('button');
+      b.textContent = name;
+      b.onclick = () => setMatrix(p.rows);
+      $('#C-presets').appendChild(b);
+    });
+  const seg = (id, cb) => {
+    const el = $(id);
+    el.querySelectorAll('button').forEach(b => b.onclick = () => {
+      el.querySelectorAll('button').forEach(x => x.classList.remove('on'));
+      b.classList.add('on'); cb();
+    });
+  };
+  seg('#B-mode', runB); seg('#C-b', runC);
+  const rng = (id, vid, f, cb) => {
+    const el = $(id);
+    el.addEventListener('input', () => { if (vid) $(vid).textContent = f(+el.value); cb(); });
+  };
+  rng('#A-ns', '#A-ns-v', v => v, renderA);
+  $('#A-cloud').onchange = renderA; $('#A-hull').onchange = renderA; $('#A-grid').onchange = renderA;
+  rng('#B-deg', '#B-deg-v', v => v, runB);
+  rng('#B-n', '#B-n-v', v => v, runB);
+  rng('#B-t', '#B-t-v', v => fmt(v, 1), runB);
+  rng('#C-k', '#C-k-v', v => v, runC);
+  rng('#D-a', '#D-a-v', v => fmt(v, 2), runD);
+  rng('#D-b', '#D-b-v', v => fmt(v, 2), runD);
+  rng('#D-th', '#D-th-v', v => v + '°', runD);
+  $('#B-run').onclick = runB; $('#C-run').onclick = runC; $('#D-run').onclick = runD;
+  let tid = null;
+  window.addEventListener('resize', () => { clearTimeout(tid); tid = setTimeout(render, 120); });
+  setMatrix(PRESETS[0].rows);
+  setTab('A');
+})();
+</script>
+</body>
+</html>

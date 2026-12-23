@@ -44,3 +44,6 @@ Thumbs.db
 
 # CocoIndex Code (ccc)
 /.cocoindex_code/
+
+# temporary lab pages
+!lab/**/*.html

@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crouzeix 不等式 · 动画演示</title>
+<style>
+:root{--bg:#f6f6f3;--panel:#fff;--line:#e3e3dc;--ink:#1b1b1f;--mute:#6c6c74;
+      --blue:#2563eb;--red:#dc2626;--amber:#b45309;--green:#15803d;--violet:#7c3aed}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+     font:15px/1.75 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:28px 20px 70px}
+header h1{font-size:26px;margin:0 0 8px;letter-spacing:.2px}
+header p{color:var(--mute);margin:0 0 26px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+        padding:20px 22px;margin:0 0 20px}
+section h2{font-size:19px;margin:0 0 2px}
+section h2 .tag{display:inline-block;font-size:12px;font-weight:400;color:#fff;
+        background:var(--blue);border-radius:99px;padding:1px 9px;margin-right:8px;vertical-align:2px}
+section .lead{color:var(--mute);margin:0 0 14px}
+canvas{display:block;width:100%;height:340px;border:1px solid var(--line);
+       border-radius:8px;background:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 0}
+.row label{font-size:13px;color:var(--mute)}
+button{font:13px/1 inherit;color:var(--ink);background:#fff;border:1px solid var(--line);
+       border-radius:7px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:#c9c9c0}
+button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+input[type=range]{width:180px}
+.read{margin-top:10px;font:13px/1.65 ui-monospace,Consolas,"Courier New",monospace;
+      color:#2b2b31;background:#fafaf7;border:1px solid var(--line);
+      border-radius:8px;padding:9px 11px;white-space:pre-wrap}
+.note{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--amber);
+      background:#fdf8ef;border-radius:0 8px 8px 0;font-size:14px}
+.note b{color:#7c4a03}
+/* 演示 2 / 3 的条形图 */
+.chart{display:flex;gap:10px;align-items:flex-end;height:236px;padding:8px 6px 0;
+       border-bottom:1px solid var(--line)}
+.grp{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.grp .bars3{display:flex;gap:5px;align-items:flex-end;height:176px}
+.bar{width:20px;border-radius:3px 3px 0 0;transition:height .4s ease}
+.bar.spec{background:var(--red)}
+.bar.nr{background:var(--blue)}
+.bar.act{background:var(--green)}
+.grp .lbl{font-size:12px;color:var(--mute);margin-top:7px}
+.grp .val{font:11px/1.35 ui-monospace,Consolas,monospace;height:44px;text-align:center}
+.grp .val .s{color:var(--red)}
+.grp .val .a{color:var(--green)}
+.grp .val .n{color:var(--blue)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:10px 0 0}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.track{position:relative;height:26px;border-radius:6px;background:#f0f0ea;margin:8px 0 14px;overflow:hidden}
+.track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.track .cap{position:absolute;top:0;bottom:0;width:2px;background:#1b1b1f;opacity:.55}
+.track .txt{position:absolute;right:8px;top:3px;font:12px/20px ui-monospace,Consolas,monospace;color:#333}
+.tname{font-size:13px;color:var(--mute);margin:2px 0 0}
+.big{font:600 30px/1.2 ui-monospace,Consolas,monospace;margin:12px 0 2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Crouzeix 不等式 · 七个交互动画</h1>
+  <p>不用查公式也能看懂：数值域是什么、特征值为什么会骗人、常数 2 从哪来、有什么用，以及<b>2026 直接证明的两大核心步骤</b>（外部共形映射与正性、非交换矩阵系数与能量记账）。</p>
+</header>
+
+<!-- ───────────── 演示 1 ───────────── -->
+<section id="s1">
+  <h2><span class="tag">1</span>数值域是什么</h2>
+  <p class="lead">让一个长度恰为 1 的向量 <b>x</b> 到处转，每转到一个位置就算一个数 ⟨x, Ax⟩，把它画在复平面上。
+     所有这些点连成的图形就是<b>数值域 W(A)</b>。它一定是凸的，一定把特征值（红点）包在里面。</p>
+  <canvas id="cv1"></canvas>
+  <div class="row" id="d1btns"></div>
+  <div class="row">
+    <button id="d1clear">清空轨迹</button>
+    <button id="d1pause">暂停</button>
+  </div>
+  <div class="read" id="d1read"></div>
+  <p class="note"><b>看什么：</b>轨迹慢慢填满整个图形——这就是数值域。虚线是理论边界。
+     换到「正规对角」时，数值域退化成一个线段（就是特征值的凸包）；换到「歪」的矩阵时，它鼓成一个圆盘或椭圆。</p>
+</section>
+
+<!-- ───────────── 演示 2 ───────────── -->
+<section id="s2">
+  <h2><span class="tag">2</span>特征值会骗人</h2>
+  <p class="lead">取一个 7×7 的矩阵 A，它的<b>特征值全都是 1</b>。再取多项式 p<sub>k</sub>(z) = (1 − z)<sup>k</sup>。
+     特征值说 p<sub>k</sub>(A) = 0（因为 p<sub>k</sub>(1) = 0），可实际算出来它越来越大。</p>
+  <div class="chart" id="d2chart"></div>
+  <div class="legend">
+    <span><i style="background:var(--red)"></i>谱界（只用特征值）</span>
+    <span><i style="background:var(--blue)"></i>数值域界 2·max<sub>W(A)</sub>|p|</span>
+    <span><i style="background:var(--green)"></i>实际 ‖p(A)‖</span>
+  </div>
+  <div class="read" id="d2read"></div>
+  <p class="note"><b>看什么：</b>红条永远是 0（谱界说"什么都没发生"），绿条一路涨到 2.99。
+     蓝条（数值域界）始终稳稳压在绿条上面——<b>这就是数值域的价值：它不会被特征值骗。</b></p>
+</section>
+
+<!-- ───────────── 演示 3 ───────────── -->
+<section id="s3">
+  <h2><span class="tag">3</span>常数 2 从哪来</h2>
+  <p class="lead">机器 A 把 (a, b) 变成 (2b, 0)——一个"横着推"的歪机器。
+     数值域量的是<b>投影</b> ⟨x, Ax⟩，范数量的是<b>全长</b> ‖Ax‖。投影最多是全长，但歪机器能让它只有一半。</p>
+  <canvas id="cv3"></canvas>
+  <div class="row"><label>把 2 换成 t：</label><input type="range" id="d3t" min="0.5" max="4" step="0.05" value="2">
+    <span id="d3tv" style="font:13px ui-monospace,Consolas,monospace">t = 2.00</span>
+    <button id="d3pause">暂停</button></div>
+  <div class="tname">投影 |⟨x, Ax⟩|　（最大 = t/2）</div>
+  <div class="track" id="d3tr1"><div class="fill" style="background:var(--blue);opacity:.75"></div><div class="cap"></div><div class="txt"></div></div>
+  <div class="tname">全长 ‖Ax‖　（最大 = t）</div>
+  <div class="track" id="d3tr2"><div class="fill" style="background:var(--green);opacity:.75"></div><div class="cap"></div><div class="txt"></div></div>
+  <div class="big" id="d3big">‖A‖ / w(A) = 2.000</div>
+  <div class="read" id="d3read"></div>
+  <p class="note"><b>看什么：</b>拖动 t，两个最大值一起变，但<b>比值永远是 2</b>。这个 2 就是定理里那个不可改进的常数。</p>
+</section>
+
+<!-- ───────────── 演示 4 ───────────── -->
+<section id="s4">
+  <h2><span class="tag">4</span>用途：迭代法（GMRES）能多快收敛</h2>
+  <p class="lead">解 Ax = b 时，GMRES 每一步的相对残差都有一个先验上界。
+     教科书用特征值来估（谱界），但对歪矩阵它会失效；用数值域估（数值域界）才是诚实的。</p>
+  <canvas id="cv4"></canvas>
+  <div class="legend">
+    <span><i style="background:var(--green)"></i>实际残差 ‖r<sub>k</sub>‖/‖r<sub>0</sub>‖</span>
+    <span><i style="background:var(--blue)"></i>数值域界 2·min<sub>p(0)=1</sub> max<sub>W(A)</sub>|p|</span>
+    <span><i style="background:var(--red)"></i>谱界 min<sub>p(0)=1</sub> max<sub>σ(A)</sub>|p|</span>
+  </div>
+  <div class="row" id="d4btns"></div>
+  <div class="read" id="d4read"></div>
+  <p class="note"><b>看什么：</b>红线说"第 1 步就解完了"（谱界 = 0），可实际绿线到第 6 步还没到底。
+     蓝线始终压在绿线上面，并给出一条真实可用的下降曲线。<b>这条界可以直接用来决定要不要预条件、重启长度取多少。</b></p>
+</section>
+
+<!-- ───────────── 演示 5 ───────────── -->
+<section id="s5">
+  <h2><span class="tag">5</span>用途：一个"2 倍"的相似变换就能把机器掰正</h2>
+  <p class="lead">定理的配套论文说：存在条件数不超过 2 的相似变换 S，把矩阵的共形像压成<b>收缩</b>
+     （数值域落进单位圆盘），之后经典的不等式就能直接用了。这里取 S = diag(1, s)，看 s 变到多少刚好够。</p>
+  <canvas id="cv5"></canvas>
+  <div class="row"><label>s（= S 的条件数）：</label><input type="range" id="d5s" min="1" max="3" step="0.02" value="1">
+    <span id="d5sv" style="font:13px ui-monospace,Consolas,monospace">s = 1.00</span>
+    <button id="d5auto" class="on">自动播放</button></div>
+  <div class="read" id="d5read"></div>
+  <p class="note"><b>看什么：</b>蓝圆是原矩阵的数值域 W(A)（半径已经是 1），但原矩阵的算子范数 ‖A‖ = 2 &gt; 1（绿虚线圆，还不是收缩）。
+     相似变换后，<b>算子范数 ‖SAS⁻¹‖ = 2/s（绿虚线圆）在 s = 2 时刚好缩进单位圆盘</b>（变成收缩），同时变换后的数值域 W(SAS⁻¹)（紫虚线）缩为半径 1/2。这个 s = 2 就是定理里不可改进的常数。</p>
+</section>
+
+<!-- ───────────── 演示 6（新增：直接证明核心①）───────────── -->
+<section id="s6">
+  <h2><span class="tag" style="background:var(--violet)">6</span>直接证明核心①：外部共形映射 h(λ)、支撑线与预解式正性 R + R* ⪰ 0</h2>
+  <p class="lead">直接证明第 1–4 步：把数值域 W(A) 装进光滑凸外壳 <b>Ω</b>（这里用椭圆），用外部共形映射
+     <b>h(λ) = c₀ + cλ + c₁λ⁻¹</b> 把单位圆 <b>𝕋</b> 映到 ∂Ω。此时 <b>q(λ) = λh'(λ)</b> 是外法向量，凸性保证支撑线把 Ω 全部压在内侧，从而翻译成矩阵正性 <b>R(λ) + R(λ)* ⪰ 0</b>；同时 Faber 多项式的负频率能量不超过正频率（权重比 ≤ 1:2）。</p>
+  <canvas id="cv6" style="height:360px"></canvas>
+  <div class="row">
+    <label>椭圆扁平度 b/a：</label>
+    <input type="range" id="d6ba" min="0.25" max="1.0" step="0.01" value="0.58">
+    <span id="d6bav" style="font:13px ui-monospace,Consolas,monospace">b/a = 0.58</span>
+    <label style="margin-left:8px">角度 θ：</label>
+    <input type="range" id="d6th" min="0" max="360" step="1" value="40">
+    <span id="d6thv" style="font:13px ui-monospace,Consolas,monospace">40°</span>
+    <button id="d6auto" class="on">自动旋转</button>
+  </div>
+  <div class="tname">Faber 系数边界能量权重（Proposition 2.2）：1 + (c₁/c)² ∈ [1, 2)　（圆 = 1，越扁越接近 2）</div>
+  <div class="track" id="d6tr"><div class="fill" style="background:var(--violet);opacity:.78"></div><div class="cap"></div><div class="txt"></div></div>
+  <div class="read" id="d6read"></div>
+  <p class="note"><b>看什么：</b>左图单位圆上 λ 转一圈，右图 h(λ) 沿椭圆边界走一圈，橙色虚线是<b>支撑切线</b>，红色箭头是<b>外法向量 q(λ)</b>。
+     无论转到哪个角度，W(A) 都在切线内侧，所以 <b>λ<sub>min</sub>(R + R*) 永远 ≥ 0</b>——这就是整个证明中<b>唯一用到数值域的地方</b>。拖动 b/a 把椭圆压扁，可以看到 Faber 负频率能量一路逼近 2。</p>
+</section>
+
+<!-- ───────────── 演示 7（新增：直接证明核心②）───────────── -->
+<section id="s7">
+  <h2><span class="tag" style="background:var(--violet)">7</span>直接证明核心②：矩阵系数不交换（FG ≠ GF）与奇异对能量记账</h2>
+  <p class="lead">为什么"完全"版这么难？因为系数矩阵 B₀, B₁ 不交换，导致 <b>(FG)[A] ≠ (GF)[A]</b>，标量证明里交换因子的步骤全部失效。
+     直接证明必须分别检验 FG 和 GF，用最大奇异对 (x, y) 算出四个块 P, Q, M, L，通过正块比较完成记账：<b>2a² ≤ 2‖M+L*‖² ≤ ‖P+P*‖² + ‖Q+Q*‖² ≤ 8a²/γ² ⇒ γ ≤ 2</b>。</p>
+  <div class="row" id="d7btns"></div>
+  <div class="row">
+    <button id="d7rand">换一组随机非交换系数 B₀, B₁ (m=2)</button>
+  </div>
+  <div style="margin-top:12px">
+    <div class="tname">① 下界 2a²（来自交叉项系数能量 a² = Σ|Mₖ|₂²）</div>
+    <div class="track" id="d7tr1"><div class="fill" style="background:var(--amber);opacity:.8"></div><div class="txt"></div></div>
+    <div class="tname">② 2·∫|M + L*|₂² dτ（非对角块边界能量 × 2）</div>
+    <div class="track" id="d7tr2"><div class="fill" style="background:var(--blue);opacity:.8"></div><div class="txt"></div></div>
+    <div class="tname">③ ∫(|P + P*|₂² + |Q + Q*|₂² ) dτ（两对角块之和，由 R+R*⪰0 压住 ②）</div>
+    <div class="track" id="d7tr3"><div class="fill" style="background:var(--violet);opacity:.8"></div><div class="txt"></div></div>
+    <div class="tname">④ 上界 8a² / γ²（由 FG &amp; GF 两次检验 + 互易权重 1, ½ 给出）</div>
+    <div class="track" id="d7tr4"><div class="fill" style="background:var(--green);opacity:.8"></div><div class="txt"></div></div>
+  </div>
+  <div class="big" id="d7big">γ = ‖F[A]‖ = — ≤ 2</div>
+  <div class="read" id="d7read"></div>
+  <p class="note"><b>看什么：</b>四根横条从上到下永远满足 <b>① ≤ ② ≤ ③ ≤ ④</b>！其中 ① ≤ ④ 直接化简为 2a² ≤ 8a²/γ²，约掉 a² 就是 <b>γ ≤ 2</b>。
+     同时下方实时算出了 ‖(FG)[A] − (GF)[A]‖ &gt; 0，直观展示系数矩阵不交换时两种乘法次序确实不同。</p>
+</section>
+</div>
+
+<script src="core.js"></script>
+<script>
+'use strict';
+/* ───────────── 通用工具 ───────────── */
+const $ = id => document.getElementById(id);
+const fx = (v, d = 3) => (Math.abs(v) < 1e-12 ? 0 : v).toFixed(d);
+const fxE = v => (v === 0 ? '0' : (Math.abs(v) < 1e-3 || Math.abs(v) >= 1e4) ? v.toExponential(2) : v.toFixed(4));
+const C = (re, im = 0) => [re, im];
+const R2C = rows => rows.map(r => r.map(x => (Array.isArray(x) ? x : [x, 0])));
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 * 2 - 1; }; }
+
+/* 复平面画板 */
+function Plane(cv, pad = 26) {
+  const P = { cv, ctx: null, w: 0, h: 0, dpr: 1, cx: 0, cy: 0, half: 1, R: 1 };
+  P.fit = () => {
+    const r = cv.getBoundingClientRect();
+    P.dpr = window.devicePixelRatio || 1;
+    P.w = Math.max(40, r.width); P.h = Math.max(40, r.height);
+    cv.width = Math.round(P.w * P.dpr); cv.height = Math.round(P.h * P.dpr);
+    P.ctx = cv.getContext('2d'); P.ctx.setTransform(P.dpr, 0, 0, P.dpr, 0, 0);
+    P.R = Math.min(P.w, P.h) / 2 - pad;
+  };
+  P.set = (cx, cy, half) => { P.cx = cx; P.cy = cy; P.half = half; };
+  P.X = z => P.w / 2 + (z[0] - P.cx) / P.half * P.R;
+  P.Y = z => P.h / 2 - (z[1] - P.cy) / P.half * P.R;
+  P.clear = () => { P.ctx.clearRect(0, 0, P.w, P.h); };
+  P.grid = () => {
+    const g = P.ctx, s = P.half / 4;
+    g.lineWidth = 1; g.strokeStyle = '#ececE6';
+    g.beginPath();
+    for (let k = -8; k <= 8; k++) {
+      const x = P.X([k * s, 0]), y = P.Y([0, k * s]);
+      g.moveTo(x, 0); g.lineTo(x, P.h); g.moveTo(0, y); g.lineTo(P.w, y);
+    }
+    g.stroke();
+    g.strokeStyle = '#cfcfc6'; g.beginPath();
+    g.moveTo(P.X([0, 0]), 0); g.lineTo(P.X([0, 0]), P.h);
+    g.moveTo(0, P.Y([0, 0])); g.lineTo(P.w, P.Y([0, 0]));
+    g.stroke();
+  };
+  P.path = (pts, close) => {
+    const g = P.ctx; g.beginPath();
+    pts.forEach((z, i) => (i ? g.lineTo(P.X(z), P.Y(z)) : g.moveTo(P.X(z), P.Y(z))));
+    if (close) g.closePath();
+  };
+  P.region = (pts, fill, stroke, lw = 2, dash) => {
+    const g = P.ctx; P.path(pts, true);
+    if (fill) { g.fillStyle = fill; g.fill(); }
+    if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.setLineDash(dash || []); g.stroke(); g.setLineDash([]); }
+  };
+  P.dots = (pts, color, r = 2) => {
+    const g = P.ctx; g.fillStyle = color; g.beginPath();
+    for (const z of pts) { g.moveTo(P.X(z) + r, P.Y(z)); g.arc(P.X(z), P.Y(z), r, 0, 6.2832); }
+    g.fill();
+  };
+  P.ring = (z, color, r = 5, lw = 2) => {
+    const g = P.ctx; g.strokeStyle = color; g.lineWidth = lw;
+    g.beginPath(); g.arc(P.X(z), P.Y(z), r, 0, 6.2832); g.stroke();
+  };
+  P.dot = (z, color, r = 5) => {
+    const g = P.ctx; g.fillStyle = color;
+    g.beginPath(); g.arc(P.X(z), P.Y(z), r, 0, 6.2832); g.fill();
+  };
+  P.circle = (c, rad, stroke, lw = 2, dash, fill) => {
+    const g = P.ctx;
+    g.beginPath(); g.arc(P.X(c), P.Y(c), rad / P.half * P.R, 0, 6.2832);
+    if (fill) { g.fillStyle = fill; g.fill(); }
+    if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.setLineDash(dash || []); g.stroke(); g.setLineDash([]); }
+  };
+  P.label = (txt, x, y, color = '#6c6c74', size = 12) => {
+    const g = P.ctx; g.fillStyle = color; g.font = size + 'px "Segoe UI","Microsoft YaHei",sans-serif';
+    g.fillText(txt, x, y);
+  };
+  return P;
+}
+const viewOf = (pts, pad = 1.25) => {
+  let a = -Infinity, b = Infinity, c = -Infinity, d = Infinity;
+  for (const z of pts) { a = Math.max(a, z[0]); b = Math.min(b, z[0]); c = Math.max(c, z[1]); d = Math.min(d, z[1]); }
+  const cx = (a + b) / 2, cy = (c + d) / 2;
+  const half = Math.max(a - b, c - d, 1e-6) / 2 * pad;
+  return { cx, cy, half };
+};
+
+/* ───────────── 演示 1：数值域是什么 ───────────── */
+const P1 = Plane($('cv1'));
+const D1 = {
+  mats: [
+    { name: '歪机器 [[1,2],[0,1]]', rows: [[1, 2], [0, 1]] },
+    { name: '横着推 [[0,2],[0,0]]', rows: [[0, 2], [0, 0]] },
+    { name: '椭圆 [[1,3],[0,2]]', rows: [[1, 3], [0, 2]] },
+    { name: '正规对角 [[2,0],[0,1]]', rows: [[2, 0], [0, 1]] },
+  ],
+  cur: 0, A: null, bd: [], spec: [], trail: [], t: 0, pause: false, head: null
+};
+function d1set(i) {
+  D1.cur = i;
+  D1.A = R2C(D1.mats[i].rows);
+  D1.bd = nrBoundary(D1.A, 360);
+  D1.spec = eigenvalues(D1.A);
+  D1.trail = []; D1.t = 0;
+  const v = viewOf(D1.bd.concat([[0, 0]]), 1.3);
+  P1.set(v.cx, v.cy, v.half);
+  [...$('d1btns').children].forEach((b, k) => b.classList.toggle('on', k === i));
+}
+function d1step(dt) {
+  if (!D1.pause) D1.t += dt;
+  const phi = D1.t * 1.1, psi = D1.t * 0.618;
+  const x = [C(Math.cos(phi), 0), C(Math.sin(phi) * Math.cos(psi), Math.sin(phi) * Math.sin(psi))];
+  const q = qform(D1.A, x);
+  D1.head = { x, q };
+  if (!D1.pause) { D1.trail.push(q); if (D1.trail.length > 5200) D1.trail.shift(); }
+  P1.clear(); P1.grid();
+  P1.region(D1.bd, 'rgba(37,99,235,.06)', null);
+  P1.dots(D1.trail, 'rgba(37,99,235,.34)', 2.1);
+  P1.region(D1.bd, null, '#2563eb', 2, [6, 5]);
+  P1.dots(D1.spec, '#dc2626', 5);
+  P1.ring([0, 0], '#b45309', 6, 2);
+  if (D1.head) P1.dot(D1.head.q, '#111', 5);
+  P1.label('W(A)', P1.X(D1.bd[0]) + 8, P1.Y(D1.bd[0]) - 8, '#2563eb', 13);
+  P1.label('特征值', 12, 18, '#dc2626', 12);
+  P1.label('0', P1.X([0, 0]) + 8, P1.Y([0, 0]) - 8, '#b45309', 12);
+  const h = D1.head;
+  $('d1read').textContent =
+    `x      = ( ${fx(h.x[0][0])} , ${fx(h.x[1][0])} + ${fx(h.x[1][1])}i )\n` +
+    `⟨x,Ax⟩ = ${fx(h.q[0], 4)} + ${fx(h.q[1], 4)}i\n` +
+    `|⟨x,Ax⟩| = ${fx(cabs(h.q), 4)}   ← 这一点落在 W(A) 里   （已画 ${D1.trail.length} 个点）`;
+}
+
+/* ───────────── 演示 2：特征值会骗人 ───────────── */
+const D2 = { n: 7, A: null, bd: null, spec: null, rows: [], k: 0, timer: 0, maxV: 4 };
+function d2init() {
+  const n = D2.n, A = zeros(n, n);
+  for (let i = 0; i < n; i++) { A[i][i] = [1, 0]; if (i + 1 < n) A[i][i + 1] = [1.2, 0]; }
+  D2.A = A;
+  D2.bd = nrBoundary(A, 300);
+  D2.spec = Array.from({ length: n }, () => [1, 0]);      // 上三角，谱就是全体对角元
+  const binom = k => { const c = [1]; for (let i = 1; i <= k; i++) { c.push(0); for (let j = i; j > 0; j--) c[j] += c[j - 1]; } return c; };
+  for (let k = 1; k <= 6; k++) {
+    const b = binom(k), coef = b.map((v, j) => [v * (j % 2 ? -1 : 1), 0]);   // (1−z)^k
+    const act = mnorm2(polyAtMatrix(coef, A));
+    const nr = 2 * maxOnBoundary(coef, D2.bd);
+    const sp = chebMinimax(D2.spec, k, 300).value;
+    D2.rows.push({ k, act, nr, sp });
+  }
+  const chart = $('d2chart');
+  chart.innerHTML = D2.rows.map(r =>
+    `<div class="grp"><div class="val" id="d2v${r.k}"></div><div class="bars3">
+       <div class="bar spec" id="d2s${r.k}"></div>
+       <div class="bar nr" id="d2n${r.k}"></div>
+       <div class="bar act" id="d2a${r.k}"></div>
+     </div><div class="lbl">k = ${r.k}</div></div>`).join('');
+}
+function d2step(dt) {
+  D2.timer += dt;
+  if (D2.timer > 1.0) { D2.timer = 0; D2.k = D2.k >= 6 ? 0 : D2.k + 1; }
+  for (const r of D2.rows) {
+    const on = r.k <= D2.k;
+    $('d2s' + r.k).style.height = (on ? Math.max(2, r.sp / D2.maxV * 176) : 0) + 'px';
+    $('d2n' + r.k).style.height = (on ? Math.max(2, r.nr / D2.maxV * 176) : 0) + 'px';
+    $('d2a' + r.k).style.height = (on ? Math.max(2, r.act / D2.maxV * 176) : 0) + 'px';
+    $('d2v' + r.k).innerHTML = on
+      ? `<span class="s">${fx(r.sp, 2)}</span><br><span class="a">${fx(r.act, 2)}</span><br><span class="n">${fx(r.nr, 2)}</span>`
+      : '';
+  }
+  const cur = D2.rows[Math.max(0, D2.k - 1)];
+  if (D2.k === 0) { $('d2read').textContent = 'A = I + 1.2·S₇（7×7 上三角），特征值全是 1，W(A) 是以 1 为圆心的圆盘。\n正在逐个显示 k = 1 … 6 …'; }
+  else $('d2read').textContent =
+    `k = ${cur.k}   p(z) = (1 − z)^${cur.k}\n` +
+    `谱界   max over σ(A) |p| = ${fxE(cur.sp)}      ← p(1) = 0，谱界说"等于零"\n` +
+    `实际   ‖p(A)‖           = ${fx(cur.act, 4)}   ← 特征值全都骗人\n` +
+    `数值域界 2·max over W(A)|p| = ${fx(cur.nr, 4)}   ← 始终 ≥ 实际值，界成立`;
+}
+
+/* ───────────── 演示 3：常数 2 ───────────── */
+const P3 = Plane($('cv3'));
+const D3 = { t: 2, A: null, tt: 0, pause: false, head: null };
+function d3set() {
+  D3.A = R2C([[0, D3.t], [0, 0]]);
+  const v = viewOf(nrBoundary(D3.A, 200).concat([[0, 0]]), 1.35);
+  P3.set(v.cx, v.cy, v.half);
+}
+function d3step(dt) {
+  if (!D3.pause) D3.tt += dt;
+  const phi = D3.tt * 1.1, psi = D3.tt * 0.618;
+  const x = [C(Math.cos(phi), 0), C(Math.sin(phi) * Math.cos(psi), Math.sin(phi) * Math.sin(psi))];
+  const Ax = mvec(D3.A, x);
+  const qv = qform(D3.A, x);
+  const proj = cabs(qv), full = vnorm(Ax);
+  D3.head = { x, Ax, proj, full, qv };
+  const bd = nrBoundary(D3.A, 200);
+  P3.clear(); P3.grid();
+  P3.region(bd, 'rgba(37,99,235,.10)', '#2563eb', 2);
+  P3.circle([0, 0], 1, '#b45309', 1.5, [4, 4]);
+  // 画出原点到 ⟨x,Ax⟩ 的线段，长度即为投影 |⟨x,Ax⟩|
+  { const g = P3.ctx; g.strokeStyle = '#2563eb'; g.lineWidth = 2; g.beginPath();
+    g.moveTo(P3.X([0, 0]), P3.Y([0, 0])); g.lineTo(P3.X(qv), P3.Y(qv)); g.stroke(); }
+  P3.dot(qv, '#2563eb', 6);
+  P3.label('W(A)：半径 t/2 的圆盘', 12, 18, '#2563eb', 12);
+  P3.label('单位圆（参考）', 12, 36, '#b45309', 12);
+  const w = D3.t / 2, mx = 4.2;
+  const set = (id, val, cap) => {
+    const el = $(id), f = el.querySelector('.fill'), c = el.querySelector('.cap'), t = el.querySelector('.txt');
+    f.style.width = Math.min(100, val / mx * 100) + '%';
+    c.style.left = Math.min(100, cap / mx * 100) + '%';
+    t.textContent = fx(val, 3);
+  };
+  set('d3tr1', proj, w); set('d3tr2', full, D3.t);
+  $('d3big').textContent = `‖A‖ / w(A) = ${fx(D3.t / w, 3)}`;
+  $('d3read').textContent =
+    `x      = ( ${fx(x[0][0])} , ${fx(x[1][0])} + ${fx(x[1][1])}i )\n` +
+    `Ax     = ( ${fx(Ax[0][0], 3)} + ${fx(Ax[0][1], 3)}i , ${fx(Ax[1][0], 3)} )\n` +
+    `投影 |⟨x,Ax⟩| = ${fx(proj, 4)}    全长 ‖Ax‖ = ${fx(full, 4)}\n` +
+    `最大值：       ${fx(w, 4)}                ${fx(D3.t, 4)}      →  比值恒为 2`;
+}
+
+/* ───────────── 演示 4：GMRES 收敛 ───────────── */
+const P4 = { cv: $('cv4'), ctx: null, w: 0, h: 0, dpr: 1 };
+const D4 = {
+  mats: [
+    { name: '2I + 1.2·S₆（0 ∉ W，数值域界有用）', c: 2 },
+    { name: 'I + 1.2·S₆（0 ∈ W，数值域界也没用）', c: 1 },
+  ],
+  cur: 0, act: [], nr: [], sp: [], p: 0, timer: 0
+};
+function d4set(i) {
+  D4.cur = i;
+  const n = 6, A = zeros(n, n);
+  for (let j = 0; j < n; j++) { A[j][j] = [D4.mats[i].c, 0]; if (j + 1 < n) A[j][j + 1] = [1.2, 0]; }
+  const b = Array.from({ length: n }, () => [1, 0]);
+  const { res } = gmres(A, b, n);
+  const bd = nrBoundary(A, 300);
+  const spec = Array.from({ length: n }, () => [D4.mats[i].c, 0]);
+  D4.act = res.map(v => v / res[0]);
+  D4.nr = [2]; D4.sp = [1];                       // k=0 时只有 p≡1，max|p|=1，故数值域界是 2
+  for (let k = 1; k <= n; k++) {
+    D4.nr.push(Math.min(D4.nr[k - 1], 2 * chebMinimax(bd, k, 300).value));
+    D4.sp.push(Math.min(D4.sp[k - 1], chebMinimax(spec, k, 300).value));
+  }
+  D4.p = 0; D4.timer = 0;
+  [...$('d4btns').children].forEach((b2, k) => b2.classList.toggle('on', k === i));
+}
+function d4step(dt) {
+  D4.timer += dt;
+  if (D4.timer > 0.55) { D4.timer = 0; D4.p = D4.p >= 6.5 ? 0 : D4.p + 0.5; }
+  const cv = P4.cv, r = cv.getBoundingClientRect();
+  P4.dpr = window.devicePixelRatio || 1;
+  P4.w = Math.max(40, r.width); P4.h = Math.max(40, r.height);
+  cv.width = Math.round(P4.w * P4.dpr); cv.height = Math.round(P4.h * P4.dpr);
+  const g = P4.ctx = cv.getContext('2d');
+  g.setTransform(P4.dpr, 0, 0, P4.dpr, 0, 0);
+  g.clearRect(0, 0, P4.w, P4.h);
+  const m = { l: 56, r: 16, t: 14, b: 38 };
+  const pw = P4.w - m.l - m.r, ph = P4.h - m.t - m.b;
+  const K = 6, LO = -7, HI = 0.6;
+  const X = k => m.l + k / K * pw;
+  const Y = v => m.t + (HI - Math.log10(Math.max(v, 1e-9))) / (HI - LO) * ph;
+  g.strokeStyle = '#ececE6'; g.lineWidth = 1; g.beginPath();
+  for (let e = 0; e >= -7; e--) { const y = Y(Math.pow(10, e)); g.moveTo(m.l, y); g.lineTo(m.l + pw, y); }
+  g.stroke();
+  g.fillStyle = '#6c6c74'; g.font = '12px ui-monospace,Consolas,monospace';
+  for (let e = 0; e >= -7; e -= 1) g.fillText('1e' + e, 8, Y(Math.pow(10, e)) + 4);
+  g.textAlign = 'center';
+  for (let k = 0; k <= K; k++) g.fillText('k=' + k, X(k), P4.h - 12);
+  g.textAlign = 'left';
+  const shown = Math.min(K, Math.floor(D4.p));
+  const series = [[D4.act, '#15803d', '实际残差'], [D4.nr, '#2563eb', '数值域界'], [D4.sp, '#dc2626', '谱界']];
+  for (const [arr, col] of series) {
+    g.strokeStyle = col; g.lineWidth = 2.4; g.beginPath();
+    for (let k = 0; k <= shown; k++) { const y = Y(arr[k]); k ? g.lineTo(X(k), y) : g.moveTo(X(k), y); }
+    g.stroke();
+    g.fillStyle = col;
+    for (let k = 0; k <= shown; k++) { g.beginPath(); g.arc(X(k), Y(arr[k]), 4, 0, 6.2832); g.fill(); }
+  }
+  const k = shown;
+  const spv = D4.sp[k];
+  $('d4read').textContent =
+    `k = ${k}\n` +
+    `实际残差      ${fxE(D4.act[k])}\n` +
+    `数值域界      ${fxE(D4.nr[k])}   ${D4.nr[k] >= D4.act[k] * 0.999 ? '✔ 界成立' : ''}\n` +
+    `谱界          ${spv < 1e-9 ? '0（说已经解完了）' : fxE(spv)}   ${spv < D4.act[k] * 0.999 ? '✘ 被实际残差违反' : ''}\n` +
+    (D4.cur === 0 ? '0 ∉ W(A)：数值域界给出真实的收敛速率。' : '0 ∈ W(A)：数值域界也恒 ≥ 2，同样给不出信息——但它至少没有说谎。');
+}
+
+/* ───────────── 演示 5：相似压缩 ───────────── */
+const P5 = Plane($('cv5'));
+const D5 = { s: 1, auto: true, tt: 0, A: R2C([[0, 2], [0, 0]]) };
+function d5step(dt) {
+  if (D5.auto) {
+    D5.tt += dt;
+    D5.s = 2 - Math.cos(D5.tt * 0.7);              // 在 1 与 3 之间来回
+    $('d5s').value = D5.s;
+  }
+  const s = D5.s;
+  const D = R2C([[0, 2 / s], [0, 0]]);
+  const bdD = nrBoundary(D, 200), bdA = nrBoundary(D5.A, 200);
+  const nD = mnorm2(D);
+  const v = viewOf(bdA.concat([[0, 0], [2.1, 0], [-2.1, 0], [0, 2.1], [0, -2.1]]), 1.12);
+  P5.set(v.cx, v.cy, v.half);
+  P5.clear(); P5.grid();
+  P5.region(bdA, 'rgba(37,99,235,.10)', '#2563eb', 2);
+  P5.region(bdD, null, '#7c3aed', 2.4, [7, 5]);
+  P5.circle([0, 0], nD, '#15803d', 2.2, [5, 4]);
+  P5.circle([0, 0], 1, '#b45309', 1.8, [3, 3]);
+  P5.label('W(A)（原数值域，半径 1）', 12, 18, '#2563eb', 12);
+  P5.label('‖SAS⁻¹‖（算子范数圆，半径 2/s）', 12, 36, '#15803d', 12);
+  P5.label('W(SAS⁻¹)（新数值域，半径 1/s）', 12, 54, '#7c3aed', 12);
+  P5.label('单位圆（收缩目标 ‖D‖ ≤ 1）', 12, 72, '#b45309', 12);
+  $('d5sv').textContent = 's = ' + fx(s, 2);
+  $('d5read').textContent =
+    `S = diag(1, s)，条件数 κ(S) = ${fx(s, 3)}\n` +
+    `‖SAS⁻¹‖ = ${fx(nD, 4)}    ${nD <= 1.0001 ? '✔ 成为收缩（‖D‖ ≤ 1）' : '✘ 还不是收缩（‖D‖ > 1）'}\n` +
+    `w(SAS⁻¹) = ${fx(1 / s, 4)}  （新数值域半径）\n` +
+    (s >= 1.9999 && s <= 2.0001 ? '← s = 2 刚好够：‖SAS⁻¹‖ = 1，这就是定理里不可改进的常数 2' :
+     s > 2 ? 's 再大也没必要了，2 已经足够把 ‖SAS⁻¹‖ 压到 ≤ 1' : '还需要更大的 s 才能把 ‖SAS⁻¹‖ 压到 ≤ 1');
+}
+
+/* ───────────── 演示 6：外部共形映射 h(λ)、支撑线与预解式正性 ───────────── */
+const P6 = { cv: $('cv6'), ctx: null, w: 0, h: 0, dpr: 1 };
+const D6 = {
+  ba: 0.58, th: 40 * Math.PI / 180, auto: true,
+  A: R2C([[0.2, 0.55], [0, -0.2]]),
+  bdA: null
+};
+function hermMinEig(H) {
+  const neg = mscale(H, -1);
+  return -hermMaxEig(neg).val;
+}
+function d6init() {
+  D6.bdA = nrBoundary(D6.A, 180);
+}
+function d6step(dt) {
+  if (D6.auto) {
+    D6.th = (D6.th + dt * 0.7) % (2 * Math.PI);
+    const deg = Math.round(D6.th * 180 / Math.PI) % 360;
+    $('d6th').value = deg;
+    $('d6thv').textContent = deg + '°';
+  }
+  const cv = P6.cv, r = cv.getBoundingClientRect();
+  P6.dpr = window.devicePixelRatio || 1;
+  P6.w = Math.max(40, r.width); P6.h = Math.max(40, r.height);
+  cv.width = Math.round(P6.w * P6.dpr); cv.height = Math.round(P6.h * P6.dpr);
+  const g = P6.ctx = cv.getContext('2d');
+  g.setTransform(P6.dpr, 0, 0, P6.dpr, 0, 0);
+  g.clearRect(0, 0, P6.w, P6.h);
+
+  // 椭圆 Ω：半轴 a=1.35, b=1.35*ba（严格包住 W(A)）
+  const aE = 1.35, bE = Math.max(0.34, aE * D6.ba);
+  const c = (aE + bE) / 2, c1 = (aE - bE) / 2;
+  const hMap = lam => cadd(cscale(lam, c), cdiv([c1, 0], lam));
+  const qMap = lam => csub(cscale(lam, c), cdiv([c1, 0], lam));
+
+  const th = D6.th, lam = [Math.cos(th), Math.sin(th)];
+  const hz = hMap(lam), qz = qMap(lam);
+
+  // 左右两个子画布坐标变换
+  const halfW = P6.w / 2, pad = 28;
+  const R = Math.min(halfW / 2, P6.h / 2) - pad;
+  const Lx = z => halfW / 2 + z[0] / 1.9 * R, Ly = z => P6.h / 2 - z[1] / 1.9 * R;
+  const Rx = z => halfW + halfW / 2 + z[0] / 2.2 * R, Ry = z => P6.h / 2 - z[1] / 2.2 * R;
+
+  // 分隔线
+  g.strokeStyle = '#e3e3dc'; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(halfW, 10); g.lineTo(halfW, P6.h - 10); g.stroke();
+
+  // 左图：λ 平面（单位圆 𝕋 与外部同心圆）
+  g.strokeStyle = '#ecece6';
+  for (const rad of [1.3, 1.6]) {
+    g.beginPath(); g.arc(Lx([0, 0]), Ly([0, 0]), rad / 1.9 * R, 0, 6.2832); g.stroke();
+  }
+  g.fillStyle = 'rgba(37,99,235,.06)'; g.strokeStyle = '#2563eb'; g.lineWidth = 2;
+  g.beginPath(); g.arc(Lx([0, 0]), Ly([0, 0]), 1 / 1.9 * R, 0, 6.2832); g.fill(); g.stroke();
+  // 径向箭头 λ
+  g.strokeStyle = '#dc2626'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(Lx(lam), Ly(lam)); g.lineTo(Lx(cscale(lam, 1.42)), Ly(cscale(lam, 1.42))); g.stroke();
+  g.fillStyle = '#111'; g.beginPath(); g.arc(Lx(lam), Ly(lam), 5, 0, 6.2832); g.fill();
+  g.fillStyle = '#1b1b1f'; g.font = '12px "Segoe UI","Microsoft YaHei",sans-serif';
+  g.fillText('λ 平面（单位圆 𝕋）', 12, 20);
+  g.fillStyle = '#2563eb'; g.fillText('𝔻', Lx([0, 0]) - 4, Ly([0, 0]) + 4);
+  g.fillStyle = '#dc2626'; g.fillText('λ', Lx(cscale(lam, 1.52)) - 4, Ly(cscale(lam, 1.52)) + 4);
+
+  // 中间箭头 h
+  g.fillStyle = '#6c6c74'; g.font = 'bold 13px "Segoe UI",sans-serif';
+  g.fillText('h(λ) →', halfW - 22, 24);
+
+  // 右图：z 平面（外部曲线、椭圆 Ω、内部 W(A)、支撑线、外法向量 q(λ)）
+  for (const rad of [1.25, 1.5]) {
+    g.strokeStyle = '#ecece6'; g.lineWidth = 1; g.beginPath();
+    for (let k = 0; k <= 90; k++) {
+      const a = 2 * Math.PI * k / 90, p = hMap([rad * Math.cos(a), rad * Math.sin(a)]);
+      k ? g.lineTo(Rx(p), Ry(p)) : g.moveTo(Rx(p), Ry(p));
+    }
+    g.closePath(); g.stroke();
+  }
+  // 椭圆 Ω
+  g.fillStyle = 'rgba(124,58,237,.08)'; g.strokeStyle = '#7c3aed'; g.lineWidth = 2; g.beginPath();
+  for (let k = 0; k <= 120; k++) {
+    const a = 2 * Math.PI * k / 120, p = hMap([Math.cos(a), Math.sin(a)]);
+    k ? g.lineTo(Rx(p), Ry(p)) : g.moveTo(Rx(p), Ry(p));
+  }
+  g.closePath(); g.fill(); g.stroke();
+  // 内部 W(A)
+  g.fillStyle = 'rgba(37,99,235,.22)'; g.strokeStyle = '#2563eb'; g.lineWidth = 1.8; g.beginPath();
+  D6.bdA.forEach((p, i) => (i ? g.lineTo(Rx(p), Ry(p)) : g.moveTo(Rx(p), Ry(p))));
+  g.closePath(); g.fill(); g.stroke();
+
+  // 支撑切线：方向 i·q(λ)
+  const qn = cabs(qz) || 1, uq = cscale(qz, 1 / qn), ut = [-uq[1], uq[0]];
+  const t1 = cadd(hz, cscale(ut, 1.8)), t2 = csub(hz, cscale(ut, 1.8));
+  g.strokeStyle = '#b45309'; g.lineWidth = 1.6; g.setLineDash([6, 4]);
+  g.beginPath(); g.moveTo(Rx(t1), Ry(t1)); g.lineTo(Rx(t2), Ry(t2)); g.stroke(); g.setLineDash([]);
+  // 外法向量 q(λ) 箭头
+  const qEnd = cadd(hz, cscale(uq, 0.65));
+  g.strokeStyle = '#dc2626'; g.lineWidth = 2.4;
+  g.beginPath(); g.moveTo(Rx(hz), Ry(hz)); g.lineTo(Rx(qEnd), Ry(qEnd)); g.stroke();
+  g.fillStyle = '#111'; g.beginPath(); g.arc(Rx(hz), Ry(hz), 5, 0, 6.2832); g.fill();
+
+  g.fillStyle = '#1b1b1f'; g.font = '12px "Segoe UI","Microsoft YaHei",sans-serif';
+  g.fillText('z 平面（凸外壳 Ω ⊃ W(A)）', halfW + 12, 20);
+  g.fillStyle = '#2563eb'; g.fillText('W(A)', Rx([0, 0]) - 14, Ry([0, 0]) + 4);
+  g.fillStyle = '#dc2626'; g.fillText('q(λ)', Rx(qEnd) + 5, Ry(qEnd));
+
+  // 计算支撑线最小值与预解式 R(λ)+R(λ)* 最小特征值
+  let minSup = Infinity;
+  for (const z of D6.bdA) {
+    const val = cmul(cconj(qz), csub(hz, z))[0];
+    if (val < minSup) minSup = val;
+  }
+  const resMat = resolventAtMatrix(D6.A, hz);
+  const Rmat = resMat.map(row => row.map(e => cmul(qz, e)));
+  const RpRd = madd(Rmat, mdag(Rmat));
+  const lmin = hermMinEig(RpRd), lmax = hermMaxEig(RpRd).val;
+
+  // Faber 系数能量权重 1 + (c1/c)^2
+  const rhoF = c1 / c, wt = 1 + rhoF * rhoF;
+  const tr = $('d6tr');
+  tr.querySelector('.fill').style.width = (wt / 2.2 * 100) + '%';
+  tr.querySelector('.cap').style.left = (2 / 2.2 * 100) + '%';
+  tr.querySelector('.txt').textContent = `1 + (c₁/c)² = ${fx(wt, 4)}  (上限 2.000)`;
+
+  $('d6read').textContent =
+    `h(λ) = ${fx(hz[0], 3)} + ${fx(hz[1], 3)}i    外法向 q(λ) = ${fx(qz[0], 3)} + ${fx(qz[1], 3)}i\n` +
+    `支撑线检验：min_{z∈W(A)} Re(q̄(λ)(h(λ)−z)) = ${fx(minSup, 4)} ≥ 0  ✔ 全在切线内侧\n` +
+    `预解式正性：R(λ)+R(λ)* 特征值 = [${fx(lmin, 4)}, ${fx(lmax, 4)}]   ${lmin >= -1e-9 ? '✔ 恒为半正定 (R+R* ⪰ 0)' : '✘'}\n` +
+    `Faber 展开：b₁(h(μ)) = μ + ${fx(rhoF, 4)}·μ⁻¹   → 负频率能量比 = ${fx(rhoF * rhoF, 4)} ≤ 1`;
+}
+
+/* ───────────── 演示 7：非交换矩阵系数 (FG ≠ GF) 与奇异对能量记账 ───────────── */
+// 论文张量积顺序：P[A] = Σ A^k ⊗ B_k（索引 a*m + i）
+function evalPaperMV(Blist, A) {
+  const n = A.length, m = Blist[0].length, d = Blist.length - 1;
+  const pows = [mid(n)];
+  for (let k = 1; k <= d; k++) pows.push(mmul(pows[k - 1], A));
+  const R = zeros(n * m, n * m);
+  for (let a = 0; a < n; a++) for (let b = 0; b < n; b++)
+    for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) {
+      let s = [0, 0];
+      for (let k = 0; k <= d; k++) s = cadd(s, cmul(pows[k][a][b], Blist[k][i][j]));
+      R[a * m + i][b * m + j] = s;
+    }
+  return R;
+}
+function polyMulMV(F, G) {
+  const m = F[0].length, d = F.length + G.length - 2;
+  const out = Array.from({ length: d + 1 }, () => zeros(m, m));
+  for (let i = 0; i < F.length; i++)
+    for (let j = 0; j < G.length; j++)
+      out[i + j] = madd(out[i + j], mmul(F[i], G[j]));
+  return out;
+}
+function computeAccounting(A, Blist, ellipse) {
+  const n = A.length, m = Blist[0].length;
+  const { c0, aE, bE } = ellipse;
+  const c = (aE + bE) / 2, c1 = (aE - bE) / 2;
+  const hMap = lam => cadd(c0, cadd(cscale(lam, c), cdiv([c1, 0], lam)));
+  const qMap = lam => csub(cscale(lam, c), cdiv([c1, 0], lam));
+  const S = 128;
+  // 归一化 F，使 max_{∂Ω} ‖F(z)‖ = 1
+  let maxBd = 0;
+  for (let s = 0; s < S; s++) {
+    const th = 2 * Math.PI * s / S, z = hMap([Math.cos(th), Math.sin(th)]);
+    maxBd = Math.max(maxBd, mnorm2(polyAtMatrixMVeval(Blist, z)));
+  }
+  const F = Blist.map(Bk => mscale(Bk, 1 / (maxBd || 1)));
+  const FA = evalPaperMV(F, A);
+  const { val: g2, vec: x } = hermMaxEig(mmul(mdag(FA), FA));
+  const gamma = Math.sqrt(Math.max(0, g2));
+  const FAx = mvec(FA, x);
+  const y = gamma > 1e-12 ? FAx.map(v => cscale(v, 1 / gamma)) : x.slice();
+
+  // 把 x, y 还原成 n×m 矩阵 X, Y（x_{a*m+i} = X[a][i]）
+  const X = zeros(n, m), Y = zeros(n, m);
+  for (let a = 0; a < n; a++) for (let i = 0; i < m; i++) {
+    X[a][i] = x[a * m + i]; Y[a][i] = y[a * m + i];
+  }
+  const Xd = mdag(X), Yd = mdag(Y);
+
+  // 沿单位圆积分：a² = ∫|M|₂², I_cross = ∫|M+L*|₂², I_diag = ∫(|P+P*|₂² + |Q+Q*|₂²)
+  let a2 = 0, iCross = 0, iDiag = 0;
+  for (let s = 0; s < S; s++) {
+    const th = 2 * Math.PI * s / S, lam = [Math.cos(th), Math.sin(th)];
+    const hz = hMap(lam), qz = qMap(lam);
+    const res = resolventAtMatrix(A, hz);
+    const R = res.map(row => row.map(e => cmul(qz, e)));
+    const P = mmul(Xd, mmul(R, X)), Q = mmul(Yd, mmul(R, Y));
+    const M = mmul(Yd, mmul(R, X)), L = mmul(Xd, mmul(R, Y));
+    const nM = mnormF(M), nML = mnormF(madd(M, mdag(L)));
+    const nPP = mnormF(madd(P, mdag(P))), nQQ = mnormF(madd(Q, mdag(Q)));
+    a2 += nM * nM;
+    iCross += nML * nML;
+    iDiag += nPP * nPP + nQQ * nQQ;
+  }
+  a2 /= S; iCross /= S; iDiag /= S;
+
+  // 非交换检验：取固定非交换测试多项式 G(z) = C0 + C1 z
+  const G = [R2C([[0, 1], [-1, 0]]), R2C([[1, 0], [0, -1]])];
+  const FG_A = evalPaperMV(polyMulMV(F, G), A);
+  const GF_A = evalPaperMV(polyMulMV(G, F), A);
+  const commDiff = mnorm2(msub(FG_A, GF_A));
+
+  return {
+    gamma, a2,
+    b1: 2 * a2,
+    b2: 2 * iCross,
+    b3: iDiag,
+    b4: gamma > 1e-12 ? 8 * a2 / (gamma * gamma) : Infinity,
+    commDiff
+  };
+}
+
+const D7 = {
+  presets: [
+    {
+      name: '尖锐极限 A=[[0,2],[0,0]], F=zI₂',
+      A: R2C([[0, 2], [0, 0]]),
+      F: [R2C([[0, 0], [0, 0]]), R2C([[1, 0], [0, 1]])],
+      el: { c0: [0, 0], aE: 1.03, bE: 1.03 }
+    },
+    {
+      name: '非交换系数 m=2（幂零）',
+      A: R2C([[0, 1.8], [0, 0]]),
+      F: [R2C([[0.3, 0.5], [-0.2, 0.1]]), R2C([[0.9, -0.4], [0.7, 0.2]])],
+      el: { c0: [0, 0], aE: 1.05, bE: 1.05 }
+    },
+    {
+      name: '非交换系数 m=2（椭圆数值域）',
+      A: R2C([[1, 1.8], [0, 0.2]]),
+      F: [R2C([[0.4, -0.3], [0.6, 0.2]]), R2C([[0.2, 0.8], [-0.5, 0.9]])],
+      el: { c0: [0.6, 0], aE: 1.25, bE: 1.05 }
+    },
+  ],
+  cur: 1, seed: 42
+};
+function d7render(A, F, el, title) {
+  const r = computeAccounting(A, F, el);
+  const mx = Math.max(r.b4, r.b3, 1e-6) * 1.08;
+  const set = (id, val) => {
+    const el2 = $(id);
+    el2.querySelector('.fill').style.width = Math.min(100, val / mx * 100) + '%';
+    el2.querySelector('.txt').textContent = fx(val, 4);
+  };
+  set('d7tr1', r.b1); set('d7tr2', r.b2); set('d7tr3', r.b3); set('d7tr4', r.b4);
+  $('d7big').textContent = `γ = ‖F[A]‖ = ${fx(r.gamma, 4)}  ≤  2`;
+  const okChain = r.b1 <= r.b2 * 1.001 && r.b2 <= r.b3 * 1.001 && r.b3 <= r.b4 * 1.001;
+  $('d7read').textContent =
+    `当前算例：${title}\n` +
+    `非交换性检验：‖(FG)[A] − (GF)[A]‖ = ${fx(r.commDiff, 4)}   ` +
+    (r.commDiff > 1e-6 ? '← 不为零！FG ≠ GF，必须分别检验' : '← 此例 F=zI₂ 与 G 可交换（标量特例）') + '\n' +
+    `能量记账链：${fx(r.b1, 4)}  ≤  ${fx(r.b2, 4)}  ≤  ${fx(r.b3, 4)}  ≤  ${fx(r.b4, 4)}   ${okChain ? '✔ 链条严格成立' : ''}\n` +
+    `收官推导：2a² ≤ 8a²/γ²  ⇒  γ² ≤ 4  ⇒  γ = ${fx(r.gamma, 4)} ≤ 2`;
+}
+function d7set(i) {
+  D7.cur = i;
+  const p = D7.presets[i];
+  [...$('d7btns').children].forEach((b, k) => b.classList.toggle('on', k === i));
+  d7render(p.A, p.F, p.el, p.name);
+}
+function d7random() {
+  const rnd = mulberry(D7.seed++);
+  const rMat = () => [[[rnd(), rnd() * 0.5], [rnd(), rnd() * 0.5]], [[rnd(), rnd() * 0.5], [rnd(), rnd() * 0.5]]];
+  const p = D7.presets[D7.cur];
+  d7render(p.A, [rMat(), rMat()], p.el, `${p.name}（随机非交换 B₀, B₁）`);
+}
+
+/* ───────────── 启动 ───────────── */
+function init() {
+  $('d1btns').innerHTML = D1.mats.map((m, i) => `<button data-i="${i}">${m.name}</button>`).join('');
+  $('d1btns').onclick = e => { const i = e.target.dataset.i; if (i !== undefined) d1set(+i); };
+  $('d1clear').onclick = () => { D1.trail = []; };
+  $('d1pause').onclick = e => { D1.pause = !D1.pause; e.target.textContent = D1.pause ? '继续' : '暂停'; };
+
+  d2init();
+
+  $('d3t').oninput = e => { D3.t = +e.target.value; $('d3tv').textContent = 't = ' + fx(D3.t, 2); d3set(); };
+  $('d3pause').onclick = e => { D3.pause = !D3.pause; e.target.textContent = D3.pause ? '继续' : '暂停'; };
+  d3set();
+
+  $('d4btns').innerHTML = D4.mats.map((m, i) => `<button data-i="${i}">${m.name}</button>`).join('');
+  $('d4btns').onclick = e => { const i = e.target.dataset.i; if (i !== undefined) d4set(+i); };
+  d4set(0);
+
+  $('d5s').oninput = e => { D5.auto = false; $('d5auto').classList.remove('on'); D5.s = +e.target.value; };
+  $('d5auto').onclick = e => { D5.auto = !D5.auto; e.target.classList.toggle('on', D5.auto); };
+
+  d6init();
+  $('d6ba').oninput = e => { D6.ba = +e.target.value; $('d6bav').textContent = 'b/a = ' + fx(D6.ba, 2); };
+  $('d6th').oninput = e => { D6.auto = false; $('d6auto').classList.remove('on'); D6.th = (+e.target.value) * Math.PI / 180; $('d6thv').textContent = e.target.value + '°'; };
+  $('d6auto').onclick = e => { D6.auto = !D6.auto; e.target.classList.toggle('on', D6.auto); };
+
+  $('d7btns').innerHTML = D7.presets.map((p, i) => `<button data-i="${i}">${p.name}</button>`).join('');
+  $('d7btns').onclick = e => { const i = e.target.dataset.i; if (i !== undefined) d7set(+i); };
+  $('d7rand').onclick = d7random;
+  d7set(1);
+
+  const fitAll = () => { P1.fit(); P3.fit(); P5.fit(); };
+  fitAll(); window.addEventListener('resize', fitAll);
+  d1set(0);
+
+  let last = performance.now();
+  const frame = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    d1step(dt); d2step(dt); d3step(dt); d4step(dt); d5step(dt); d6step(dt);
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+const fs = require('fs');
+const path = require('path');
+const dir = __dirname;
+const html = fs.readFileSync(path.join(dir, 'demo.html'), 'utf8');
+const core = fs.readFileSync(path.join(dir, 'core.js'), 'utf8');
+const tag = '<script src="core.js"></script>';
+if (!html.includes(tag)) throw new Error('demo.html 中找不到 core.js 的 script 标签');
+if (core.includes('</script')) throw new Error('core.js 中含有 </script，无法安全内联');
+const out = html.replace(tag, () => '<script>\n' + core + '</script>');
+fs.writeFileSync(path.join(dir, 'crouzeix-demo.html'), out);
+console.log('crouzeix-demo.html', (out.length / 1024).toFixed(1) + ' KB');
