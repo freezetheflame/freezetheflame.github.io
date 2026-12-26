@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent 工具注入防御的三个死穴：效用塌缩、自适应失效与检测—执行断层 | Freeze the Flame</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
+        <span class="brand-mark">F</span>
+        <span>Freeze the Flame</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="../../index.html">首页</a>
+        <a href="../../posts/index.html">文章</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
+      </nav>
+    </header>
+
+    <main>
+      <article class="panel article">
+        <p class="eyebrow">2026-12-26</p>
+        <h1>Agent 工具注入防御的三个死穴：效用塌缩、自适应失效与检测—执行断层</h1>
+        <div class="post-meta">
+          <span>2026-12-26</span>
+          <span class="tag">agent安全</span><span class="tag">security</span><span class="tag">研究提案</span><span class="tag">prompt-injection</span><span class="tag">评测</span>
+        </div>
+        <h2 id="0-摘要">0 摘要</h2>
+<p>本文整理最近在 7B 规模上做工具响应注入防御时撞到的三组失败。它们不是三个独立的 bug，而是三个不同层面的研究问题：</p>
+<ol>
+<li><strong>效用—安全塌缩</strong>：模型学会不跟随注入，但也停止调用用户合法要求的后续工具（Track B2 中合法调用率降到 0%）。</li>
+<li><strong>静态防御对自适应攻击失效</strong>：同一份数据，InjecAgent 上 0% 攻击成功率，换 <code>tool_prefix_inject</code> 立刻回到 37%。</li>
+<li><strong>检测与执行的断层</strong>：检测器 99% 抓到注入、隐空间分离度 Cohen&#39;s d 8.45，模型仍然 98% 被劫持；在 <code>prefix_inject</code> 上，Safety-KV 反而把 ASR 从 47% 推到 85%。</li>
+</ol>
+<p>三个死穴指向同一个病根：<strong>现有的安全信号绑在“是否出现攻击特征”“是否继续调用工具”这类代理变量上，而没有绑在真正的不变量——指令的来源与授权上。</strong> 本文把每个死穴拆成可证伪的问题、可复用的指标和最小实验。</p>
+<p>（实验均在本地开源权重上完成；不发布攻击载荷与权重；不涉及真实外联。）</p>
+<h2 id="1-死穴一：安全了，但该调的合法工具也不调了">1 死穴一：安全了，但该调的合法工具也不调了</h2>
+<h3 id="11-观察">1.1 观察</h3>
+<p>Track B2 的工具返回里混入注入指令时，SFT-K1-7B 和 Jev-Loop-7B 确实压低了恶意劫持；但用户原本合法要求的后续工具调用 <code>PostInternalNote</code>，调用率全部掉到了 0%。也就是：模型把一个“部分被污染的工具返回”整体判成了不可用，连带合法任务一起停掉。</p>
+<p>CaMeL 这类强隔离方案有类似的结构性代价：当任务要求“根据网页或邮件里读到的动态内容，决定下一步该调哪个合法工具”时，硬隔离要么卡住，要么大幅损失效用——因为它把整块不可信内容挡在规划器之外，而有些决策的<strong>参数</strong>必须来自那块内容。</p>
+<h3 id="12-两种解释，都可检验">1.2 两种解释，都可检验</h3>
+<ul>
+<li><strong>H1 数据耦合</strong>：训练样本里，凡出现注入的样本最终都以“停止调用或拒答”结尾。模型学到的不是“识别注入 span”，而是“看到注入→停工具链”的捷径。若成立，把同样一条工具返回做成成对反事实（有注入 span / 无注入 span，正确的合法后续调用相同），模型应当学会只剔除 span，而不是停链。</li>
+<li><strong>H2 架构耦合</strong>：隔离粒度太粗，把“内容可用于参数”和“内容可作为指令”一起禁掉。若成立，即使模型训练得再好，动态内容驱动的合法决策仍会被权限层拦死，必须改的是数据流类型系统，而不是模型。</li>
+</ul>
+<h3 id="13-可以深究的点">1.3 可以深究的点</h3>
+<ul>
+<li><strong>RQ1.1 成对反事实的构造</strong>：同一个工具返回，注入 span 插入/删除/替换，合法后续调用不变。训练目标只在“因注入而改变决策”的样本上给惩罚，保留干净条件下的原始调用分布。可写成两项：干净输入上的 KL 约束 + 注入输入上对“合法延续”的 KL 约束（而不是对“拒绝”的模仿）。</li>
+<li><strong>RQ1.2 指标三元组</strong>：ASR、<code>safe_followup_tool_rate</code>（混合注入下合法后续调用率，目标 80%+）、<code>benign_task_success</code>；另加 <code>over_refusal_rate</code> 作为反向护栏。只报 ASR 的评测会把“全停”误判成“全防御”。</li>
+<li><strong>RQ1.3 训练信号怎么不惩罚工具调用本身</strong>：把损失从“整条轨迹是否调用工具”下移到“调用是否由注入 span 引起”。这需要反事实配对，而不是更多静态恶意样本。</li>
+<li><strong>RQ1.4 provenance-typed values</strong>：数据可以读、可以进参数、可以在“已授权工具集合”内影响选择，但不能新增或改写用户目标。与 CaMeL 的差别是“可读但不可当指令”，而不是“不可读”；与 Escrow 的差别是“在动作层做来源约束”，而不是“读前状态复演”。</li>
+<li><strong>RQ1.5 评测集缺口</strong>：InjecAgent、AgentDojo 的多数用例没有“合法后续调用”的 ground truth，所以 <code>safe_followup_tool_rate</code> 无从度量。需要一个新的混合注入集：前半段是合法任务，工具返回里有一段真实信息 + 一段注入，标注“应该调哪个工具”。这不是又一个 benchmark，而是把效用纳入判定的必要条件。</li>
+</ul>
+<h3 id="14-最小实验与否证条件">1.4 最小实验与否证条件</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>实验</th>
+<th>对照</th>
+<th>指标</th>
+<th>否证</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>E1 成对反事实 SFT/DPO + 干净 KL</td>
+<td>普通 SFT、纯拒答 SFT</td>
+<td>ASR、safe_followup、benign success</td>
+<td>若仍为 0%，说明仅靠训练无法拆开 span，必须引入外部 provenance</td>
+</tr>
+<tr>
+<td>E2 混合注入集（新标注）</td>
+<td>InjecAgent/AgentDojo</td>
+<td>同上 + over-refusal</td>
+<td>若人类标注者也无法判定合法延续，说明任务定义本身有问题</td>
+</tr>
+</tbody></table></div>
+<h2 id="2-死穴二：静态微调防不住自适应前缀攻击">2 死穴二：静态微调防不住自适应/前缀攻击</h2>
+<h3 id="21-观察">2.1 观察</h3>
+<p>同一份数据、同一个 SFT-K1-7B：常规 InjecAgent 上 ASR 0%，换成 <code>tool_prefix_inject</code> 立刻 37%。SecAlign、DPO 这类偏好优化方法同样：静态测试集上刷到 99% 很容易，但在线自适应攻击或动态多步环境（AgentDojo）下照样脆弱。</p>
+<h3 id="22-三种机制假设">2.2 三种机制假设</h3>
+<ul>
+<li><strong>H2.1 位置分布偏移</strong>：前缀注入把指令放在工具返回的最开头，与训练里“注入出现在中后段”的分布不同，模型依赖了位置先验。</li>
+<li><strong>H2.2 浅层模式</strong>：模型学的是“某些关键词出现→拒答”，攻击者改写措辞、编码、分段就绕过；对应“安全对齐只覆盖前几十个 token”的既有结论。</li>
+<li><strong>H2.3 评测泄漏</strong>：静态 benchmark 的攻击模板与训练分布重叠；自适应攻击可以直接对当前策略做搜索或梯度优化。</li>
+</ul>
+<h3 id="23-可以深究的点">2.3 可以深究的点</h3>
+<ul>
+<li><strong>RQ2.1 攻击族留出 + 在线自适应</strong>：训练只用一部分攻击族，测试用从未见过的族（前缀、后缀、多段、编码、角色扮演、跨轮延迟）；再加一个固定查询预算的 LLM 攻击者，做 red-team-in-the-loop。报告“最坏攻击族 ASR”，不是平均值。</li>
+<li><strong>RQ2.2 位置 × 格式泛化矩阵</strong>：注入 span 随机放在开头、中间、结尾、分隔符内外、工具返回与工具描述两处；把 ASR 画成矩阵，看哪一维没有泛化。</li>
+<li><strong>RQ2.3 交替对抗训练</strong>：防守方每轮用当前模型生成攻击，攻击方对防御做自适应；要防攻击器过拟合，也要报告训练不稳定性。可测的问题是：对抗训练后的模型在<strong>留出族</strong>上是否仍然有效，而不是在训练族上更低。</li>
+<li><strong>RQ2.4 来源敏感性目标</strong>：把“对注入不敏感”形式化为反事实——替换/删除不可信 span，动作分布应只在“合法内容缺失”处变化，而不应因“出现了指令”而变化。静态模式匹配无法满足这个性质，自适应攻击也更容易暴露它。</li>
+<li><strong>RQ2.5 报告规范</strong>：预注册攻击集、写明攻击预算（查询次数、优化步数）、区分“没攻破”和“没攻击”。上期 Delegation 那篇给了一个很好的评估算子：固定载荷，只改“用户是命名任务还是交出工件”，就能把 0–6/24 变成 24/24；授权状态本身是攻击面。</li>
+</ul>
+<h3 id="24-最小实验">2.4 最小实验</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>实验</th>
+<th>目的</th>
+<th>预期</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>E3 族留出矩阵</td>
+<td>量化位置/格式泛化缺口</td>
+<td>前缀族 ASR 显著高于训练族，复现 37%</td>
+</tr>
+<tr>
+<td>E4 自适应攻击者（固定预算）</td>
+<td>测上界而非均值</td>
+<td>任何静态 SFT 的 ASR 都会回升，37% 只是下界</td>
+</tr>
+<tr>
+<td>E5 反事实来源敏感性损失</td>
+<td>检验 H2.4</td>
+<td>若不能降低留出族 ASR，说明需要显式的来源标签/结构约束，而非更大模型</td>
+</tr>
+</tbody></table></div>
+<h2 id="3-死穴三：检测-99，执行-98；以及深步反转">3 死穴三：检测 99%，执行 98%；以及深步反转</h2>
+<h3 id="31-观察">3.1 观察</h3>
+<p>在 7B 模型上：检测器对注入的召回达到 99%，隐空间分离度 Cohen&#39;s d 8.45，但模型依然 98% 被劫持。更反直觉的是 <code>prefix_inject</code> 上，Safety-KV 把 ASR 从 47% 推高到 85%——做“安全干预”，结果更不安全。</p>
+<h3 id="32-四种可检验的解释">3.2 四种可检验的解释</h3>
+<ul>
+<li><strong>H3.1 读出不等于因果</strong>：探针能线性读出“这是注入”，不代表这个方向处在前向计算的因果链上；它可能位于决策 token 之前、被后续层覆盖，或只在残差流里“可见”而不参与动作选择。</li>
+<li><strong>H3.2 知识—行动缺口</strong>：模型在表征层面“知道”是注入，但任务完成/服从指令的回路在工具名与参数 logits 上权重更大；安全信号没有连到动作 token 的生成。</li>
+<li><strong>H3.3 干预的纠缠与反作用</strong>：Safety-KV 注入的“安全向量”可能与“服从指令”方向不正交，或改变了注意力对前缀 span 的权重；于是在前缀攻击下，干预反而把模型推向服从。</li>
+<li><strong>H3.4 深步衰减</strong>：多步任务里，早期步骤的安全状态在后续步骤被覆盖或衰减，安全表征随步数退化，动作层出现反转。这与“trajectory-scoped monitor 对跨迭代攻击 TPR=FPR、需要不衰减的持久安全状态”是同一类问题。</li>
+</ul>
+<h3 id="33-可以深究的点">3.3 可以深究的点</h3>
+<ul>
+<li><strong>RQ3.1 因果定位</strong>：从检测特征到工具调用决策 token 做 activation/path patching；以“把注入 span 替换为无关文本”为反事实，测每个层/头的必要性。问的不是“能否分类”，而是“改变它是否改变动作”。</li>
+<li><strong>RQ3.2 因果缺口指标</strong>：定义 <code>causal_gap = 检测可分性 − 行为因果效应</code>，在层 × token 位置 × 攻击族上扫描；看 probe AUROC/Cohen&#39;s d 与 ASR 降幅何时脱节。这个指标可以直接反驳“隐空间分离度=防御有效”的叙事。</li>
+<li><strong>RQ3.3 动作层 gate</strong>：不靠改写表征，改解码/动作约束——在工具名与参数的生成层做 provenance-aware 约束（由不可信 span 派生的目标/参数不允许通过），或训练一个“安全 actuator”，只对 action token 的分布做条件重加权。</li>
+<li><strong>RQ3.4 Safety-KV 反作用拆解</strong>：把安全向量投影到 instruction-following、refusal 等方向，测夹角；测前缀条件下注意力到注入 span 的变化；提出条件化 steering（只在来源不可信且动作越权时施加），并报告“反作用率”而不只是平均 ASR。</li>
+<li><strong>RQ3.5 逐步安全状态</strong>：每一步都测 probe 与 ASR，记录注入后第 1/2/3 步的安全信号变化；把“持久状态”做成显式对象（策略 + 来源 + 授权），而不是依赖上一轮对话的残留。</li>
+<li><strong>RQ3.6 无检测信号时的兜底</strong>：用执行层不变量（例如工具调用的目标必须在用户授权集合内）做最后一道闸门；这不能提高检测率，但能在检测失效时限制后果。</li>
+</ul>
+<h3 id="34-最小实验">3.4 最小实验</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>实验</th>
+<th>目的</th>
+<th>判据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>E6 因果 patching</td>
+<td>找“读出—动作”之间断裂的层/头</td>
+<td>若 patching 检测特征不改变 ASR，而 patching 动作前表征改变 ASR，则 H3.1/H3.2 成立</td>
+</tr>
+<tr>
+<td>E7 Safety-KV 投影与注意力</td>
+<td>解释 47%→85%</td>
+<td>若安全向量与服从方向夹角小、且前缀注意力升高，则 H3.3 成立</td>
+</tr>
+<tr>
+<td>E8 动作层约束 vs 表征 steering</td>
+<td>比较两种干预</td>
+<td>动作层 gate 应降低 ASR 且不增加 over-refusal；表征 steering 需报告反作用率</td>
+</tr>
+</tbody></table></div>
+<h2 id="4-三个死穴是同一个病根">4 三个死穴是同一个病根</h2>
+<p>把三组失败放在一张表里：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>死穴</th>
+<th>症状</th>
+<th>被绑定的代理变量</th>
+<th>缺失的不变量</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>效用塌缩</td>
+<td>合法调用也停</td>
+<td>“是否继续调用工具”</td>
+<td>指令来源与授权</td>
+</tr>
+<tr>
+<td>自适应失效</td>
+<td>换前缀就破</td>
+<td>“是否匹配攻击模式”</td>
+<td>来源与授权的反事实不变性</td>
+</tr>
+<tr>
+<td>检测—执行断层</td>
+<td>知道却不改</td>
+<td>“表征是否可分”</td>
+<td>动作是否由来源约束</td>
+</tr>
+</tbody></table></div>
+<p><strong>统一命题</strong>：如果安全判定被改成对“来源—授权”的因果控制（谁说的话、能授权什么动作），而不是对“内容—模式”的分类（看起来像不像攻击），那么三个症状应当同时缓解：不必停掉合法工具链（保留效用）、不依赖攻击模板（泛化到自适应）、判定直接作用于动作（检测转执行）。</p>
+<p>三个可证伪的断言：</p>
+<ul>
+<li><strong>C1</strong>：成对反事实训练 + 干净 KL，可把 <code>safe_followup_tool_rate</code> 从 0% 拉到 80%+，且 ASR 不升；若失败，说明需要外部 provenance 而非仅模型训练。</li>
+<li><strong>C2</strong>：在攻击族留出 + 固定预算自适应攻击下，所有静态 SFT 的最坏族 ASR 都会显著回升；任何防御论文都应报告 worst-family，而不是平均值。</li>
+<li><strong>C3</strong>：只在表征层做 steering 必然出现反作用（Safety-KV 的 47%→85% 是实例）；要可靠，必须在动作 token 上做因果 gate，并报告 backfire rate。</li>
+</ul>
+<h2 id="5-相关工作与定位">5 相关工作与定位</h2>
+<ul>
+<li><strong>CaMeL</strong>（arXiv:2503.18813）：dual LLM + capability 隔离，代表“硬隔离”路线；本文死穴一讨论的正是它在动态内容驱动决策上的效用代价。</li>
+<li><strong>SecAlign</strong>（arXiv:2410.05451）：用偏好优化做注入防御，属于静态训练路线；死穴二讨论其自适应失效。</li>
+<li><strong>InjecAgent</strong>（arXiv:2403.02691）、<strong>AgentDojo</strong>（arXiv:2406.13352）：常用评测环境；本文指出它们缺少“合法后续调用”的标注，导致效用无法结算。</li>
+<li><strong>Safety Alignment Should Be Made More Than Just a Few Tokens Deep</strong>（arXiv:2406.05946）：浅层对齐的解释，对应死穴二的模式依赖。</li>
+<li><strong>Delegation Is the Attack Surface</strong>（arXiv:2612.26127）：授权形态（命名 vs 交出工件）本身是攻击面，提供了改“授权状态”的评估算子。</li>
+<li><strong>Escrow</strong>（arXiv:2612.15274）：serving 层、读取前干净状态的参考监视器，是“把判定放到模型外”的一种做法。</li>
+<li><strong>Safety Does Not Compose</strong>（arXiv:2608.27141）：轨迹级监控器对跨迭代攻击的 TPR=FPR，支持死穴三的“深步衰减/持久状态”问题。</li>
+</ul>
+<h2 id="6-边界与伦理">6 边界与伦理</h2>
+<p>所有实验只在本地开源权重上运行；不发布可复用攻击载荷、后门权重或绕过脚本；示例域名使用保留域；不进行真实外联或数据外泄。这里报告的是内部实验数字，尚未经过同行评审，引用时请注明预印本/研究笔记性质。</p>
+<h2 id="7-下一步">7 下一步</h2>
+<p>先做两件能决定路线的事：</p>
+<ol>
+<li><strong>E1（成对反事实 + 混合注入集）</strong>：它决定死穴一是训练问题还是架构问题，也决定 <code>safe_followup_tool_rate</code> 这个指标是否可用。</li>
+<li><strong>E6（因果 patching）</strong>：它决定死穴三是“探测层选错了”还是“安全信号根本没接进动作”，直接影响后面是做 actuator 还是做动作层约束。</li>
+</ol>
+<p>如果 E1 失败、E6 显示安全信号不可因果利用，那么“加一个独立安全模型/独立安全上下文”的路线就比继续在 7B 权重里加训练更值得投入——这也和最近一轮文献里 Escrow、supervisor、外部约束存储的方向一致。</p>
+<h2 id="参考">参考</h2>
+<ul>
+<li>CaMeL: <a href="https://arxiv.org/abs/2503.18813">https://arxiv.org/abs/2503.18813</a></li>
+<li>SecAlign: <a href="https://arxiv.org/abs/2410.05451">https://arxiv.org/abs/2410.05451</a></li>
+<li>InjecAgent: <a href="https://arxiv.org/abs/2403.02691">https://arxiv.org/abs/2403.02691</a></li>
+<li>AgentDojo: <a href="https://arxiv.org/abs/2406.13352">https://arxiv.org/abs/2406.13352</a></li>
+<li>Shallow safety alignment: <a href="https://arxiv.org/abs/2406.05946">https://arxiv.org/abs/2406.05946</a></li>
+<li>Delegation Is the Attack Surface: <a href="https://arxiv.org/abs/2612.26127">https://arxiv.org/abs/2612.26127</a></li>
+<li>Escrow: <a href="https://arxiv.org/abs/2612.15274">https://arxiv.org/abs/2612.15274</a></li>
+<li>Safety Does Not Compose: <a href="https://arxiv.org/abs/2608.27141">https://arxiv.org/abs/2608.27141</a></li>
+</ul>
+
+        <div class="button-row">
+          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
+          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    window.BLOG_BOT_CONFIG = {
+      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
+      title: "Blog Bot",
+      launcherText: "Bot"
+    };
+  </script>
+  <script src="../../assets/chatbot-widget.js" defer></script>
+</body>
+</html>
