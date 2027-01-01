@@ -1,46 +1,84 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="研究这个内容的契机在于应学长的指导我先去理解dieletric material相关的代码内容，即导体材料的渲染。之前我只学习过简单的渲染方程，其实至今我也没办法保证徒手写出来的渲染方程的正确性，可能还有很多的不熟练与不了解，所以这一部分的内容我也出现了很多新问题，菲涅尔方程就是其中之一。">
   <title>CG专栏之——菲涅尔方程与折射率 | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2024-04-27</p>
-        <h1>CG专栏之——菲涅尔方程与折射率</h1>
-        <div class="post-meta">
-          <span>2024-04-27</span>
-          <span class="tag">CG</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <p>研究这个内容的契机在于应学长的指导我先去理解dieletric material相关的代码内容，即导体材料的渲染。之前我只学习过简单的渲染方程，其实至今我也没办法保证徒手写出来的渲染方程的正确性，可能还有很多的不熟练与不了解，所以这一部分的内容我也出现了很多新问题，菲涅尔方程就是其中之一。所以究竟什么是菲涅尔方程？在渲染中占据什么样的地位？我们应该怎么应用这样一个基础理论并且助力于真实性渲染？接下来的博客内容就是为了解决这样的问题</p>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2024">2024</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">CG专栏之——菲涅尔方程与折射率</h1>
+          <div class="article-meta"><time datetime="2024-04-27">2024-04-27</time><span class="dot" aria-hidden="true">·</span><span>约 6 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=CG">CG</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（3）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#菲涅尔方程">菲涅尔方程</a><a class="toc-h3" href="#s-and-p-polarizations">“S” and “P” polarizations</a><a class="toc-h2" href="#schlick近似法">Schlick近似法</a></div>
+        </details>
+
+        <article class="prose">
+<p>研究这个内容的契机在于应学长的指导我先去理解dieletric material相关的代码内容，即导体材料的渲染。之前我只学习过简单的渲染方程，其实至今我也没办法保证徒手写出来的渲染方程的正确性，可能还有很多的不熟练与不了解，所以这一部分的内容我也出现了很多新问题，菲涅尔方程就是其中之一。所以究竟什么是菲涅尔方程？在渲染中占据什么样的地位？我们应该怎么应用这样一个基础理论并且助力于真实性渲染？接下来的博客内容就是为了解决这样的问题</p>
 <p>菲涅尔效应在我们的日常生活中无处不在，下面来个例子三连：</p>
 <p>我们去公园的池塘喂鲤鱼，当爆米花丢的比较近的时候，我们可以看见水底下成群的鲤鱼在抢吃的。但是当我们把爆米花丢的很远时，却看不见水底下那些如狼似虎的鲤鱼，只能看见水面上的倒影。</p>
 <p>近处可以看清水下，远处则能看见倒影</p>
 <p>上面这些生活中常见的现象就是菲涅尔效应</p>
-<p class="img-wrap"><a href="https://picx.zhimg.com/70/v2-967b688b3cc3542311d5a77d52744008_1440w.image?source=172ae18b&biz_tag=Post" target="_blank" title="点击查看大图"><img src="https://picx.zhimg.com/70/v2-967b688b3cc3542311d5a77d52744008_1440w.image?source=172ae18b&biz_tag=Post" alt="菲涅尔方程（Fresnel Equation）"></a></p>
+<p class="img-wrap"><a class="img-link" href="https://picx.zhimg.com/70/v2-967b688b3cc3542311d5a77d52744008_1440w.image?source=172ae18b&biz_tag=Post"><img loading="lazy" decoding="async" src="https://picx.zhimg.com/70/v2-967b688b3cc3542311d5a77d52744008_1440w.image?source=172ae18b&biz_tag=Post" alt="菲涅尔方程（Fresnel Equation）"></a></p>
 <p>那么我们怎么用跟科学的术语来描述这个它们呢？我们能够看见水底下或者玻璃后的东西，那肯定是光线发生了<strong>折射</strong> 所导致的。而对于水面上的倒影或者是玻璃变得像镜子一样这些都是因为光线发生了<strong>反射</strong> 所导致的。通过前面的现象，我们可以发现，当我们人眼离物体表面（玻璃，水或者桌子等）比较近时，此时我们的<strong>视线几乎与表面垂直</strong> ，我们可以看见更多折射过来的光（水底的鱼，玻璃外的东西）。而当们人眼离物体表面比较远时，此时我们的<strong>视线几乎与表面平行</strong> ，我们可以看见更多反射过来的光（倒影）</p>
 <p>那么在我们渲染的时候，自然要把这个现象给考虑进去，才能够达到以假乱真的目的。因此我们自然需要一个公式，能够<strong>描述</strong> 出在不同入射光的情况下，反射光与折射光所占的<strong>比例</strong> ，这个公式就是菲涅尔方程</p>
 <h2 id="菲涅尔方程">菲涅尔方程</h2>
-<p>当光线碰撞到一个表面的时候，<strong>菲涅尔方程会根据观察角度告诉我们被反射的光线所占的百分比</strong> 。利用这个反射比率和能量守恒原则，我们可以直接得出光线被折射的部分以及光线剩余的能量。将其应用在<strong>BRDF</strong> 当中，我们就可以更加精准的计算出渲染方程中<img src="../../assets/images/2024/04/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2024-04-27-004847.png" alt="">的值</p>
+<p>当光线碰撞到一个表面的时候，<strong>菲涅尔方程会根据观察角度告诉我们被反射的光线所占的百分比</strong> 。利用这个反射比率和能量守恒原则，我们可以直接得出光线被折射的部分以及光线剩余的能量。将其应用在<strong>BRDF</strong> 当中，我们就可以更加精准的计算出渲染方程中<img loading="lazy" decoding="async" src="../../assets/images/2024/04/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2024-04-27-004847.png" alt="">的值</p>
 <p>我们假设入射光与法线的夹角为 𝜃𝑖 ，折射光与法线的夹角为 𝜃𝑡 。由于折射还和介质的折射率有关，例如空气中的光射入水中，我们需要知道空气和水分别对应的折射率，我们再假设入射光所在介质的折射率为 𝑛1 ，物体的折射率为 𝑛2 。由于<strong>光的偏振</strong> （极化）现象，我们可以得到<strong>S偏振光</strong> 和 <strong>P偏振光</strong> 分别对应的菲涅尔方程，如下：</p>
 <p>[latex]
 <span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.604em;vertical-align:-0.95em;"></span><span class="minner"><span class="minner"><span class="mopen"><span class="delimsizing mult"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.45em;"><span style="top:-3.45em;"><span class="pstrut" style="height:4.4em;"></span><span style="width:0.333em;height:2.4em;"><svg xmlns="http://www.w3.org/2000/svg" width="0.333em" height="2.4em" viewBox="0 0 333 2400"><path d="M145 15 v585 v1200 v585 c2.667,10,9.667,15,21,15
@@ -55,13 +93,13 @@ c10,0,16.667,-5,20,-15 v-585 v-1200 v-585 c-2.667,-10,-9.667,-15,-21,-15
 c-10,0,-16.667,5,-20,15z M188 15 H145 v585 v1200 v585 h43z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.95em;"><span></span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:1.654em;"><span style="top:-3.9029em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span></p>
 <p>这里我们先停一停，以上是我跟着知乎<a href="https://zhuanlan.zhihu.com/p/375746359">菲涅尔方程（Fresnel Equation） - 知乎 (zhihu.com)</a>进行的思考流程，不过对于这里的偏振概念似乎还要进一步探究</p>
 <p>我们把视野放到brown University的介绍中，</p>
-<p class="img-wrap"><a href="../../assets/images/2024/04/image-18.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/04/image-18.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/04/image-18.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/04/image-18.png" alt=""></a></p>
 <p>What happens when light, <strong>propagating in a uniform medium, encounters a smooth interface</strong><br>which is the boundary of another medium (with a different refractive index)?</p>
 <p>指的就是光在接触另一种介质的边界时会发生什么？</p>
-<p class="img-wrap"><a href="../../assets/images/2024/04/image-19.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/04/image-19.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/04/image-19.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/04/image-19.png" alt=""></a></p>
 <p>我们首先做出一些定义or规约</p>
 <p>入射面<strong>Plane of incidence</strong> 和接触面<strong>Plane of the interface</strong></p>
-<p class="img-wrap"><a href="../../assets/images/2024/04/image-21.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/04/image-21.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/04/image-21.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/04/image-21.png" alt=""></a></p>
 <p><strong>Plane of incidence</strong>(in this illustration, the yz plane) is the plane that contains the incident and reflected k-vectors.</p>
 <p><strong>Plane of the interface</strong>(y=0, the xz plane) is the plane that defines the interface between the two materials</p>
 <h3 id="s-and-p-polarizations">“S” and “P” polarizations</h3>
@@ -69,16 +107,16 @@ c-10,0,-16.667,5,-20,15z M188 15 H145 v585 v1200 v585 h43z"/></svg></span></span
 <ol>
 <li>“S” polarization is the <strong>perpendicular polarization</strong> , and it sticks up out of the plane of incidence</li>
 </ol>
-<p class="img-wrap"><a href="../../assets/images/2024/04/image-22.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/04/image-22.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/04/image-22.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/04/image-22.png" alt=""></a></p>
 <ol start="2">
 <li>“P” polarization is the <strong>parallel polarization</strong> , and it lies parallel to the plane of incidence.</li>
 </ol>
-<p class="img-wrap"><a href="../../assets/images/2024/04/image-23.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/04/image-23.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2024/04/image-24.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/04/image-24.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/04/image-23.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/04/image-23.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/04/image-24.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/04/image-24.png" alt=""></a></p>
 <p>In other words, The component of the E-field that lies in the xz plane is continuous as you move across the plane of the interface. Here, all E-fields are in the z-direction, which is in the plane of the interface.</p>
 <p>换言之，当您在界面平面上移动时，位于 xz 平面中的 E 场分量是连续的。在这里，所有电子场都在 z 方向上，即在界面的平面上。</p>
 <p>具体的推导过程略（可见<a href="https://www.brown.edu/research/labs/mittleman/sites/brown.edu.research.labs.mittleman/files/uploads/lecture13_0.pdf">lecture13_0.pdf (brown.edu)</a>）</p>
-<p class="img-wrap"><a href="../../assets/images/2024/04/image-25.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/04/image-25.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/04/image-25.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/04/image-25.png" alt=""></a></p>
 <p>所以这个时候我们可以试着使用反射定律修改上面的菲涅尔方程</p>
 <p>[latex]
 <span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:5.184em;vertical-align:-2.15em;"></span><span class="minner"><span class="minner"><span class="mopen"><span class="delimsizing mult"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.65em;"><span style="top:-4.65em;"><span class="pstrut" style="height:6.8em;"></span><span style="width:0.333em;height:4.8em;"><svg xmlns="http://www.w3.org/2000/svg" width="0.333em" height="4.8em" viewBox="0 0 333 4800"><path d="M145 15 v585 v3600 v585 c2.667,10,9.667,15,21,15
@@ -130,10 +168,10 @@ c-10,0,-16.667,5,-20,15z M188 15 H145 v585 v3600 v585 h43z"/></svg></span></span
 <p>[latex]
 <span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.9436em;vertical-align:-0.836em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.1076em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.317em;vertical-align:-0.9721em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3449em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop">sin</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">i</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0556em;">γ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop">sin</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">i</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9721em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.1809em;vertical-align:-0.836em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3449em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop">cos</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">i</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop">sin</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">i</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8095em;vertical-align:-0.15em;"></span><span class="mop">tan</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">i</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span></p>
 <p>利用菲涅尔方程，我们就可以根据不同的反射率画出 R 与 𝜃𝑖 的对应关系图，如下：</p>
-<p class="img-wrap"><a href="../../assets/images/2024/04/image-26.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/04/image-26.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/04/image-26.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/04/image-26.png" alt=""></a></p>
 <p>图中代表的是折射率为1.5的<strong>绝缘体</strong> （例如某种玻璃）的反射情况。可以发现当夹角为0时，即入射光垂直于表面，反射光的比例只有4%左右，而当夹角为90度时，即入射光平行于表面，反射比例将近100%，符合我们前面所说的菲涅尔效应。</p>
 <p>我们再来看一个<strong>导体</strong> （比如铜镜）的关系图，如下：</p>
-<p class="img-wrap"><a href="../../assets/images/2024/04/image-27.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/04/image-27.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/04/image-27.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/04/image-27.png" alt=""></a></p>
 <p>可以发现即使光线垂直于导体表面，但是依旧有90%的光被反射。这也证实了为什么我们可以用铜来做镜子，却没法使用玻璃来做镜子。</p>
 <p>比起菲涅尔方法，我们有一些更加简洁快速的近似方式，称之为：</p>
 <h2 id="schlick近似法">Schlick近似法</h2>
@@ -145,21 +183,59 @@ c-10,0,-16.667,5,-20,15z M188 15 H145 v585 v3600 v585 h43z"/></svg></span></span
 <p>[latex]
 <span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.1141em;vertical-align:-0.25em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">5</span></span></span></span></span></span></span></span></span></span></span></span></p>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=CG">CG</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2024-04-18/cg专栏之-加速结构.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">CG专栏之——加速结构</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2024-05-02/深度探索c对象模型.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">深度探索c++对象模型</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#菲涅尔方程">菲涅尔方程</a><a class="toc-h3" href="#s-and-p-polarizations">“S” and “P” polarizations</a><a class="toc-h2" href="#schlick近似法">Schlick近似法</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

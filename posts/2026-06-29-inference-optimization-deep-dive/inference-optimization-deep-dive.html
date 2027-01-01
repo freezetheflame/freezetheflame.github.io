@@ -1,44 +1,80 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="如果你正在构建 LLM 推理服务，总会在某个时刻碰上这样的问题：一个 70B 参数的模型怎样才能在单张 H100 上跑出可以接受的延迟？为什么别人的服务支持 128K 上下文而你的一到 16K 就 OOM？KV Cache 到底能不能省？——这些问题最终都会落到一个共同的方向上：推理优化算子。">
   <title>推理优化与量化算子深度技术调研 | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2026-06-29</p>
-        <h1>推理优化与量化算子深度技术调研</h1>
-        <div class="post-meta">
-          <span>2026-06-29</span>
-          <span class="tag">推理优化</span><span class="tag">量化</span><span class="tag">FlashAttention</span><span class="tag">MoE</span><span class="tag">融合算子</span><span class="tag">推测解码</span><span class="tag">技术调研</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <p>如果你正在构建 LLM 推理服务，总会在某个时刻碰上这样的问题：一个 70B 参数的模型怎样才能在单张 H100 上跑出可以接受的延迟？为什么别人的服务支持 128K 上下文而你的一到 16K 就 OOM？KV Cache 到底能不能省？——这些问题最终都会落到一个共同的方向上：<strong>推理优化算子</strong>。</p>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2026">2026</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">推理优化与量化算子深度技术调研</h1>
+          <div class="article-meta"><time datetime="2026-06-29">2026-06-29</time><span class="dot" aria-hidden="true">·</span><span>约 9 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96">推理优化</a><a class="text-tag-link" href="../../posts/index.html?tag=%E9%87%8F%E5%8C%96">量化</a><a class="text-tag-link" href="../../posts/index.html?tag=FlashAttention">FlashAttention</a><a class="text-tag-link" href="../../posts/index.html?tag=MoE">MoE</a><a class="text-tag-link" href="../../posts/index.html?tag=%E8%9E%8D%E5%90%88%E7%AE%97%E5%AD%90">融合算子</a><a class="text-tag-link" href="../../posts/index.html?tag=%E6%8E%A8%E6%B5%8B%E8%A7%A3%E7%A0%81">推测解码</a><a class="text-tag-link" href="../../posts/index.html?tag=%E6%8A%80%E6%9C%AF%E8%B0%83%E7%A0%94">技术调研</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（40）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#1-量化算子">1. 量化算子</a><a class="toc-h3" href="#1-1-概述">1.1 概述</a><a class="toc-h3" href="#1-2-int8-对称-非对称量化">1.2 INT8 对称/非对称量化</a><a class="toc-h3" href="#1-3-int4-量化-gptq-与-awq">1.3 INT4 量化 — GPTQ 与 AWQ</a><a class="toc-h3" href="#1-4-fp8-量化-e4m3-e5m2">1.4 FP8 量化 — E4M3 / E5M2</a><a class="toc-h3" href="#1-5-smoothquant">1.5 SmoothQuant</a><a class="toc-h3" href="#1-6-kv-cache-量化">1.6 KV Cache 量化</a><a class="toc-h2" href="#2-flashattention-系列">2. FlashAttention 系列</a><a class="toc-h3" href="#2-1-背景-gpu-存储器层次与-attention-的-io-瓶颈">2.1 背景：GPU 存储器层次与 Attention 的 IO 瓶颈</a><a class="toc-h3" href="#2-2-flashattention-v1-io-aware-tiling-online-softmax">2.2 FlashAttention v1 — IO-Aware Tiling + Online Softmax</a><a class="toc-h3" href="#2-3-flashattention-v2-更好的并行性与工作分配">2.3 FlashAttention v2 — 更好的并行性与工作分配</a><a class="toc-h3" href="#2-4-flashattention-v3-hopper-gpu-上的异步与低精度">2.4 FlashAttention v3 — Hopper GPU 上的异步与低精度</a><a class="toc-h3" href="#2-5-pagedattention-vllm-的内存管理核心">2.5 PagedAttention — vLLM 的内存管理核心</a><a class="toc-h3" href="#2-6-multi-head-latent-attention-mla-deepseek-的核心创新">2.6 Multi-head Latent Attention (MLA) — DeepSeek 的核心创新</a><a class="toc-h3" href="#2-7-ring-attention-序列维度分布式-attention">2.7 Ring Attention — 序列维度分布式 Attention</a><a class="toc-h2" href="#3-moe-算子">3. MoE 算子</a><a class="toc-h3" href="#3-1-概述">3.1 概述</a><a class="toc-h3" href="#3-2-top-k-routing-dispatch-combine">3.2 Top-k Routing + Dispatch + Combine</a><a class="toc-h3" href="#3-3-megablocks-基于-block-sparse-的高效-moe">3.3 Megablocks — 基于 Block Sparse 的高效 MoE</a><a class="toc-h3" href="#3-4-tutel-优化的-moe-通信与计算">3.4 Tutel — 优化的 MoE 通信与计算</a><a class="toc-h3" href="#3-5-expert-parallelism-多-gpu-expert-部署">3.5 Expert Parallelism — 多 GPU Expert 部署</a><a class="toc-h2" href="#4-融合算子">4. 融合算子</a><a class="toc-h3" href="#4-1-概述">4.1 概述</a><a class="toc-h3" href="#4-2-fused-qkv-projection">4.2 Fused QKV Projection</a><a class="toc-h3" href="#4-3-flashattention-mlp-融合">4.3 FlashAttention + MLP 融合</a><a class="toc-h3" href="#4-4-layernorm-quantization-融合">4.4 LayerNorm + Quantization 融合</a><a class="toc-h3" href="#4-5-rope-qk-gemm-融合">4.5 RoPE + QK GEMM 融合</a><a class="toc-h3" href="#4-6-gemm-activation-bias-融合">4.6 GEMM + Activation + Bias 融合</a><a class="toc-h2" href="#5-推测解码算子">5. 推测解码算子</a><a class="toc-h3" href="#5-1-概述">5.1 概述</a><a class="toc-h3" href="#5-2-speculative-decoding-标准草稿-验证框架">5.2 Speculative Decoding — 标准草稿-验证框架</a><a class="toc-h3" href="#5-3-medusa-多解码头-tree-attention">5.3 Medusa — 多解码头 + Tree Attention</a><a class="toc-h3" href="#5-4-并行验证算子-rejection-sampling-typical-acceptance">5.4 并行验证算子（Rejection Sampling / Typical Acceptance）</a><a class="toc-h2" href="#场景化选择指南">场景化选择指南</a><a class="toc-h3" href="#推荐方案速查">推荐方案速查</a><a class="toc-h3" href="#实现优先级">实现优先级</a><a class="toc-h2" href="#结语与下一步">结语与下一步</a><a class="toc-h3" href="#五条核心经验">五条核心经验</a><a class="toc-h3" href="#推荐的学习与实践路径">推荐的学习与实践路径</a><a class="toc-h3" href="#延伸阅读">延伸阅读</a></div>
+        </details>
+
+        <article class="prose">
+<p>如果你正在构建 LLM 推理服务，总会在某个时刻碰上这样的问题：一个 70B 参数的模型怎样才能在单张 H100 上跑出可以接受的延迟？为什么别人的服务支持 128K 上下文而你的一到 16K 就 OOM？KV Cache 到底能不能省？——这些问题最终都会落到一个共同的方向上：<strong>推理优化算子</strong>。</p>
 <p>推理优化不是某一招鲜的技术，而是一套组合拳。从权重用多少比特表示（量化），到注意力机制怎么在 GPU 上高效实现（FlashAttention），到稀疏激活的专家网络如何部署（MoE），再到如何把多个小算子合并成一个大算子减少访存（融合），最后到用草稿-验证范式打破自回归的串行瓶颈（推测解码）——这五大领域构成了现代 LLM 推理引擎的技术骨架。</p>
 <!--more-->
 
 <p>这篇调研面向 LLM 推理优化开发者，按<strong>量化算子 → FlashAttention → MoE 算子 → 融合算子 → 推测解码</strong>的路径，逐章深挖原理、实现思路和性能关键点。每章都配有代码片段和对比表，方便你快速理解不同方案的取舍。</p>
-<hr>
 <h2 id="1-量化算子">1. 量化算子</h2>
-<h3 id="11-概述">1.1 概述</h3>
+<h3 id="1-1-概述">1.1 概述</h3>
 <p>量化将高精度浮点权重/激活值映射到低位宽表示，核心目标是<strong>减少内存占用和访存带宽</strong>，同时尽量保持模型精度。对于 LLM 推理，量化主要在以下三个层面展开：</p>
 <div class="table-wrap"><table>
 <thead>
@@ -64,7 +100,7 @@
 <td>长序列支持、高并发</td>
 </tr>
 </tbody></table></div>
-<h3 id="12-int8-对称非对称量化">1.2 INT8 对称/非对称量化</h3>
+<h3 id="1-2-int8-对称-非对称量化">1.2 INT8 对称/非对称量化</h3>
 <p><strong>原理：</strong></p>
 <ul>
 <li><strong>对称量化</strong>：<code>q = round(x / scale)</code>，zero_point = 0。映射范围 <code>[-127, 127]</code>（有符号）。适用于权重分布接近零对称的场景（如经过 LayerNorm 之后的激活值）。</li>
@@ -92,7 +128,7 @@ q = torch.clamp(torch.<span class="hljs-built_in">round</span>(x / scale) + zero
 <li>激活量化需要收集统计量（absmax 或 min/max），引入额外 kernel launch 开销——融合进前一个算子（如 LayerNorm+Quant）可以消除。</li>
 <li>非对称量化需要额外的 zero-point 处理，GEMM kernel 如果做了 INT8 对称优化则无法直接复用。</li>
 </ul>
-<h3 id="13-int4-量化--gptq-与-awq">1.3 INT4 量化 — GPTQ 与 AWQ</h3>
+<h3 id="1-3-int4-量化-gptq-与-awq">1.3 INT4 量化 — GPTQ 与 AWQ</h3>
 <h4 id="gptq-gpt-post-training-quantization">GPTQ (GPT Post-Training Quantization)</h4>
 <p><strong>原理：</strong> 基于最优脑手术（OBS/OBD）框架的二次误差最小化。逐列量化权重，用已量化列的误差补偿未量化列。</p>
 <pre><code class="hljs language-python"><span class="hljs-comment"># 伪代码：GPTQ 逐列量化</span>
@@ -134,7 +170,7 @@ q = torch.clamp(torch.<span class="hljs-built_in">round</span>(x / scale) + zero
 <li>Marlin kernel 同时支持 GPTQ 和 AWQ，只需在加载时解析不同的模型格式。</li>
 <li>在 decode 阶段（batch=1），W4A16 的 GEMV 主要由 HBM 带宽瓶颈，INT4 的 4× 内存减半带来的收益直接转化为 ~2× 速度提升。</li>
 </ul>
-<h3 id="14-fp8-量化--e4m3--e5m2">1.4 FP8 量化 — E4M3 / E5M2</h3>
+<h3 id="1-4-fp8-量化-e4m3-e5m2">1.4 FP8 量化 — E4M3 / E5M2</h3>
 <p><strong>两种格式对比：</strong></p>
 <div class="table-wrap"><table>
 <thead>
@@ -183,7 +219,7 @@ k = k.to(torch.float8_e4m3fn)
 <li>Transformer Engine（NVIDIA）自动处理 FP8 的 scaling factor 管理和 delayed scaling。</li>
 <li>FP8 KV Cache 将单条序列 KV cache 减半，在长上下文场景（32K+ tokens）下收益显著。</li>
 </ul>
-<h3 id="15-smoothquant">1.5 SmoothQuant</h3>
+<h3 id="1-5-smoothquant">1.5 SmoothQuant</h3>
 <p><strong>原理：</strong> INT8 激活量化困难的原因在于激活值存在<strong>异常值（outliers）</strong>——集中在特定通道且幅度远大于平均值。SmoothQuant 通过<strong>平滑迁移量化难度</strong>解决此问题：</p>
 <pre><code>Y = X · W
   = (X · diag(s)^(-1)) · (diag(s) · W)   # 迁移
@@ -206,7 +242,7 @@ W_hat = W * s       <span class="hljs-comment"># 权重范围扩大，略难量�
 <li>Migration factor <code>alpha</code> 控制迁移强度：alpha=0 不迁移（激活难量化），alpha=1 完全迁移（权重可能溢出）。</li>
 <li>实际部署时迁移因子可以融合进权重做离线处理，推理时只做激活量化。</li>
 </ul>
-<h3 id="16-kv-cache-量化">1.6 KV Cache 量化</h3>
+<h3 id="1-6-kv-cache-量化">1.6 KV Cache 量化</h3>
 <p><strong>为什么需要量化 KV Cache：</strong> KV Cache 随着序列长度和并发数线性增长，是推理 OOM 的主要瓶颈。</p>
 <div class="table-wrap"><table>
 <thead>
@@ -287,9 +323,8 @@ scale_k = k.<span class="hljs-built_in">abs</span>().<span class="hljs-built_in"
 <li><strong>推测解码 + KV Cache 量化的交互是隐藏陷阱</strong>：量化后的 logit 分布偏移可能降低 draft token 接受率 0.3 - 1.5，需要重新调优 num_speculative_tokens。</li>
 <li>去量化必须融合进 Attention kernel（如 FlashAttention 的 FP8 变体），否则单独的 dequant kernel 会抵消带宽收益。</li>
 </ul>
-<hr>
 <h2 id="2-flashattention-系列">2. FlashAttention 系列</h2>
-<h3 id="21-背景：gpu-存储器层次与-attention-的-io-瓶颈">2.1 背景：GPU 存储器层次与 Attention 的 IO 瓶颈</h3>
+<h3 id="2-1-背景-gpu-存储器层次与-attention-的-io-瓶颈">2.1 背景：GPU 存储器层次与 Attention 的 IO 瓶颈</h3>
 <p>现代 GPU 有两层关键存储：</p>
 <div class="table-wrap"><table>
 <thead>
@@ -314,7 +349,7 @@ scale_k = k.<span class="hljs-built_in">abs</span>().<span class="hljs-built_in"
 </tr>
 </tbody></table></div>
 <p>标准 Attention：<code>O = softmax(QK^T / sqrt(d)) * V</code> 需要将中间矩阵 <code>S = QK^T</code>（N×N）写入 HBM，再读回做 softmax，存在 <strong>6 次 HBM 访存</strong>（Q/K 读、S 写、S 读、P 写、P/V 读、O 写）。FlashAttention 通过 tiling 将中间结果保持在 SRAM 中，只需 <strong>2 次 HBM 访存</strong>（一次读 Q/K/V blocks，一次写 O）。</p>
-<h3 id="22-flashattention-v1--io-aware-tiling--online-softmax">2.2 FlashAttention v1 — IO-Aware Tiling + Online Softmax</h3>
+<h3 id="2-2-flashattention-v1-io-aware-tiling-online-softmax">2.2 FlashAttention v1 — IO-Aware Tiling + Online Softmax</h3>
 <p><strong>核心算法 — Tiling：</strong></p>
 <pre><code># 外层循环：遍历 K/V 的 tile
 for k_tile, v_tile in zip(tile(K, Bc), tile(V, Bc)):
@@ -348,7 +383,7 @@ o_new = o_old * exp(m_old - m_new) + <span class="hljs-built_in">sum</span>(exp(
 <li>典型值：<code>Br=128, Bc=128, d=128</code> 时 tile 占用约 192KB（接近 SRAM 上限）。</li>
 <li>FA1 外层循环是 K/V tile（先遍历 K/V），每个 Q tile 需要多次从 HBM 读取。</li>
 </ul>
-<h3 id="23-flashattention-v2--更好的并行性与工作分配">2.3 FlashAttention v2 — 更好的并行性与工作分配</h3>
+<h3 id="2-3-flashattention-v2-更好的并行性与工作分配">2.3 FlashAttention v2 — 更好的并行性与工作分配</h3>
 <p><strong>相对于 FA1 的主要改进：</strong></p>
 <div class="table-wrap"><table>
 <thead>
@@ -395,14 +430,14 @@ o_new = o_old * exp(m_old - m_new) + <span class="hljs-built_in">sum</span>(exp(
 <li>FA2 在 A100 上达到 140 TFLOPS（FP16），约 50-70% 的理论峰值。</li>
 <li>相比于 FA1 的 2-4x 加速，FA2 进一步提升了 2x。</li>
 </ul>
-<h3 id="24-flashattention-v3--hopper-gpu-上的异步与低精度">2.4 FlashAttention v3 — Hopper GPU 上的异步与低精度</h3>
+<h3 id="2-4-flashattention-v3-hopper-gpu-上的异步与低精度">2.4 FlashAttention v3 — Hopper GPU 上的异步与低精度</h3>
 <p><strong>核心改进（三方面）：</strong></p>
-<h4 id="1-warp-specialization（warp-专业化）">1. Warp Specialization（Warp 专业化）</h4>
+<h4 id="1-warp-specialization-warp-专业化">1. Warp Specialization（Warp 专业化）</h4>
 <ul>
 <li>将 warp 分为两组：<strong>GEMM warp</strong>（负责 matmul）和 <strong>Softmax warp</strong>（负责 softmax 归一化）。</li>
 <li>两组 warp 通过 shared memory 异步通信，实现<strong>流水线并行</strong>——当一个 GEMM warp 计算下一组数据时，softmax warp 处理上一组结果。</li>
 </ul>
-<h4 id="2-tma--异步执行">2. TMA + 异步执行</h4>
+<h4 id="2-tma-异步执行">2. TMA + 异步执行</h4>
 <ul>
 <li>H100 的 TMA（Tensor Memory Accelerator）硬件单元负责 HBM 到 SRAM 的数据搬运。</li>
 <li>WGMMA（Warpgroup Matrix Multiply-Accumulate）指令允许在 GEMM 计算过程中同时进行数据加载。</li>
@@ -443,7 +478,7 @@ o_new = o_old * exp(m_old - m_new) + <span class="hljs-built_in">sum</span>(exp(
 <td>比 baseline FP8 低 2.6x</td>
 </tr>
 </tbody></table></div>
-<h3 id="25-pagedattention--vllm-的内存管理核心">2.5 PagedAttention — vLLM 的内存管理核心</h3>
+<h3 id="2-5-pagedattention-vllm-的内存管理核心">2.5 PagedAttention — vLLM 的内存管理核心</h3>
 <p><strong>原理：</strong> 受 OS 虚拟内存分页启发，将 KV Cache 切分为固定大小的 block（page）。</p>
 <p><strong>数据结构：</strong></p>
 <pre><code>Logical KV Stream   Block Table   Physical Blocks
@@ -465,7 +500,7 @@ o_new = o_old * exp(m_old - m_new) + <span class="hljs-built_in">sum</span>(exp(
 <li>并行采样（一个 prompt 生成多个 continuation）通过 block 共享节省大量内存。</li>
 <li>结合 prefix caching（自动检测共享前缀），首 token 延迟降低 60-90%。</li>
 </ul>
-<h3 id="26-multi-head-latent-attention-mla--deepseek-的核心创新">2.6 Multi-head Latent Attention (MLA) — DeepSeek 的核心创新</h3>
+<h3 id="2-6-multi-head-latent-attention-mla-deepseek-的核心创新">2.6 Multi-head Latent Attention (MLA) — DeepSeek 的核心创新</h3>
 <p><strong>动机：</strong> 标准 MHA 的 KV cache 随 head 数线性增长。DeepSeek-V2/V3 提出 MLA，通过<strong>低秩压缩</strong>大幅压缩 KV cache。</p>
 <p><strong>核心思想：</strong></p>
 <pre><code># 标准 MHA:
@@ -493,7 +528,7 @@ V = c_KV @ W_UV           # [n, d_c] -&gt; [n, h, d_v]  # 上投影
 <li>稀疏 MLA prefill kernel 支持 top-k 稀疏（通过 indices 参数指定要关注的 KV token）。</li>
 <li>在 Blackwell (B200) 上达到优秀的硬件利用率。</li>
 </ul>
-<h3 id="27-ring-attention--序列维度分布式-attention">2.7 Ring Attention — 序列维度分布式 Attention</h3>
+<h3 id="2-7-ring-attention-序列维度分布式-attention">2.7 Ring Attention — 序列维度分布式 Attention</h3>
 <p><strong>动机：</strong> 当序列长度超过单 GPU 内存容量（如 1M+ tokens），需要在多 GPU 上按<strong>序列维度</strong>切分 Attention。</p>
 <p><strong>原理：</strong></p>
 <pre><code>GPU 0: Q[0:N/4], K[0:N/4], V[0:N/4]
@@ -514,9 +549,8 @@ GPU 3: Q[3N/4:N], K[3N/4:N], V[3N/4:N]
 <li>相对于 head-parallelism（DeepSpeed Ulysses），Ring Attention 不受 head 数限制，可以扩展到更多 GPU。</li>
 <li>在 cross-attention 场景（如多模态 LLM 的视觉特征很长），Q 小 KV 大，LV-XAttn 等变体将通信量降低到 Ring Attention 的 0.48%。</li>
 </ul>
-<hr>
 <h2 id="3-moe-算子">3. MoE 算子</h2>
-<h3 id="31-概述">3.1 概述</h3>
+<h3 id="3-1-概述">3.1 概述</h3>
 <p>MoE（Mixture of Experts）层以稀疏激活的方式扩展模型容量：</p>
 <pre><code># 每层 MoE 前向
 logits = router(x)                              # [B, E], E = expert count
@@ -532,7 +566,7 @@ expert_outputs = expert_fn(dispatched)           # 可并行
 # Combine: 加权合并输出
 output = combine(expert_outputs, indices, weights)
 </code></pre>
-<h3 id="32-top-k-routing--dispatch--combine">3.2 Top-k Routing + Dispatch + Combine</h3>
+<h3 id="3-2-top-k-routing-dispatch-combine">3.2 Top-k Routing + Dispatch + Combine</h3>
 <p><strong>Router 实现：</strong></p>
 <pre><code class="hljs language-python"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Router</span>(nn.Module):
     <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self, d_model, n_experts, top_k=<span class="hljs-number">2</span></span>):
@@ -565,7 +599,7 @@ output = torch.zeros_like(x)
     token_indices = (indices == e).nonzero()
     output[token_indices] += weights[token_indices] * expert_outputs[e]
 </code></pre>
-<h3 id="33-megablocks--基于-block-sparse-的高效-moe">3.3 Megablocks — 基于 Block Sparse 的高效 MoE</h3>
+<h3 id="3-3-megablocks-基于-block-sparse-的高效-moe">3.3 Megablocks — 基于 Block Sparse 的高效 MoE</h3>
 <p><strong>核心思想：</strong> 将 MoE 的计算重新表述为<strong>块稀疏矩阵乘法（block-sparse GEMM）</strong>。</p>
 <p>传统 MoE Dispatch 中，每个 expert 需要独立的 GEMM，导致大量小 GEMM launch 和 HBM 带宽浪费。Megablocks 将所有 expert 的 token 拼接为一个稀疏矩阵：</p>
 <pre><code># 所有 token 排列后：[T, d]，但根据 expert 分组
@@ -583,7 +617,7 @@ Megablocks block-sparse GEMM:
 <li>在 Mixtral 8x7B 上训练加速达 40%（vs Tutel），吞吐 2.4x 优于密集模型（相同 FLOP 预算）。</li>
 <li>限制：当 expert 数量很多（64+）且分布极度倾斜时，block-sparse 调度的固定 tile 大小会导致利用率下降。</li>
 </ul>
-<h3 id="34-tutel--优化的-moe-通信与计算">3.4 Tutel — 优化的 MoE 通信与计算</h3>
+<h3 id="3-4-tutel-优化的-moe-通信与计算">3.4 Tutel — 优化的 MoE 通信与计算</h3>
 <p><strong>Tutel 的关键优化：</strong></p>
 <ol>
 <li><strong>All-to-All 通信优化：</strong> 在 expert parallelism 场景下，每个 GPU 持有部分 expert，需要 all-to-all 通信来路由 token。Tutel 将 all-to-all 与 FFN 计算做<strong>重叠（overlap）</strong>。</li>
@@ -598,7 +632,7 @@ moe_layer = tutel_moe.moe_layer(
     a2a_ffn_overlap_degree=<span class="hljs-number">2</span>,  <span class="hljs-comment"># all-to-all 与一半的 GEMM 重叠</span>
 )
 </code></pre>
-<h3 id="35-expert-parallelism--多-gpu-expert-部署">3.5 Expert Parallelism — 多 GPU Expert 部署</h3>
+<h3 id="3-5-expert-parallelism-多-gpu-expert-部署">3.5 Expert Parallelism — 多 GPU Expert 部署</h3>
 <p><strong>原理：</strong> 将不同的 expert 分配到不同的 GPU 上。每个 GPU 只计算分配给它的 expert。</p>
 <pre><code># Token 路由流程（以 4 GPU、16 Expert、每 GPU 4 Expert 为例）
 GPU 0: Expert 0-3     GPU 1: Expert 4-7
@@ -617,16 +651,15 @@ Step 5: Combine 加权合并
 <li>通信重叠：Tutel 和 DeepSpeed-MoE 都支持将 all-to-all 与 GEMM 计算重叠。</li>
 <li><strong>负载不均衡问题</strong>：某些 expert 接收更多 token 导致 straggler。使用 capacity factor + auxiliary loss 缓解。</li>
 </ul>
-<hr>
 <h2 id="4-融合算子">4. 融合算子</h2>
-<h3 id="41-概述">4.1 概述</h3>
+<h3 id="4-1-概述">4.1 概述</h3>
 <p>融合算子（Fused Operators）将多个连续的 kernel 调用合并为一个，主要收益：</p>
 <ol>
 <li><strong>减少 kernel launch 开销</strong>（CUDA kernel launch latency ~5-15 us）</li>
 <li><strong>减少 HBM 中间结果的读写</strong>（带宽瓶颈下尤为关键）</li>
 <li><strong>增加计算密度</strong>（提高算术强度，从 memory-bound 转为 compute-bound）</li>
 </ol>
-<h3 id="42-fused-qkv-projection">4.2 Fused QKV Projection</h3>
+<h3 id="4-2-fused-qkv-projection">4.2 Fused QKV Projection</h3>
 <p><strong>动机：</strong> 标准实现中，Q、K、V 的线性投影是三个独立的 <code>nn.Linear</code> -&gt; 三个 kernel launch + 三次 HBM 读写。</p>
 <p><strong>融合方式：</strong></p>
 <pre><code class="hljs language-python"><span class="hljs-comment"># 未融合:</span>
@@ -647,7 +680,7 @@ Q, K, V = torch.split(QKV, [h*d_k, h*d_k, h*d_v], dim=-<span class="hljs-number"
 <li>split 操作是纯元数据操作（view/stride 变化），几乎零开销。</li>
 <li>GQA/MQA 情况下 Q 的 head 数与 K/V 不同，需分别处理 W_Q 和 W_KV 融合。</li>
 </ul>
-<h3 id="43-flashattention--mlp-融合">4.3 FlashAttention + MLP 融合</h3>
+<h3 id="4-3-flashattention-mlp-融合">4.3 FlashAttention + MLP 融合</h3>
 <p><strong>动机：</strong> Transformer block = Attention + FFN。中间结果 <code>attn_out</code> 从 SRAM 写回 HBM，又被 FFN 读取。融合后直接在 SRAM 中完成整个 block。</p>
 <p><strong>实现思路：</strong></p>
 <pre><code># 标准 block（2 次 HBM 读写交界）:
@@ -665,7 +698,7 @@ x = x + attn_out + ffn_out
 <li>需要额外的 shared memory 来传递 attention 输出到 FFN，增加了 SRAM 压力。</li>
 <li>现有实现（NVIDIA FasterTransformer / TensorRT-LLM）在 batch=1 时收益明显，大 batch 时 tiles 策略复杂化。</li>
 </ul>
-<h3 id="44-layernorm--quantization-融合">4.4 LayerNorm + Quantization 融合</h3>
+<h3 id="4-4-layernorm-quantization-融合">4.4 LayerNorm + Quantization 融合</h3>
 <p><strong>动机：</strong> Activation quantization 需要收集统计量（absmax 或 min/max），这些统计量通常紧跟 LayerNorm 之后的激活分布。如果先做 LayerNorm 写回 HBM，再加载做量化，浪费带宽。</p>
 <p><strong>融合方式：</strong></p>
 <pre><code class="hljs language-python"><span class="hljs-comment"># 未融合:</span>
@@ -693,7 +726,7 @@ x_q = (x / scale).to(torch.int8)
 <li>统计量的收集在 SRAM 中做 reduction 即可，无需额外 kernel。</li>
 <li>类似的：<strong>RMSNorm + Quant</strong>、<strong>LayerNorm + RoPE</strong> 等变体同样有效。</li>
 </ul>
-<h3 id="45-rope--qk-gemm-融合">4.5 RoPE + QK GEMM 融合</h3>
+<h3 id="4-5-rope-qk-gemm-融合">4.5 RoPE + QK GEMM 融合</h3>
 <p><strong>动机：</strong> RoPE（Rotary Position Embedding）需要在 Q 和 K 上应用旋转矩阵，然后将 Q 和 K^T 做矩阵乘。拆分做的话：Q/K 旋转 -&gt; HBM 写 -&gt; QK GEMM 读。</p>
 <p><strong>融合方式：</strong></p>
 <pre><code># 融合 kernel: RoPE -&gt; QK 点积 (不写中间结果)
@@ -711,7 +744,7 @@ x_q = (x / scale).to(torch.int8)
 <li>融合后消除中间矩阵的 HBM 读写（2x B*d 个元素）。</li>
 <li>特别在 decode 阶段（batch=1），RoPE 占比显著，融合收益更大。</li>
 </ul>
-<h3 id="46-gemm--activation--bias-融合">4.6 GEMM + Activation + Bias 融合</h3>
+<h3 id="4-6-gemm-activation-bias-融合">4.6 GEMM + Activation + Bias 融合</h3>
 <p><strong>动机：</strong> FFN 中常见模式 <code>y = Act(x @ W^T) + bias</code>，拆分会导致中间结果写回 HBM。</p>
 <p><strong>典型模式：</strong></p>
 <pre><code># SwiGLU FFN:
@@ -738,9 +771,8 @@ hidden = SiLU(gate) * up              # SRAM 中完成
 <li>消除了 <code>x</code> 的第二次加载（原本 gate 和 up 各加载一次 x）。</li>
 <li>如果模型使用 FP8 推理，W8A8 GEMM + dequant + activation 也可以融合。</li>
 </ul>
-<hr>
 <h2 id="5-推测解码算子">5. 推测解码算子</h2>
-<h3 id="51-概述">5.1 概述</h3>
+<h3 id="5-1-概述">5.1 概述</h3>
 <p>自回归解码的瓶颈：每步生成一个 token，需要串行执行完整模型前向。推测解码通过<strong>草稿 + 验证</strong>范式打破此瓶颈。</p>
 <p><strong>基本流程：</strong></p>
 <ol>
@@ -748,7 +780,7 @@ hidden = SiLU(gate) * up              # SRAM 中完成
 <li><strong>Verify（验证）：</strong> 目标模型并行 forward 这 K 个 token，一次前向验证整个序列。</li>
 <li><strong>Accept（接受）：</strong> 从验证结果中选择最长可接受前缀，丢弃其余。</li>
 </ol>
-<h3 id="52-speculative-decoding--标准草稿-验证框架">5.2 Speculative Decoding — 标准草稿-验证框架</h3>
+<h3 id="5-2-speculative-decoding-标准草稿-验证框架">5.2 Speculative Decoding — 标准草稿-验证框架</h3>
 <p><strong>数学基础：</strong></p>
 <ul>
 <li>草稿模型 <code>M_q</code> 生成 K 个 token：<code>x_{t+1}, ..., x_{t+K} ~ M_q(*|x_{&lt;=t})</code></li>
@@ -792,7 +824,7 @@ hidden = SiLU(gate) * up              # SRAM 中完成
 <li>草稿模型和目标模型的分布差异过大时接受率低，建议分布对齐（distill）。</li>
 <li>N-gram 草稿（基于 prompt 中的模式匹配）不需要额外模型，在摘要等场景接受率可达 60-80%。</li>
 </ul>
-<h3 id="53-medusa--多解码头--tree-attention">5.3 Medusa — 多解码头 + Tree Attention</h3>
+<h3 id="5-3-medusa-多解码头-tree-attention">5.3 Medusa — 多解码头 + Tree Attention</h3>
 <p><strong>核心创新：</strong> 在目标模型顶部分支多个<strong>轻量解码头</strong>（不依赖独立草稿模型），每个头预测一个未来位置的 token。</p>
 <pre><code># Medusa 架构
 Last Hidden State h_t  (d_model)
@@ -867,7 +899,7 @@ logits = model(input_ids)  <span class="hljs-comment"># [B, total_candidates, vo
     <span class="hljs-keyword">if</span> <span class="hljs-built_in">all</span>(verify_token(logits[:, pos, :], path_tokens[pos]) <span class="hljs-keyword">for</span> pos <span class="hljs-keyword">in</span> path):
         longest_accepted = path
 </code></pre>
-<h3 id="54-并行验证算子（rejection-sampling--typical-acceptance）">5.4 并行验证算子（Rejection Sampling / Typical Acceptance）</h3>
+<h3 id="5-4-并行验证算子-rejection-sampling-typical-acceptance">5.4 并行验证算子（Rejection Sampling / Typical Acceptance）</h3>
 <p><strong>核心算子的 CUDA 实现思路：</strong></p>
 <pre><code class="hljs language-python"><span class="hljs-comment"># 并行验证 kernel (伪代码)</span>
 <span class="hljs-meta">@cuda.jit</span>
@@ -898,7 +930,6 @@ logits = model(input_ids)  <span class="hljs-comment"># [B, total_candidates, vo
 <li>Batched verification：将多个请求的 draft tokens 拼在一起，共用一次目标模型 forward。</li>
 <li>在 batch size 较大时（&gt;16），推测解码的收益递减，因为目标模型已经充分利用 GPU 资源了。</li>
 </ul>
-<hr>
 <h2 id="场景化选择指南">场景化选择指南</h2>
 <h3 id="推荐方案速查">推荐方案速查</h3>
 <div class="table-wrap"><table>
@@ -955,7 +986,6 @@ logits = model(input_ids)  <span class="hljs-comment"># [B, total_candidates, vo
 <li><strong>第三优先级（高级优化）：</strong> LayerNorm+Quant 融合 → RoPE+QK 融合 → Medusa Tree Attention</li>
 <li><strong>第四优先级（分布式/极大规模）：</strong> Expert Parallelism → Megablocks/Tutel → Ring Attention → MLA</li>
 </ol>
-<hr>
 <h2 id="结语与下一步">结语与下一步</h2>
 <h3 id="五条核心经验">五条核心经验</h3>
 <ol>
@@ -997,21 +1027,59 @@ logits = model(input_ids)  <span class="hljs-comment"># [B, total_candidates, vo
 <p><em>文档生成日期：2026年6月</em>
 <em>参考来源：FlashAttention 系列论文、vLLM 源码、DeepSeek 技术报告、Megablocks/Tutel 论文、Medusa 论文、NVIDIA TensorRT-LLM 文档、SmoothQuant 论文、vLLM 文档等。</em></p>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96">推理优化</a><a class="text-tag-link" href="../../posts/index.html?tag=%E9%87%8F%E5%8C%96">量化</a><a class="text-tag-link" href="../../posts/index.html?tag=FlashAttention">FlashAttention</a><a class="text-tag-link" href="../../posts/index.html?tag=MoE">MoE</a><a class="text-tag-link" href="../../posts/index.html?tag=%E8%9E%8D%E5%90%88%E7%AE%97%E5%AD%90">融合算子</a><a class="text-tag-link" href="../../posts/index.html?tag=%E6%8E%A8%E6%B5%8B%E8%A7%A3%E7%A0%81">推测解码</a><a class="text-tag-link" href="../../posts/index.html?tag=%E6%8A%80%E6%9C%AF%E8%B0%83%E7%A0%94">技术调研</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2026-06-29-moe-operator-deep-dive/moe-operator-deep-dive.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">MoE 算子完全解析：从 Routing 到 Kernel 实现</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2026-06-29-hardware-operator-adaptation/hardware-operator-adaptation.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">AI算子硬件适配实战：从NVIDIA到昇腾，四大平台编程范式全解析</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#1-量化算子">1. 量化算子</a><a class="toc-h3" href="#1-1-概述">1.1 概述</a><a class="toc-h3" href="#1-2-int8-对称-非对称量化">1.2 INT8 对称/非对称量化</a><a class="toc-h3" href="#1-3-int4-量化-gptq-与-awq">1.3 INT4 量化 — GPTQ 与 AWQ</a><a class="toc-h3" href="#1-4-fp8-量化-e4m3-e5m2">1.4 FP8 量化 — E4M3 / E5M2</a><a class="toc-h3" href="#1-5-smoothquant">1.5 SmoothQuant</a><a class="toc-h3" href="#1-6-kv-cache-量化">1.6 KV Cache 量化</a><a class="toc-h2" href="#2-flashattention-系列">2. FlashAttention 系列</a><a class="toc-h3" href="#2-1-背景-gpu-存储器层次与-attention-的-io-瓶颈">2.1 背景：GPU 存储器层次与 Attention 的 IO 瓶颈</a><a class="toc-h3" href="#2-2-flashattention-v1-io-aware-tiling-online-softmax">2.2 FlashAttention v1 — IO-Aware Tiling + Online Softmax</a><a class="toc-h3" href="#2-3-flashattention-v2-更好的并行性与工作分配">2.3 FlashAttention v2 — 更好的并行性与工作分配</a><a class="toc-h3" href="#2-4-flashattention-v3-hopper-gpu-上的异步与低精度">2.4 FlashAttention v3 — Hopper GPU 上的异步与低精度</a><a class="toc-h3" href="#2-5-pagedattention-vllm-的内存管理核心">2.5 PagedAttention — vLLM 的内存管理核心</a><a class="toc-h3" href="#2-6-multi-head-latent-attention-mla-deepseek-的核心创新">2.6 Multi-head Latent Attention (MLA) — DeepSeek 的核心创新</a><a class="toc-h3" href="#2-7-ring-attention-序列维度分布式-attention">2.7 Ring Attention — 序列维度分布式 Attention</a><a class="toc-h2" href="#3-moe-算子">3. MoE 算子</a><a class="toc-h3" href="#3-1-概述">3.1 概述</a><a class="toc-h3" href="#3-2-top-k-routing-dispatch-combine">3.2 Top-k Routing + Dispatch + Combine</a><a class="toc-h3" href="#3-3-megablocks-基于-block-sparse-的高效-moe">3.3 Megablocks — 基于 Block Sparse 的高效 MoE</a><a class="toc-h3" href="#3-4-tutel-优化的-moe-通信与计算">3.4 Tutel — 优化的 MoE 通信与计算</a><a class="toc-h3" href="#3-5-expert-parallelism-多-gpu-expert-部署">3.5 Expert Parallelism — 多 GPU Expert 部署</a><a class="toc-h2" href="#4-融合算子">4. 融合算子</a><a class="toc-h3" href="#4-1-概述">4.1 概述</a><a class="toc-h3" href="#4-2-fused-qkv-projection">4.2 Fused QKV Projection</a><a class="toc-h3" href="#4-3-flashattention-mlp-融合">4.3 FlashAttention + MLP 融合</a><a class="toc-h3" href="#4-4-layernorm-quantization-融合">4.4 LayerNorm + Quantization 融合</a><a class="toc-h3" href="#4-5-rope-qk-gemm-融合">4.5 RoPE + QK GEMM 融合</a><a class="toc-h3" href="#4-6-gemm-activation-bias-融合">4.6 GEMM + Activation + Bias 融合</a><a class="toc-h2" href="#5-推测解码算子">5. 推测解码算子</a><a class="toc-h3" href="#5-1-概述">5.1 概述</a><a class="toc-h3" href="#5-2-speculative-decoding-标准草稿-验证框架">5.2 Speculative Decoding — 标准草稿-验证框架</a><a class="toc-h3" href="#5-3-medusa-多解码头-tree-attention">5.3 Medusa — 多解码头 + Tree Attention</a><a class="toc-h3" href="#5-4-并行验证算子-rejection-sampling-typical-acceptance">5.4 并行验证算子（Rejection Sampling / Typical Acceptance）</a><a class="toc-h2" href="#场景化选择指南">场景化选择指南</a><a class="toc-h3" href="#推荐方案速查">推荐方案速查</a><a class="toc-h3" href="#实现优先级">实现优先级</a><a class="toc-h2" href="#结语与下一步">结语与下一步</a><a class="toc-h3" href="#五条核心经验">五条核心经验</a><a class="toc-h3" href="#推荐的学习与实践路径">推荐的学习与实践路径</a><a class="toc-h3" href="#延伸阅读">延伸阅读</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

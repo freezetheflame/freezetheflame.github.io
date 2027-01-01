@@ -1,39 +1,75 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="用 4B 参数的小模型在形式化定理证明上击败了 DeepSeek-Prover-V2-671B（参数少 167 倍），核心武器不是更大的算力，而是更聪明的数据策略。">
   <title>Pythagoras-Prover 深度解读：4B 小模型如何在定理证明上击败 671B 巨兽 | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2026-06-14</p>
-        <h1>Pythagoras-Prover 深度解读：4B 小模型如何在定理证明上击败 671B 巨兽</h1>
-        <div class="post-meta">
-          <span>2026-06-14</span>
-          <span class="tag">论文解读</span><span class="tag">定理证明</span><span class="tag">形式化验证</span><span class="tag">Lean</span><span class="tag">小模型</span><span class="tag">数据增强</span><span class="tag">课程学习</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <h2 id="一句话">一句话</h2>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2026">2026</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">Pythagoras-Prover 深度解读：4B 小模型如何在定理证明上击败 671B 巨兽</h1>
+          <div class="article-meta"><time datetime="2026-06-14">2026-06-14</time><span class="dot" aria-hidden="true">·</span><span>约 7 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=%E8%AE%BA%E6%96%87%E8%A7%A3%E8%AF%BB">论文解读</a><a class="text-tag-link" href="../../posts/index.html?tag=%E5%AE%9A%E7%90%86%E8%AF%81%E6%98%8E">定理证明</a><a class="text-tag-link" href="../../posts/index.html?tag=%E5%BD%A2%E5%BC%8F%E5%8C%96%E9%AA%8C%E8%AF%81">形式化验证</a><a class="text-tag-link" href="../../posts/index.html?tag=Lean">Lean</a><a class="text-tag-link" href="../../posts/index.html?tag=%E5%B0%8F%E6%A8%A1%E5%9E%8B">小模型</a><a class="text-tag-link" href="../../posts/index.html?tag=%E6%95%B0%E6%8D%AE%E5%A2%9E%E5%BC%BA">数据增强</a><a class="text-tag-link" href="../../posts/index.html?tag=%E8%AF%BE%E7%A8%8B%E5%AD%A6%E4%B9%A0">课程学习</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（18）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#一句话">一句话</a><a class="toc-h2" href="#论文信息">论文信息</a><a class="toc-h2" href="#背景-大模型的-暴力美学-困境">背景：大模型的&quot;暴力美学&quot;困境</a><a class="toc-h2" href="#方法-三板斧砍出效率">方法：三板斧砍出效率</a><a class="toc-h3" href="#第一板斧-课程式-sft-动态上下文过滤">第一板斧：课程式 SFT + 动态上下文过滤</a><a class="toc-h3" href="#第二板斧-alf-augmented-lean-formalisation-不需要验证的数据增强">第二板斧：ALF（Augmented Lean Formalisation）——不需要验证的数据增强</a><a class="toc-h3" href="#第三板斧-扩散式证明器-概念验证">第三板斧：扩散式证明器（概念验证）</a><a class="toc-h2" href="#实验结果-数字会说话">实验结果：数字会说话</a><a class="toc-h3" href="#minif2f-test-形式化定理证明的核心基准">MiniF2F-Test（形式化定理证明的核心基准）</a><a class="toc-h3" href="#minif2f-alf-更有说服力的-真功夫-测试">MiniF2F-ALF：更有说服力的&quot;真功夫&quot;测试</a><a class="toc-h3" href="#grpo-强化学习-锦上添花-而非雪中送炭">GRPO 强化学习：锦上添花，而非雪中送炭</a><a class="toc-h2" href="#为什么这篇论文值得重视">为什么这篇论文值得重视</a><a class="toc-h3" href="#1-对-大就是好-叙事的最有力反驳之一">1. 对&quot;大就是好&quot;叙事的最有力反驳之一</a><a class="toc-h3" href="#2-alf-的思路有广泛迁移价值">2. ALF 的思路有广泛迁移价值</a><a class="toc-h3" href="#3-8k-上下文的-限制-反而成了-纪律">3. 8K 上下文的&quot;限制&quot;反而成了&quot;纪律&quot;</a><a class="toc-h3" href="#4-开放科学的最佳实践">4. 开放科学的最佳实践</a><a class="toc-h2" href="#局限与展望">局限与展望</a><a class="toc-h2" href="#总结">总结</a></div>
+        </details>
+
+        <article class="prose">
+<h2 id="一句话">一句话</h2>
 <p>用 4B 参数的小模型在形式化定理证明上击败了 DeepSeek-Prover-V2-671B（参数少 167 倍），核心武器不是更大的算力，而是更聪明的数据策略。</p>
-<hr>
 <h2 id="论文信息">论文信息</h2>
 <ul>
 <li><strong>标题</strong>：Pythagoras-Prover: Advancing Efficient Formal Proving via Augmented Lean Formalisation</li>
@@ -43,17 +79,15 @@
 <li><strong>代码 &amp; 模型</strong>：<a href="https://huggingface.co/Pythagoras-LM">HuggingFace: Pythagoras-LM</a></li>
 <li><strong>许可证</strong>：CC BY 4.0</li>
 </ul>
-<hr>
-<h2 id="背景：大模型的暴力美学困境">背景：大模型的&quot;暴力美学&quot;困境</h2>
+<h2 id="背景-大模型的-暴力美学-困境">背景：大模型的&quot;暴力美学&quot;困境</h2>
 <p>过去两年，AI 数学推理的叙事很简单：<strong>更大 = 更好</strong>。</p>
 <p>DeepSeek-Prover-V2 用 671B 参数在 MiniF2F 上做到 82.4%。AlphaProof 拿了 IMO 银牌但推理成本足以让个人研究者望而却步。Goedel-Prover-V2 32B 也是用了自修正循环和大量采样预算。这些系统都有一个共同的特征：<strong>用参数规模或推理预算换取性能</strong>。</p>
 <p>但问题也出在这里：如果只有顶级实验室能玩得起，这对整个领域是不健康的。</p>
 <p>Pythagoras-Prover 这篇论文的核心信息就是：<strong>小模型 + 聪明数据 + 高效训练 = 可以战平甚至超越大模型的暴力算力</strong>。而且它把模型、数据、基准全部开源了。</p>
-<p class="img-wrap"><a href="images/prover_fig1-1.png" target="_blank" title="点击查看大图"><img src="images/prover_fig1-1.png" alt="Pythagoras-Prover 概览"></a></p>
-<hr>
-<h2 id="方法：三板斧砍出效率">方法：三板斧砍出效率</h2>
+<p class="img-wrap"><a class="img-link" href="images/prover_fig1-1.png"><img loading="lazy" decoding="async" src="images/prover_fig1-1.png" alt="Pythagoras-Prover 概览"></a></p>
+<h2 id="方法-三板斧砍出效率">方法：三板斧砍出效率</h2>
 <p>Pythagoras-Prover 家族的效率来自三个环环相扣的策略：</p>
-<h3 id="第一板斧：课程式-sft--动态上下文过滤">第一板斧：课程式 SFT + 动态上下文过滤</h3>
+<h3 id="第一板斧-课程式-sft-动态上下文过滤">第一板斧：课程式 SFT + 动态上下文过滤</h3>
 <p>传统做法是把所有训练数据一股脑塞给模型。Pythagoras-Prover 的做法截然不同：</p>
 <p><strong>数据分层</strong>：将约 84 万条 Lean 验证证明按难度分为三级——</p>
 <div class="table-wrap"><table>
@@ -85,7 +119,7 @@
 </tr>
 </tbody></table></div>
 <p>其中 Easy 层的构建尤其巧妙。论文把失败的证明尝试按错误类型分成 7 类（tactic 失败、未解目标、类型不匹配（ℕ vs ℤ）、未知常量等），然后针对性简化问题到导致失败的那个具体步骤。这相当于一个「哪里不会简化哪里」的精准纠错机制，效果立竿见影：验证率从 28.1% 跳到 79.2%，额外贡献了 26.2 万条有效数据。</p>
-<p class="img-wrap"><a href="images/error_distribution_donut_tight_legend-1.png" target="_blank" title="点击查看大图"><img src="images/error_distribution_donut_tight_legend-1.png" alt="错误分布"></a></p>
+<p class="img-wrap"><a class="img-link" href="images/error_distribution_donut_tight_legend-1.png"><img loading="lazy" decoding="async" src="images/error_distribution_donut_tight_legend-1.png" alt="错误分布"></a></p>
 <p><strong>上下文预算严格控制</strong>：所有训练严格限定在 8K token 上下文内。具体策略是：</p>
 <ul>
 <li>如果「推理过程 + 证明」≤ 8K token → 保留完整内容</li>
@@ -93,7 +127,7 @@
 <li>如果连「证明」都超过 8K → 丢弃该实例</li>
 </ul>
 <p>这个简单规则的效果意外地好——论文显示，它在恢复接近全上下文 SFT 性能的同时，大幅降低了训练成本。</p>
-<h3 id="第二板斧：alf（augmented-lean-formalisation）不需要验证的数据增强">第二板斧：ALF（Augmented Lean Formalisation）——不需要验证的数据增强</h3>
+<h3 id="第二板斧-alf-augmented-lean-formalisation-不需要验证的数据增强">第二板斧：ALF（Augmented Lean Formalisation）——不需要验证的数据增强</h3>
 <p>这是整篇论文我最欣赏的部分。</p>
 <p>Lean 形式化验证数据极其稀缺。想要更多训练数据？传统做法是跑更多自动形式化 + 验证流程，但 Lean 验证本身就是一个昂贵的瓶颈。</p>
 <p><strong>ALF 的思路是绕开这个瓶颈</strong>：</p>
@@ -103,15 +137,14 @@
 <li><strong>轻量过滤</strong>：只检查证明是否引用了目标命题（结构对齐检查），<strong>不做 Lean 类型检查</strong></li>
 </ol>
 <p>结果：以极低成本将训练语料扩充了约 2.5 倍（~200 万条实例）。随机抽查 2,000 条做 Lean 验证，<strong>87.8% 可以通过编译</strong>——说明变异质量相当高。</p>
-<p class="img-wrap"><a href="images/figure_1_-miniALF_1_cropped-1.png" target="_blank" title="点击查看大图"><img src="images/figure_1_-miniALF_1_cropped-1.png" alt="ALF 变异示意"></a></p>
+<p class="img-wrap"><a class="img-link" href="images/figure_1_-miniALF_1_cropped-1.png"><img loading="lazy" decoding="async" src="images/figure_1_-miniALF_1_cropped-1.png" alt="ALF 变异示意"></a></p>
 <p>这个思路的核心 insight 是：<strong>在自蒸馏场景下，完美正确性不是必须的</strong>。只要大部分变异是合理的，模型就能从中学习到泛化能力，而不只是记忆原题表面形式。MiniF2F-ALF 污染敏感基准的消融实验也证明了这一点——模型确实学到了超越记忆的泛化。</p>
-<h3 id="第三板斧：扩散式证明器（概念验证）">第三板斧：扩散式证明器（概念验证）</h3>
+<h3 id="第三板斧-扩散式证明器-概念验证">第三板斧：扩散式证明器（概念验证）</h3>
 <p>这是论文里最&quot;实验性&quot;的部分。作者基于 block-diffusion（dLLM 框架）构建了一个 4B 的扩散定理证明器。</p>
 <p>核心是 <strong>tactic-based masking</strong>：将 Lean 证明中的完整 tactic（策略步骤）作为掩码单元，迫使模型从上下文中恢复完整的推理步骤，而不是逐 token 预测。</p>
 <p>虽然扩散模型在定理证明领域还是第一次尝试，结果是混合的：生成质量不如自回归模型，但在<strong>吞吐量上有优势</strong>。论文认为这个方向值得继续探索，尤其是对需要快速采样大量候选证明的场景。</p>
-<hr>
-<h2 id="实验结果：数字会说话">实验结果：数字会说话</h2>
-<h3 id="minif2f-test（形式化定理证明的核心基准）">MiniF2F-Test（形式化定理证明的核心基准）</h3>
+<h2 id="实验结果-数字会说话">实验结果：数字会说话</h2>
+<h3 id="minif2f-test-形式化定理证明的核心基准">MiniF2F-Test（形式化定理证明的核心基准）</h3>
 <p>这是最震撼的结果：</p>
 <div class="table-wrap"><table>
 <thead>
@@ -147,34 +180,32 @@
 <td>76.2%</td>
 </tr>
 </tbody></table></div>
-<p class="img-wrap"><a href="images/pass32_comparison-1.png" target="_blank" title="点击查看大图"><img src="images/pass32_comparison-1.png" alt="pass@32 对比"></a></p>
+<p class="img-wrap"><a class="img-link" href="images/pass32_comparison-1.png"><img loading="lazy" decoding="async" src="images/pass32_comparison-1.png" alt="pass@32 对比"></a></p>
 <p>关键看点：</p>
 <ul>
 <li><strong>4B 小模型超越了 671B 大模型</strong>，参数少 167 倍</li>
 <li>**32B 模型达到 93.0%**，创开源最优，且没有使用自修正（self-correction）或测试时强化学习</li>
 <li>在 PutnamBench（大学数学竞赛题）上解出了 93/672 题，同样是开源最佳</li>
 </ul>
-<p class="img-wrap"><a href="images/pythagoras_prover_comparison_barplot-1.png" target="_blank" title="点击查看大图"><img src="images/pythagoras_prover_comparison_barplot-1.png" alt="完整对比柱状图"></a></p>
-<h3 id="minif2f-alf：更有说服力的真功夫测试">MiniF2F-ALF：更有说服力的&quot;真功夫&quot;测试</h3>
+<p class="img-wrap"><a class="img-link" href="images/pythagoras_prover_comparison_barplot-1.png"><img loading="lazy" decoding="async" src="images/pythagoras_prover_comparison_barplot-1.png" alt="完整对比柱状图"></a></p>
+<h3 id="minif2f-alf-更有说服力的-真功夫-测试">MiniF2F-ALF：更有说服力的&quot;真功夫&quot;测试</h3>
 <p>论文还发布了一个自建的污染敏感基准 <strong>MiniF2F-ALF</strong>。通过对原版 MiniF2F 做 ALF 风格的变异，检验模型是真学到了推理能力，还是只是记住了训练集中的题目表述。</p>
 <p>结果是：<strong>所有模型在 MiniF2F-ALF 上表现都下降了</strong>——这证实了 benchmark 检测到了污染/过拟合。但 Pythagoras-Prover-32B 依然是降幅最小的，保持在 85.0%。更关键的是，<strong>4B 模型在 MiniF2F-ALF 上追平了 Goedel-Prover-V2-32B 的原始表现</strong>。</p>
-<p class="img-wrap"><a href="images/fig_3_minif2f_alf_cropped-1.png" target="_blank" title="点击查看大图"><img src="images/fig_3_minif2f_alf_cropped-1.png" alt="MiniF2F-ALF 结果"></a></p>
+<p class="img-wrap"><a class="img-link" href="images/fig_3_minif2f_alf_cropped-1.png"><img loading="lazy" decoding="async" src="images/fig_3_minif2f_alf_cropped-1.png" alt="MiniF2F-ALF 结果"></a></p>
 <p>这说明 ALF 的数据多样化策略确实起作用了——模型学到的是更本质的推理能力，而非表面形式的记忆。</p>
-<h3 id="grpo-强化学习：锦上添花，而非雪中送炭">GRPO 强化学习：锦上添花，而非雪中送炭</h3>
+<h3 id="grpo-强化学习-锦上添花-而非雪中送炭">GRPO 强化学习：锦上添花，而非雪中送炭</h3>
 <p>一个有趣的发现：在 SFT 基础上叠加 GRPO 强化学习（rollout=8，二元编译奖励），只带来了<strong>有限的额外提升</strong>。论文推测这是因为 SFT 阶段已经让模型内化了足够强的证明搜索能力。</p>
 <p>这其实也是一个重要信号：<strong>当数据策略做得好时，RL 的边际收益可能比预期小</strong>。对预算有限的研究者来说，这进一步验证了&quot;把资源花在数据上，而非 RL 上&quot;的路线。</p>
-<hr>
 <h2 id="为什么这篇论文值得重视">为什么这篇论文值得重视</h2>
 <p>我看完论文后有几点思考：</p>
-<h3 id="1-对大就是好叙事的最有力反驳之一">1. 对&quot;大就是好&quot;叙事的最有力反驳之一</h3>
+<h3 id="1-对-大就是好-叙事的最有力反驳之一">1. 对&quot;大就是好&quot;叙事的最有力反驳之一</h3>
 <p>167 倍参数差距下的反超不是小幅度领先，而是从 82.4% 到 86.1%（+3.7 个百分点）。在 MiniF2F 这种高难度基准上，这是一次有实质意义的跨越。</p>
 <h3 id="2-alf-的思路有广泛迁移价值">2. ALF 的思路有广泛迁移价值</h3>
 <p>ALF 的核心——<strong>通过结构化变异放大稀缺数据，不依赖昂贵的验证循环</strong>——不只是适用于定理证明。任何需要&quot;正确性保证&quot;的 LLM 应用场景（代码生成、数学推理、程序合成）都可能从中受益。想象一下代码生成领域的 ALF：通过 AST 级别的变异（变量重命名、函数参数重排、控制流变换）生成变体，然后用现有模型自蒸馏——不需要跑完整的测试套件验证每个变体。</p>
-<h3 id="3-8k-上下文的限制反而成了纪律">3. 8K 上下文的&quot;限制&quot;反而成了&quot;纪律&quot;</h3>
+<h3 id="3-8k-上下文的-限制-反而成了-纪律">3. 8K 上下文的&quot;限制&quot;反而成了&quot;纪律&quot;</h3>
 <p>当大家都在追求更长的上下文窗口时，这篇论文主动限制在 8K token 内，并通过动态过滤证明了：<strong>学会取舍比什么都保留更高效</strong>。这在工程上有直接的指导意义——尤其是在成本敏感的场景下。</p>
 <h3 id="4-开放科学的最佳实践">4. 开放科学的最佳实践</h3>
 <p>论文不仅开源了模型权重，还开源了完整的训练数据、ALF 变异语料、MiniF2F-ALF 基准。作者在 HuggingFace 上维护了 <a href="https://huggingface.co/Pythagoras-LM">Pythagoras-LM</a> 组织，这让社区可以直接复现和构建。</p>
-<hr>
 <h2 id="局限与展望">局限与展望</h2>
 <p>每篇论文都有不完美之处：</p>
 <ul>
@@ -183,7 +214,6 @@
 <li><strong>仅限 Lean 4</strong>：暂时没有扩展到 Isabelle、Rocq 等其他证明助手</li>
 <li><strong>硬题的验证率仍然偏低</strong>（困难层仅 25.7%）：构建更多高质量困难数据仍是挑战</li>
 </ul>
-<hr>
 <h2 id="总结">总结</h2>
 <p>如果只用一句话推荐这篇论文：</p>
 <blockquote>
@@ -193,21 +223,59 @@
 <hr>
 <p><em>本文是对 <a href="https://arxiv.org/abs/2606.12594">Pythagoras-Prover (arXiv:2606.12594)</a> 的深度解读。论文以 CC BY 4.0 许可证发布。</em></p>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=%E8%AE%BA%E6%96%87%E8%A7%A3%E8%AF%BB">论文解读</a><a class="text-tag-link" href="../../posts/index.html?tag=%E5%AE%9A%E7%90%86%E8%AF%81%E6%98%8E">定理证明</a><a class="text-tag-link" href="../../posts/index.html?tag=%E5%BD%A2%E5%BC%8F%E5%8C%96%E9%AA%8C%E8%AF%81">形式化验证</a><a class="text-tag-link" href="../../posts/index.html?tag=Lean">Lean</a><a class="text-tag-link" href="../../posts/index.html?tag=%E5%B0%8F%E6%A8%A1%E5%9E%8B">小模型</a><a class="text-tag-link" href="../../posts/index.html?tag=%E6%95%B0%E6%8D%AE%E5%A2%9E%E5%BC%BA">数据增强</a><a class="text-tag-link" href="../../posts/index.html?tag=%E8%AF%BE%E7%A8%8B%E5%AD%A6%E4%B9%A0">课程学习</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2026-06-11/triton-autotune-pitfalls.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">Triton Autotune 实战踩坑笔记</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2026-06-19-geohash-explained/geohash-explained.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">Geohash 原理与实践：从 B 端地理聚合看空间编码</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#一句话">一句话</a><a class="toc-h2" href="#论文信息">论文信息</a><a class="toc-h2" href="#背景-大模型的-暴力美学-困境">背景：大模型的&quot;暴力美学&quot;困境</a><a class="toc-h2" href="#方法-三板斧砍出效率">方法：三板斧砍出效率</a><a class="toc-h3" href="#第一板斧-课程式-sft-动态上下文过滤">第一板斧：课程式 SFT + 动态上下文过滤</a><a class="toc-h3" href="#第二板斧-alf-augmented-lean-formalisation-不需要验证的数据增强">第二板斧：ALF（Augmented Lean Formalisation）——不需要验证的数据增强</a><a class="toc-h3" href="#第三板斧-扩散式证明器-概念验证">第三板斧：扩散式证明器（概念验证）</a><a class="toc-h2" href="#实验结果-数字会说话">实验结果：数字会说话</a><a class="toc-h3" href="#minif2f-test-形式化定理证明的核心基准">MiniF2F-Test（形式化定理证明的核心基准）</a><a class="toc-h3" href="#minif2f-alf-更有说服力的-真功夫-测试">MiniF2F-ALF：更有说服力的&quot;真功夫&quot;测试</a><a class="toc-h3" href="#grpo-强化学习-锦上添花-而非雪中送炭">GRPO 强化学习：锦上添花，而非雪中送炭</a><a class="toc-h2" href="#为什么这篇论文值得重视">为什么这篇论文值得重视</a><a class="toc-h3" href="#1-对-大就是好-叙事的最有力反驳之一">1. 对&quot;大就是好&quot;叙事的最有力反驳之一</a><a class="toc-h3" href="#2-alf-的思路有广泛迁移价值">2. ALF 的思路有广泛迁移价值</a><a class="toc-h3" href="#3-8k-上下文的-限制-反而成了-纪律">3. 8K 上下文的&quot;限制&quot;反而成了&quot;纪律&quot;</a><a class="toc-h3" href="#4-开放科学的最佳实践">4. 开放科学的最佳实践</a><a class="toc-h2" href="#局限与展望">局限与展望</a><a class="toc-h2" href="#总结">总结</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

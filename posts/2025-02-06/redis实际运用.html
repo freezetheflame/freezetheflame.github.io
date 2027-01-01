@@ -1,37 +1,74 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Redis（Remote Dictionary Server）是一个开源的内存数据库，遵守 BSD 协议，它提供了一个高性能的键值（key-value）存储系统，常用于缓存、消息队列、会话存储等应用场景。">
   <title>Redis实际运用 | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2025-02-06</p>
-        <h1>Redis实际运用</h1>
-        <div class="post-meta">
-          <span>2025-02-06</span>
-          <span class="tag">服务器后端内容</span><span class="tag">Java</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <p>Redis（Remote Dictionary Server）是一个开源的内存数据库，遵守 BSD 协议，它提供了一个高性能的键值（key-value）存储系统，常用于缓存、消息队列、会话存储等应用场景。</p>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2025">2025</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">Redis实际运用</h1>
+          <div class="article-meta"><time datetime="2025-02-06">2025-02-06</time><span class="dot" aria-hidden="true">·</span><span>约 7 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=%E6%9C%8D%E5%8A%A1%E5%99%A8%E5%90%8E%E7%AB%AF%E5%86%85%E5%AE%B9">服务器后端内容</a><a class="text-tag-link" href="../../posts/index.html?tag=Java">Java</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（17）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#redis-数据类型介绍">Redis 数据类型介绍</a><a class="toc-h3" href="#string类型">string类型</a><a class="toc-h3" href="#hash哈希">Hash哈希</a><a class="toc-h3" href="#list列表">List列表</a><a class="toc-h3" href="#set集合">Set集合</a><a class="toc-h3" href="#zset有序集合">zset有序集合</a><a class="toc-h3" href="#关于skiplist的介绍">关于skiplist的介绍：</a><a class="toc-h3" href="#hyperloglog">HyperLogLog</a><a class="toc-h3" href="#bitmaps">Bitmaps</a><a class="toc-h3" href="#geospatial-indexes">Geospatial Indexes</a><a class="toc-h2" href="#关于redis服务">关于redis服务</a><a class="toc-h2" href="#redis发布订阅">redis发布订阅</a><a class="toc-h2" href="#redis事务">redis事务</a><a class="toc-h2" href="#redis-脚本">Redis 脚本</a><a class="toc-h3" href="#语法">语法</a><a class="toc-h3" href="#实例">实例</a><a class="toc-h2" href="#redis-脚本命令">Redis 脚本命令</a></div>
+        </details>
+
+        <article class="prose">
+<p>Redis（Remote Dictionary Server）是一个开源的内存数据库，遵守 BSD 协议，它提供了一个高性能的键值（key-value）存储系统，常用于缓存、消息队列、会话存储等应用场景。</p>
 <p>与一般的kv缓存数据库相比，redis具有极高的性能，并且支持丰富的数据类型存储，包括字符串、列表、集合、哈希表、有序集合等。这些数据类型为开发者提供了灵活的数据操作能力，使得Redis可以适应各种不同的应用场景。</p>
 <p>与此同时，redis的操作都是原子的，因此可以保证数据的一致性和完整性，适用于高并发环境下的事务处理</p>
 <p>Redis 支持数据的持久化，可以将内存中的数据保存到磁盘中，以便在系统重启后恢复数据。这为 Redis 提供了数据安全性，确保数据不会因为系统故障而丢失。</p>
@@ -99,7 +136,7 @@ redis 127.0.0.1:6379&gt; smembers runoob</p>
 <p>添加和删除都需要修改skiplist，所以复杂度为O(log(n))。 </p>
 <p>但是如果仅仅是查找元素的话可以直接使用hash，其复杂度为O(1) </p>
 <p>其他的range操作复杂度一般为O(log(n))</p>
-<h3 id="关于skiplist的介绍：">关于skiplist的介绍：</h3>
+<h3 id="关于skiplist的介绍">关于skiplist的介绍：</h3>
 <p>跳表插入、删除、查找元素的时间复杂度跟红黑树都是一样量级的，时间复杂度都是O(logn)，而且跳表有一个特性是红黑树无法匹敌的（具体什么特性后面会提到）。所以在工业中，跳表也会经常被用到。废话不多说了，开始今天的跳表学习。<a href="https://blog.csdn.net/sihai12345/article/details/138419109">https://blog.csdn.net/sihai12345/article/details/138419109</a></p>
 <p>所以简单来讲跳表是<strong>可以实现二分查找的有序链表</strong> 。能够实现比较高的查找以及插入效率。</p>
 <p><a href="https://oi-wiki.org/ds/skiplist/">https://oi-wiki.org/ds/skiplist/</a><br>具体请参考以上文章对于跳表进行详细的学习了解。</p>
@@ -138,9 +175,9 @@ redis 127.0.0.1:6379&gt; smembers runoob</p>
 <p>Redis 发布订阅 (pub/sub) 是一种消息通信模式：发送者 (pub) 发送消息，订阅者 (sub) 接收消息。</p>
 <p>Redis 客户端可以订阅任意数量的频道。</p>
 <p>下图展示了频道 channel1 ， 以及订阅这个频道的三个客户端 —— client2 、 client5 和 client1 之间的关系：</p>
-<p class="img-wrap"><a href="https://www.runoob.com/wp-content/uploads/2014/11/pubsub1.png" target="_blank" title="点击查看大图"><img src="https://www.runoob.com/wp-content/uploads/2014/11/pubsub1.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="https://www.runoob.com/wp-content/uploads/2014/11/pubsub1.png"><img loading="lazy" decoding="async" src="https://www.runoob.com/wp-content/uploads/2014/11/pubsub1.png" alt=""></a></p>
 <p>当channel1接收到publish的信息后回发送给订阅的三个客户端</p>
-<p class="img-wrap"><a href="https://www.runoob.com/wp-content/uploads/2014/11/pubsub2.png" target="_blank" title="点击查看大图"><img src="https://www.runoob.com/wp-content/uploads/2014/11/pubsub2.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="https://www.runoob.com/wp-content/uploads/2014/11/pubsub2.png"><img loading="lazy" decoding="async" src="https://www.runoob.com/wp-content/uploads/2014/11/pubsub2.png" alt=""></a></p>
 <h2 id="redis事务">redis事务</h2>
 <p>Redis 事务可以一次执行多个命令， 并且带有以下三个重要的保证：</p>
 <ul>
@@ -203,7 +240,6 @@ redis 127.0.0.1:6379&gt; EXEC</p>
 <li>&quot;first&quot;</li>
 <li>&quot;second&quot;</li>
 </ol>
-<hr>
 <h2 id="redis-脚本命令">Redis 脚本命令</h2>
 <p>下表列出了 redis 脚本常用命令：</p>
 <div class="table-wrap"><table>
@@ -263,21 +299,59 @@ redis 127.0.0.1:6379&gt; EXEC</p>
 </tr>
 </tbody></table></div>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=%E6%9C%8D%E5%8A%A1%E5%99%A8%E5%90%8E%E7%AB%AF%E5%86%85%E5%AE%B9">服务器后端内容</a><a class="text-tag-link" href="../../posts/index.html?tag=Java">Java</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2025-01-28/step-into-java-and-python.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">Step into Java and Python</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2025-02-09/mysql-basics-operations.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">MySQL basics operations</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#redis-数据类型介绍">Redis 数据类型介绍</a><a class="toc-h3" href="#string类型">string类型</a><a class="toc-h3" href="#hash哈希">Hash哈希</a><a class="toc-h3" href="#list列表">List列表</a><a class="toc-h3" href="#set集合">Set集合</a><a class="toc-h3" href="#zset有序集合">zset有序集合</a><a class="toc-h3" href="#关于skiplist的介绍">关于skiplist的介绍：</a><a class="toc-h3" href="#hyperloglog">HyperLogLog</a><a class="toc-h3" href="#bitmaps">Bitmaps</a><a class="toc-h3" href="#geospatial-indexes">Geospatial Indexes</a><a class="toc-h2" href="#关于redis服务">关于redis服务</a><a class="toc-h2" href="#redis发布订阅">redis发布订阅</a><a class="toc-h2" href="#redis事务">redis事务</a><a class="toc-h2" href="#redis-脚本">Redis 脚本</a><a class="toc-h3" href="#语法">语法</a><a class="toc-h3" href="#实例">实例</a><a class="toc-h2" href="#redis-脚本命令">Redis 脚本命令</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

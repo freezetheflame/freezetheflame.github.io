@@ -1,37 +1,74 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="频繁调用系统的存储管理，会影响效率 交由程序自身管理内存，提高效率">
   <title>C++ KEY POINTS(NJU SE 2024) | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2024-12-29</p>
-        <h1>C++ KEY POINTS(NJU SE 2024)</h1>
-        <div class="post-meta">
-          <span>2024-12-29</span>
-          <span class="tag">C++</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <h2 id="主题一：资源管理释放与构造析构">主题一：资源管理释放与构造析构</h2>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2024">2024</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">C++ KEY POINTS(NJU SE 2024)</h1>
+          <div class="article-meta"><time datetime="2024-12-29">2024-12-29</time><span class="dot" aria-hidden="true">·</span><span>约 17 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=C%2B%2B">C++</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（10）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#主题一-资源管理释放与构造析构">主题一：资源管理释放与构造析构</a><a class="toc-h2" href="#主题二-c-史学">主题二：C++史学</a><a class="toc-h2" href="#主题三-类型体操-类型转换与继承">主题三：类型体操（类型转换与继承）</a><a class="toc-h2" href="#主题四-作用域与生命周期-namespace-and-static">主题四：作用域与生命周期（namespace and static）</a><a class="toc-h2" href="#主题五-重要关键字集合">主题五：重要关键字集合</a><a class="toc-h2" href="#主题六-模板元编程与非oop的多态">主题六：模板元编程与非OOP的多态</a><a class="toc-h2" href="#主题七-纯血oop">主题七：纯血OOP</a><a class="toc-h2" href="#主题八-重载函数总结">主题八：重载函数总结</a><a class="toc-h2" href="#主题九-异常处理">主题九：异常处理</a><a class="toc-h2" href="#主题十-一些初始化">主题十：一些初始化</a></div>
+        </details>
+
+        <article class="prose">
+<h2 id="主题一-资源管理释放与构造析构">主题一：资源管理释放与构造析构</h2>
 <h3 id="new-delete">new delete</h3>
 <p>频繁调用系统的存储管理，会影响效率<br>交由程序自身管理内存，提高效率</p>
 <p>方法：<br>调用系统存储分配，申请一块较大的内存，针对该内存，自己管理存储分配、去配（类似一种内存池的方法）<br>通过重载 new 与 delete 来实现<br>重载的 new 和 delete 是静态成员<br>重载的 new 和 delete 遵循类的访问控制，可继承</p>
@@ -63,7 +100,7 @@ int main() {
     return 0;
 }</p>
 <p>注意，new int[size]这样的应该针对new[]进行重载才有效</p>
-<h3 id="动态变量（from结构化编程--co-rricula）">动态变量（from<a href="https://xjynotes.top/C++%E9%AB%98%E7%BA%A7%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1/%E7%BB%93%E6%9E%84%E5%8C%96%E7%BC%96%E7%A8%8B.html">结构化编程 | Co-rricula</a>）</h3>
+<h3 id="动态变量-from结构化编程-co-rricula">动态变量（from<a href="https://xjynotes.top/C++%E9%AB%98%E7%BA%A7%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1/%E7%BB%93%E6%9E%84%E5%8C%96%E7%BC%96%E7%A8%8B.html">结构化编程 | Co-rricula</a>）</h3>
 <p>在 <code>C++</code> 中，除了从 <code>C</code> 继承过来的 <code>malloc</code> 和 <code>free</code>，还可以用 <code>new</code> 和 <code>delete</code> 来生成和回收动态变量。</p>
 <pre><code>int *p = new int[8]; // int *p = (int *)malloc(sizeof(int) * 8)
 </code></pre>
@@ -149,7 +186,7 @@ int main() {
 }</p>
 <p>常为public，也可定义为private，用于以下情况：<br>单例模式 (为了防止外部直接创建类的实例)<br>工厂模式 (必须通过工厂方法来创建实例)<br>有时，一个类可能不打算被直接实例化，而是作为基类或用于其他目的<br>实现不可变类<br>控制对象生命周期：在某些情况下，对象的创建和销毁需要特定的控制。通过将构造函<br>数设为私有，类可以控制其对象的创建</p>
 <p><strong>重载构造</strong></p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-57.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-57.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-57.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-57.png" alt=""></a></p>
 <p><strong>初始化表</strong></p>
 <p>即：方式的语法糖，先于构造函数体执行——减轻compiler负担<br>按类数据成员申明次序：初始化顺序是按照<strong>成员变量在类中声明的顺序</strong> ，而不是按照初始化表中的顺序<br>就是你自己写的初始化顺序是没用的，不要用后声明的成员变量赋值先声明的在构造函数中尽量使用成员初始化表取代赋值动作<br>const 成员/reference 成员/对象成员 (常量成员或引用成员必须在声明时或在构造函数的成员初始化表中初始化)<br>效率高<br>数据成员太多是不采用本条原则（降低可维护性）</p>
 <pre><code>ClassName::ClassName(参数列表) : 成员变量1(初始值1), 成员变量2(初始值2), ... {
@@ -159,7 +196,7 @@ int main() {
 <h3 id="析构函数">析构函数</h3>
 <p>对象消亡时,系统自动调用<br>什么情况定义为private：阻止外部销毁，如单例模式<br>资源管理类：例如智能指针，确保资源只能通过特定的接口释放（强制自主控制对象存储分配）</p>
 <p>基类析构函数：如果基类不应该是可实例化的，可以将其析构函数设为private</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-58.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-58.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-58.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-58.png" alt=""></a></p>
 <p>对于父类子类的析构函数，需要使用虚析构函数，并在子类重写。如果有需要析构的动态数组，请重写实现。</p>
 <pre><code>#include &lt;iostream&gt;
 </code></pre>
@@ -427,7 +464,7 @@ int main() {
 }</p>
 <p>void show() const 其实是 void show(const A* const this)<br><strong>即const修饰的其实是类的this指针</strong></p>
 <p>注意：如果类中存在指针类型的数据成员即便是const函数只能保证不修改该指针的值，并不<br>能保证不修改指针指向的对象</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-60.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-60.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-60.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-60.png" alt=""></a></p>
 <h3 id="静态成员">静态成员</h3>
 <p>同一个类的不同对象如何共享变量？<br>放在全局数据区可以共享，但缺乏数据保护，同时会导致名污染 How to do?<br>静态成员其实就是全局变量和全局函数，但带有访问控制</p>
 <p>遵循类访问控制<br><strong>一定要在类外进行定义</strong></p>
@@ -449,7 +486,7 @@ int main() {
     return 0;
 }</p>
 <h3 id="友元">友元</h3>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-61.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-61.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-61.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-61.png" alt=""></a></p>
 <p>注意：友元不具有传递性<br>如果一个函数是多个类的友元，这些类之间并不会互相成为对方的友元。每个类的友元关系都<br>是独立声明的，不会自动扩展到其他类。</p>
 <p><strong>友元函数</strong></p>
 <p>友元类是一个类，其所有成员函数都可以访问另一个类的私有和保护成员</p>
@@ -532,7 +569,7 @@ int main() {
 <li><p>堆对象的析构发生在使用delete的时候，与delete的使用顺序相关。</p>
 </li>
 </ul>
-<h2 id="主题二：c史学">主题二：C++史学</h2>
+<h2 id="主题二-c-史学">主题二：C++史学</h2>
 <h3 id="c-vs-c">C VS C++</h3>
 <ul>
 <li><p>超集</p>
@@ -545,7 +582,7 @@ int main() {
 <p>Bjarne Stroustrup在 1979 年开始开发 C++，最初称为“C with Classes”。C++ 是一种面向对象的编程语言，结合了 C 语言的高效性和面向对象编程的灵活性。再后来他也积极参与 C++ 的 ANSI/ISO 标准化工作</p>
 <p><strong>John Backus</strong> 是FORTRAN的发明人，创建出函数式编程的范式以及BNF范式</p>
 <p>设计理念：效率、实用性优于艺术性严谨性、相信程序员</p>
-<h3 id="演化历程：">演化历程：</h3>
+<h3 id="演化历程">演化历程：</h3>
 <p>Father of Simular67：Kristen Nygaard</p>
 <p>Father of OO：Ole-Johan Dahl</p>
 <p>C语言之父：Dennis Ritchie、Ken Thompson</p>
@@ -565,7 +602,7 @@ int main() {
 <li><p><strong>垃圾回收</strong> ：Simula 67 包含垃圾回收机制，自动管理内存分配和释放，减少了内存泄漏的风险。</p>
 </li>
 </ol>
-<h3 id="programming-paradigm编程方法">Programming Paradigm(编程方法)</h3>
+<h3 id="programming-paradigm-编程方法">Programming Paradigm(编程方法)</h3>
 <p><strong>Functional</strong></p>
 <p>assume you have l<strong>ots of little helper functions</strong> that interests in synthesizing one large result</p>
 <p>Lisp/Scheme/Erlang/Haskell</p>
@@ -573,10 +610,10 @@ int main() {
 <p><strong>Automatic proofs</strong> within artificial intelligence</p>
 <p>Based on axioms, inference rules, and queries</p>
 <p>prolog</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-8.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-8.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-9.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-9.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-8.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-8.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-9.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-9.png" alt=""></a></p>
 <p><strong>C 和 C++混合编程应该注意的问题</strong><br>（1）名变换:若要调⽤C语⾔库中的函数，要附加关键字“extern &quot;C&quot; ”；按照 C 语⾔⽅式编译和连接，限制<br>C++编译器做 name mangling(名变换)，确保 C++和 C 编译器产⽣兼容的 obj ⽂件;<br>（2）静态初始化:C++静态的类对象和定义在全局的、命名空间中的或⽂件体中 的类对象的构造函数通常<br>在 main 被执⾏前就被调⽤，只要可能，⽤ C++写 main()，即使要⽤ C 写 Main 也⽤ C++写;<br>（3）内存动态分配:new/delete 调⽤ C++的函数库，malloc/free 调⽤ C 的函数 库，⼆者要匹配，防⽌内存<br>泄露;<br>（4） 数据结构兼容:将在两种语⾔间传递的东西限制在⽤ C 编译的数据结构的范 围内;这些结构的 C++版<br>本可以包含⾮虚成员函数，不能有虚函数。<br>（5）因为C++是C的超集，且C是结构化编程语⾔，⽽C++⽀持⾯向对象编程语⾔，所以在混合编程时，<br>不应当出现class等⾯向对象的关键字；</p>
-<h2 id="主题三：类型体操（类型转换与继承）">主题三：类型体操（类型转换与继承）</h2>
+<h2 id="主题三-类型体操-类型转换与继承">主题三：类型体操（类型转换与继承）</h2>
 <h3 id="类型转换">类型转换</h3>
 <p>implicit conversion</p>
 <p>类似于int值赋给double时，编译器会自动帮你转换对应的类型</p>
@@ -620,7 +657,7 @@ int main() {
 <pre><code>int i = 33;
 </code></pre>
 <p>decltype(i) j = i * 2;\t//Type of j is int</p>
-<h2 id="主题四：作用域与生命周期（namespace-and-static）">主题四：作用域与生命周期（namespace and static）</h2>
+<h2 id="主题四-作用域与生命周期-namespace-and-static">主题四：作用域与生命周期（namespace and static）</h2>
 <pre><code>// in namespace or global scope
 </code></pre>
 <p>int i;                 // extern by default
@@ -764,7 +801,7 @@ int main() {
 <li><p>继续执行调用者</p>
 </li>
 </ol>
-<h2 id="主题五：重要关键字集合">主题五：重要关键字集合</h2>
+<h2 id="主题五-重要关键字集合">主题五：重要关键字集合</h2>
 <h3 id="inline函数的优缺点和适用场景">inline函数的优缺点和适用场景</h3>
 <p>定义：</p>
 <ol>
@@ -917,7 +954,7 @@ int main() {
     return 0;
 }</p>
 <h3 id="override">override</h3>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-65.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-65.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-65.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-65.png" alt=""></a></p>
 <p>纯虚函数：纯虚函数是声明时在函数原型后加上=0 (往往只声明，不实现)</p>
 <p>纯虚函数：只有函数接口会被继承<br>只有函数接口会被继承<br>子类必须继承函数接口，<strong>必须提供实现代码</strong><br>一般虚函数：函数的接口及缺省实现代码都会被继承<br>子类必须继承函数接口<br>可以继承缺省实现代码<br>非虚函数：函数的接口和其实现代码都会被继承<br>会同时继承接口和实现代码</p>
 <pre><code>class Base {
@@ -987,7 +1024,7 @@ int main() {
 </tbody></table></div>
 <h3 id="多继承">多继承</h3>
 <p>如果直接基类有公共的基类，则该公共基类中的成员变量在多继承的派生类中有多个副本</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-66.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-66.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-66.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-66.png" alt=""></a></p>
 <p>C如何解决名冲突问题?<br>设计理念: (Base-Class Decomposition)将共同的属性抽象出一个父类<br>实现机制: 虚继承</p>
 <pre><code>class A;
 </code></pre>
@@ -1033,8 +1070,8 @@ int main() {
 <li><p>如果派生类中声明的成员与基类的成员同名，那么，基类的成员会被覆盖，哪怕基类的<br>成员与派生类的成员的数据类型和参数个数都完全不同，所以派生类的拷贝赋值函数覆<br>盖了基类的赋值操作符重载</p>
 </li>
 </ol>
-<h2 id="主题六：模板元编程与非oop的多态">主题六：模板元编程与非OOP的多态</h2>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-10.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-10.png" alt=""></a></p>
+<h2 id="主题六-模板元编程与非oop的多态">主题六：模板元编程与非OOP的多态</h2>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-10.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-10.png" alt=""></a></p>
 <p>在编译期这个代码就可以使用模板实例化展开计算得到对应结果</p>
 <h3 id="constexpr">constexpr</h3>
 <p><code>constexpr</code> 是 C++11 引入的一个关键字，用于指示表达式或函数在编译时求值。它允许编译器在编译时计算常量值，从而提高程序的性能和安全性。以下是 <code>constexpr</code> 的主要特点和在模板元编程中的作用：</p>
@@ -1060,7 +1097,7 @@ int main() {
 </ol>
 <h3 id="函数模板">函数模板</h3>
 <p>C中模板的完整定义通常出现在头文件</p>
-<h2 id="主题七：纯血oop">主题七：纯血OOP</h2>
+<h2 id="主题七-纯血oop">主题七：纯血OOP</h2>
 <pre><code>#include &lt;stdio.h&gt;
 </code></pre>
 <p>#include &lt;stdlib.h&gt;
@@ -1135,7 +1172,7 @@ public:
 <p>继承是有权限控制的(不写是默认private的，基类中的任何元素都访问不到)</p>
 <p>class Student{ };<br>class Undergraduate_Student : public Student{ };</p>
 <p><strong>注意友元是不被继承的</strong></p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-62.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-62.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-62.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-62.png" alt=""></a></p>
 <p>编译器会把ptr作为B类使用（除非使用dynamic_cast）</p>
 <p>派生类的友元函数不能访问基类的protected成员（派生类可以访问），private当然更不行了</p>
 <p><strong>派生类对象初始化</strong><br>基类和派生类共同完成</p>
@@ -1253,8 +1290,8 @@ int main() {
 </ul>
 <p>需要<strong>额外的内存空间存储对象可以调用的相应虚函数</strong><br>对象的内存空间中含有指针，指向其<strong>虚函数表</strong><br>每个对象有多少虚函数是不确定的<br>编译时获得虚函数表，这样就知道如何确定应调用的函数<br>实例化一个类的对象的时候, 会使用一个指针记录这个类的虚函数表的首地址</p>
 <p>一些重要例子：（必须掌握）</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-63.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-63.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-64.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-64.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-63.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-63.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-64.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-64.png" alt=""></a></p>
 <ol>
 <li><p>此时的A f是A的构造函数中调用的，此时<strong>还没进行B的构造</strong> ，所以即使f是虚函数，也<br>不会调用B中的 (直到构造函数返回后，对象方可正常使用)</p>
 </li>
@@ -1267,7 +1304,7 @@ int main() {
 </ol>
 <p>tip：</p>
 <p>避免在构造函数中调用虚函数(<strong>直到构造函数返回后，对象方可正常使用</strong>)<br>进入虚函数后，都是根据<strong>当前类型</strong> 确定(切换了上下文)<br>不要定义与继承来的非虚函数同名的成员函数<br>绝对不要重新定义继承来的缺省参数值(静态绑定，如果使用的是父类的指针指向子类，子类<br>覆盖的缺省参数值是无效的)</p>
-<h2 id="主题八：重载函数总结">主题八：重载函数总结</h2>
+<h2 id="主题八-重载函数总结">主题八：重载函数总结</h2>
 <p>双目操作符重载：<refType> operator #(args)</p>
 <p>隐含this<br>a#b 实际表现为<br>a.operator#(b)</p>
 <pre><code> Complex {};
@@ -1280,7 +1317,7 @@ int main() {
 <p>= () [] -&gt;不能作为全局函数重载</p>
 <p>不可被重载的操作符: . .* :: ?:</p>
 <p>永远不要重载 &amp;&amp;和 | | =&gt;破坏了短路机制</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-59.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-59.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-59.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-59.png" alt=""></a></p>
 <pre><code>#include &lt;functional&gt;
 </code></pre>
 <p>#include <iostream>
@@ -1472,7 +1509,7 @@ int main() {
     return 0;
 }</p>
 <p>还有new和delete的重载见上文（第一章）</p>
-<h2 id="主题九：异常处理">主题九：异常处理</h2>
+<h2 id="主题九-异常处理">主题九：异常处理</h2>
 <p>异常——Exception</p>
 <ul>
 <li><p>运行环境造成</p>
@@ -1494,8 +1531,8 @@ int main() {
 <p>catch( var ) {&lt;语句序列&gt;} </p>
 <p>类型：异常类型，匹配规则同函数重载 catch的异常类型是严格匹配的 </p>
 <p>变量：存储异常对象，可省略 try后可以跟多个catch语句块</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-67.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-67.png" alt=""></a></p>
-<h2 id="主题十：一些初始化">主题十：一些初始化</h2>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-67.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-67.png" alt=""></a></p>
+<h2 id="主题十-一些初始化">主题十：一些初始化</h2>
 <h3 id="函数参数列表初始化">函数参数列表初始化</h3>
 <p>形似这样：</p>
 <pre><code>int function(int a, int b = 10, int c = 11); // 正确
@@ -1508,21 +1545,59 @@ int main() {
 int result3 = function(1, 20, 30); // a=1, b=20, c=30</p>
 <p>这样的调用方式是正确的</p>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=C%2B%2B">C++</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2024-12-23/hci-systems（人机交互系统）（2024-nju-se）.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">HCI systems（人机交互系统）（2024 NJU SE）</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2025-01-07/嵌入式速通.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">嵌入式速通</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#主题一-资源管理释放与构造析构">主题一：资源管理释放与构造析构</a><a class="toc-h2" href="#主题二-c-史学">主题二：C++史学</a><a class="toc-h2" href="#主题三-类型体操-类型转换与继承">主题三：类型体操（类型转换与继承）</a><a class="toc-h2" href="#主题四-作用域与生命周期-namespace-and-static">主题四：作用域与生命周期（namespace and static）</a><a class="toc-h2" href="#主题五-重要关键字集合">主题五：重要关键字集合</a><a class="toc-h2" href="#主题六-模板元编程与非oop的多态">主题六：模板元编程与非OOP的多态</a><a class="toc-h2" href="#主题七-纯血oop">主题七：纯血OOP</a><a class="toc-h2" href="#主题八-重载函数总结">主题八：重载函数总结</a><a class="toc-h2" href="#主题九-异常处理">主题九：异常处理</a><a class="toc-h2" href="#主题十-一些初始化">主题十：一些初始化</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

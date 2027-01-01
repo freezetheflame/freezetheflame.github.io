@@ -1,40 +1,77 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MindSpeed作为适配megatron的分布式大模型推理框架，具有相当好的拆解与学习价值，现在由于需要去结合MindSpeed去做一些测试工作，所以首先得慢慢理解这个框架的结构，使用、拆解其中的关键代码，方便后期的测试。">
   <title>MindSpeed框架理解 | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2025-08-20</p>
-        <h1>MindSpeed框架理解</h1>
-        <div class="post-meta">
-          <span>2025-08-20</span>
-          <span class="tag">AI</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <h2 id="first-step">first step</h2>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2025">2025</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">MindSpeed框架理解</h1>
+          <div class="article-meta"><time datetime="2025-08-20">2025-08-20</time><span class="dot" aria-hidden="true">·</span><span>约 20 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=AI">AI</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（11）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#first-step">first step</a><a class="toc-h3" href="#provide-model">provide_model</a><a class="toc-h3" href="#loss-calculate损失计算-关键逻辑">loss calculate损失计算（关键逻辑）</a><a class="toc-h3" href="#forward-step函数">forward_step函数</a><a class="toc-h2" href="#初始化逻辑">初始化逻辑</a><a class="toc-h3" href="#1-initialize-megatron">1. initialize_megatron</a><a class="toc-h3" href="#2-initialize-distributed">2. _initialize_distributed</a><a class="toc-h3" href="#3-初始化进程组-mpu-initialize-model-parallel">3. 初始化进程组 mpu.initialize_model_parallel</a><a class="toc-h3" href="#4-进程组生成核心逻辑-rankgenerator">4. 进程组生成核心逻辑 RankGenerator</a><a class="toc-h2" href="#根据是否包含-ep-调整-dp-的-size">根据是否包含 EP 调整 DP 的 size</a><a class="toc-h3" href="#模型构建过程-暂无并行细节的并行分析">模型构建过程（暂无并行细节的并行分析）</a></div>
+        </details>
+
+        <article class="prose">
+<h2 id="first-step">first step</h2>
 <p>MindSpeed作为适配megatron的分布式大模型推理框架，具有相当好的拆解与学习价值，现在由于需要去结合MindSpeed去做一些测试工作，所以首先得慢慢理解这个框架的结构，使用、拆解其中的关键代码，方便后期的测试。首先我们从pretrain_gpt.py出发，去看哪些代码是我们可以理解使用的</p>
 <p>import部分直接跳过不看。我们先来看第一个方法model_provider</p>
-<h3 id="provide_model">provide_model</h3>
+<h3 id="provide-model">provide_model</h3>
 <p>参数如下：<br>Args:<br>pre_process (bool, optional): Set to true if you need to compute embedings. Defaults to True.<br>post_process (bool, optional): Set to true if you need to want to compute output logits/loss. Defaults to True.</p>
 <p>Returns:
  Union[GPTModel, megatron.legacy.model.GPTModel]: The returned model</p>
@@ -150,9 +187,9 @@ return batch.values()
 </ul>
 <p>计算的时候output_tensor和mask都展开成view(-1)的一维张量方便计算，长度都是batch_size*seq_length</p>
 <p>由于是分布式的，所以计算误差也需要考虑到分布式的存在</p>
-<h3 id="loss-calculate损失计算（关键逻辑）"><strong>loss calculate损失计算（关键逻辑）</strong></h3>
+<h3 id="loss-calculate损失计算-关键逻辑"><strong>loss calculate损失计算（关键逻辑）</strong></h3>
 <p>根据 <code>args.context_parallel_size</code> 的值分两种情况处理：</p>
-<h4 id="情况-1：context_parallel_size--1（上下文并行启用）"><strong>情况 1：<code>context_parallel_size &gt; 1</code>（上下文并行启用）</strong></h4>
+<h4 id="情况-1-context-parallel-size-1-上下文并行启用"><strong>情况 1：<code>context_parallel_size &gt; 1</code>（上下文并行启用）</strong></h4>
 <pre><code>if args.context_parallel_size &gt; 1:
 loss = torch.cat([torch.sum(losses.view(-1) * loss_mask).view(1), 
                   loss_mask.sum().view(1)])
@@ -187,7 +224,7 @@ loss = loss[0] / loss[1]
 <li><p><strong>为什么需要？</strong><br>上下文并行将输入序列分片到多个设备，每个设备仅处理部分序列。直接计算局部平均会导致结果偏差，必须通过全局聚合得到正确的平均损失。</p>
 </li>
 </ul>
-<h4 id="情况-2：context_parallel_size--1（无上下文并行）"><strong>情况 2：<code>context_parallel_size = 1</code>（无上下文并行）</strong></h4>
+<h4 id="情况-2-context-parallel-size-1-无上下文并行"><strong>情况 2：<code>context_parallel_size = 1</code>（无上下文并行）</strong></h4>
 <pre><code>else:
 loss = torch.sum(losses.view(-1) * loss_mask) / loss_mask.sum()
 </code></pre>
@@ -195,7 +232,7 @@ loss = torch.sum(losses.view(-1) * loss_mask) / loss_mask.sum()
 <p><strong>逻辑</strong> ：直接计算本地损失的加权平均。</p>
 <p><code>sum(losses * loss_mask)</code>：有效位置的损失总和。<br><code>loss_mask.sum()</code>：有效位置的总数。</p>
 <p>然后下一个就是很关键的一个函数：前向传播函数</p>
-<h3 id="forward_step函数">forward_step函数</h3>
+<h3 id="forward-step函数">forward_step函数</h3>
 <pre><code>def forward_step(data_iterator, model: GPTModel):
 &quot;&quot;&quot;Forward training step.
 Args:
@@ -321,7 +358,7 @@ return output_tensor, partial(loss_func, loss_mask)
            -&gt; RankGenerator [megatron/core/parallel_state.py]
 </code></pre>
 <p>首先从initialize_megatron 开始一步步向下解释初始化的实现</p>
-<h3 id="1-initialize_megatron">1. initialize_megatron</h3>
+<h3 id="1-initialize-megatron">1. initialize_megatron</h3>
 <p>initialize_megatron是 Megatron 框架中用于初始化分布式训练环境的核心函数。它负责设置全局变量、初始化分布式通信、配置随机种子、加载依赖等</p>
 <div class="table-wrap"><table>
 <thead>
@@ -439,7 +476,7 @@ else:
     # No continuation function
     return None
 </code></pre>
-<h3 id="2-_initialize_distributed">2. _initialize_distributed</h3>
+<h3 id="2-initialize-distributed">2. _initialize_distributed</h3>
 <p>此函数主要实现了：</p>
 <ul>
 <li><p>分布式进程组</p>
@@ -447,9 +484,9 @@ else:
 <li><p>通过调用initialize_model_parallel， 实现并行策略对应的进程子组</p>
 </li>
 </ul>
-<h3 id="3-初始化进程组-mpuinitialize_model_parallel">3. 初始化进程组 mpu.initialize_model_parallel</h3>
+<h3 id="3-初始化进程组-mpu-initialize-model-parallel">3. 初始化进程组 mpu.initialize_model_parallel</h3>
 <p><code>initialize_model_parallel</code>是一个关键函数，用于初始化分布式训练中的各种并行组（如模型并行、数据并行、上下文并行、专家并行等）。它的主要功能是根据用户提供的并行配置（如张量并行大小、管道并行大小、上下文并行大小等），创建并分配相应的进程组（Process Group），并将这些组与当前进程的 rank 关联起来。</p>
-<h4 id="31-函数中初始化步骤：">3.1 函数中初始化步骤：</h4>
+<h4 id="3-1-函数中初始化步骤">3.1 函数中初始化步骤：</h4>
 <ol>
 <li><p><strong>参数校验</strong> ：确保所有并行尺寸的合理性。</p>
 </li>
@@ -464,7 +501,7 @@ else:
 <li><p><strong>资源分配</strong> ：初始化全局内存缓冲区。</p>
 </li>
 </ol>
-<h4 id="32-需要关注的关键全局变量，进程组创建完成后，会保存以下全局环境变量中"><strong>3.2 需要关注的关键全局变量，进程组创建完成后，会保存以下全局环境变量中</strong></h4>
+<h4 id="3-2-需要关注的关键全局变量-进程组创建完成后-会保存以下全局环境变量中"><strong>3.2 需要关注的关键全局变量，进程组创建完成后，会保存以下全局环境变量中</strong></h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -493,7 +530,7 @@ else:
 <td>模型并行（TP+PP）的组合组</td>
 </tr>
 </tbody></table></div>
-<h4 id="33-torchdistributednew_group">3.3 torch.distributed.new_group</h4>
+<h4 id="3-3-torch-distributed-new-group">3.3 torch.distributed.new_group</h4>
 <p>这里介绍一个关键函数，<code>torch.distributed.new_group</code>是 PyTorch 分布式通信的核心函数，用于<strong>创建新的进程组（Process Group）</strong> ，允许用户定义不同的进程子集进行独立的通信操作。</p>
 <p>** <em>源代码中每个并行策略的进程组，都是先基于RankGenerator 实现的逻辑生成分配的rank list， 然后使用 torch.distributed.new_group 创建进程组，最后保存的全局变量中，供训练通信使用。</em>**</p>
 <p>参数及使用方法如下：</p>
@@ -657,7 +694,7 @@ for ranks in rank_generator.get_ranks(&#x27;tp-dp&#x27;):
 # 初始化全局内存缓冲区 ================================================
 _set_global_memory_buffer()
 </code></pre>
-<h4 id="示例：16-个-gpu-的进程组分配"><strong>示例：16 个 GPU 的进程组分配</strong></h4>
+<h4 id="示例-16-个-gpu-的进程组分配"><strong>示例：16 个 GPU 的进程组分配</strong></h4>
 <p>假设有以下配置：</p>
 <ul>
 <li><p><strong>总 GPU 数量 (world_size)</strong> : 16（g0 到 g15）</p>
@@ -673,7 +710,7 @@ _set_global_memory_buffer()
 </ul>
 <h3 id="4-进程组生成核心逻辑-rankgenerator">4. 进程组生成核心逻辑 <strong>RankGenerator</strong></h3>
 <p><code>RankGenerator</code>类的核心功能是根据给定的并行策略（如张量并行 TP、数据并行 DP 等）和优先级顺序（<code>order</code>），生成分布式训练中不同并行维度的<strong>进程组（rank groups）</strong> 。以下从<strong>初始化逻辑</strong> 和<strong>进程组生成逻辑</strong> 两部分详细解释其工作原理。</p>
-<h4 id="一、初始化逻辑-__init__-方法"><strong>一、初始化逻辑 (<code>__init__</code></strong> <strong>方法)</strong></h4>
+<h4 id="一-初始化逻辑-init-方法"><strong>一、初始化逻辑 (<code>__init__</code></strong> <strong>方法)</strong></h4>
 <p><strong>1. 输入参数</strong></p>
 <pre><code>def __init__(self, tp: int, ep: int, dp: int, pp: int, cp: int, order: str) -&gt; None:
 # 参数说明：
@@ -708,7 +745,7 @@ elif name not in order:
 <pre><code>self.order_w_ep = order  # 包含 EP 的原始 order
 </code></pre>
 <p>self.order_wo_ep = &#39;-&#39;.join([token for token in order.split(&#39;-&#39;) if token != &#39;ep&#39;])  # 去除 EP 的 order</p>
-<h1 id="根据是否包含-ep-调整-dp-的-size">根据是否包含 EP 调整 DP 的 size</h1>
+<h2 id="根据是否包含-ep-调整-dp-的-size">根据是否包含 EP 调整 DP 的 size</h2>
 <p>for token in order.split(&#39;-&#39;):
     if token == &#39;dp&#39;:
         self.ordered_size_w_ep.append(self.dp // self.ep)  # DP 的 size 调整为 dp//ep
@@ -721,7 +758,7 @@ elif name not in order:
 <ul>
 <li><strong>关键点</strong> ：当包含 EP 时，DP 的 size 会被调整为 <code>dp // ep</code>，因为 EP 会与 DP 共享部分并行维度。</li>
 </ul>
-<h4 id="二、进程组生成逻辑-get_ranks-方法"><strong>二、进程组生成逻辑 (<code>get_ranks</code></strong> <strong>方法)</strong></h4>
+<h4 id="二-进程组生成逻辑-get-ranks-方法"><strong>二、进程组生成逻辑 (<code>get_ranks</code></strong> <strong>方法)</strong></h4>
 <p><strong>1. 输入参数</strong></p>
 <pre><code>def get_ranks(self, token, independent_ep=False):
 # 参数说明：
@@ -761,7 +798,7 @@ order = self.order_w_ep                 # 包含 EP 的原始 order
 <li><p><strong>依赖处理</strong> ：显式处理 EP 与 DP 的依赖关系，确保专家并行的正确分组。</p>
 </li>
 </ol>
-<h3 id="模型构建过程（暂无并行细节的并行分析）">模型构建过程（暂无并行细节的并行分析）</h3>
+<h3 id="模型构建过程-暂无并行细节的并行分析">模型构建过程（暂无并行细节的并行分析）</h3>
 <p><code>[setup_model_and_optimizer](&lt;https://zhida.zhihu.com/search?content_id=253083078&amp;content_type=Article&amp;match_order=1&amp;q=setup_model_and_optimizer&amp;zhida_source=entity&gt;)</code>函数的作用是初始化模型和优化器，并为训练过程准备好相关的配置。是pretrain 主函数中的关键一部分，函数通过系列调用，会得到实例化好的model 以及配置好的 optimizer。用于后续训练与更新。</p>
 <p><code>setup_model_and_optimizer</code> 函数的主要步骤包括：</p>
 <ol>
@@ -777,21 +814,59 @@ order = self.order_w_ep                 # 包含 EP 的原始 order
 </li>
 </ol>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=AI">AI</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2025-07-07/高可用支付系统设计.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">高可用支付系统设计</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2025-08-26/python中的一些注解解释.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">python中的一些注解解释</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#first-step">first step</a><a class="toc-h3" href="#provide-model">provide_model</a><a class="toc-h3" href="#loss-calculate损失计算-关键逻辑">loss calculate损失计算（关键逻辑）</a><a class="toc-h3" href="#forward-step函数">forward_step函数</a><a class="toc-h2" href="#初始化逻辑">初始化逻辑</a><a class="toc-h3" href="#1-initialize-megatron">1. initialize_megatron</a><a class="toc-h3" href="#2-initialize-distributed">2. _initialize_distributed</a><a class="toc-h3" href="#3-初始化进程组-mpu-initialize-model-parallel">3. 初始化进程组 mpu.initialize_model_parallel</a><a class="toc-h3" href="#4-进程组生成核心逻辑-rankgenerator">4. 进程组生成核心逻辑 RankGenerator</a><a class="toc-h2" href="#根据是否包含-ep-调整-dp-的-size">根据是否包含 EP 调整 DP 的 size</a><a class="toc-h3" href="#模型构建过程-暂无并行细节的并行分析">模型构建过程（暂无并行细节的并行分析）</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

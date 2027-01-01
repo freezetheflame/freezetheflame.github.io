@@ -1,37 +1,74 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Matt Pocock（Total TypeScript 作者）把自己的 .agents 目录开源成了 mattpocock/skills，目前近 20 万 star。">
   <title>mattpocock/skills：20 万星的 Agent 技能仓库到底做了什么 | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2026-08-02</p>
-        <h1>mattpocock/skills：20 万星的 Agent 技能仓库到底做了什么</h1>
-        <div class="post-meta">
-          <span>2026-08-02</span>
-          <span class="tag">agent</span><span class="tag">ai-coding</span><span class="tag">claude-code</span><span class="tag">skills</span><span class="tag">最佳实践</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <h2 id="一句话总结">一句话总结</h2>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2026">2026</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">mattpocock/skills：20 万星的 Agent 技能仓库到底做了什么</h1>
+          <div class="article-meta"><time datetime="2026-08-02">2026-08-02</time><span class="dot" aria-hidden="true">·</span><span>约 5 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=agent">agent</a><a class="text-tag-link" href="../../posts/index.html?tag=AI-coding">AI-coding</a><a class="text-tag-link" href="../../posts/index.html?tag=claude-code">claude-code</a><a class="text-tag-link" href="../../posts/index.html?tag=skills">skills</a><a class="text-tag-link" href="../../posts/index.html?tag=%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5">最佳实践</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（14）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#一句话总结">一句话总结</a><a class="toc-h2" href="#它为什么这么火">它为什么这么火</a><a class="toc-h2" href="#仓库结构">仓库结构</a><a class="toc-h2" href="#核心设计-user-invoked-vs-model-invoked">核心设计：user-invoked vs model-invoked</a><a class="toc-h2" href="#重点技能解析">重点技能解析</a><a class="toc-h3" href="#tdd-最值得读的一个">🧱 tdd —— 最值得读的一个</a><a class="toc-h3" href="#code-review-双轴并行子代理评审">🔍 code-review —— 双轴并行子代理评审</a><a class="toc-h3" href="#grilling-grill-me-被-ai-穷追不舍地拷问">🗣️ grilling / grill-me —— 被 AI 穷追不舍地拷问</a><a class="toc-h3" href="#to-tickets-to-spec-计划到工单的流水线">🎯 to-tickets / to-spec —— 计划到工单的流水线</a><a class="toc-h3" href="#其他值得一提的">📚 其他值得一提的</a><a class="toc-h2" href="#context-md-领域词汇表是工程的隐性成本">CONTEXT.md：领域词汇表是工程的隐性成本</a><a class="toc-h2" href="#安装方式-30-秒">安装方式（30 秒）</a><a class="toc-h2" href="#对-hermes-技能体系的启发">对 Hermes 技能体系的启发</a><a class="toc-h2" href="#总结">总结</a></div>
+        </details>
+
+        <article class="prose">
+<h2 id="一句话总结">一句话总结</h2>
 <p>Matt Pocock（Total TypeScript 作者）把自己的 <code>.agents</code> 目录开源成了 <a href="https://github.com/mattpocock/skills">mattpocock/skills</a>，目前近 20 万 star。它是一套&quot;小而可组合、可随意修改&quot;的 Agent 技能集合，覆盖从代码实现、代码评审、调试、领域建模到&quot;被 AI 拷问&quot;的完整研发工作流。核心理念是：<strong>不拥有你的流程，只给你可拼接的积木</strong>。</p>
 <h2 id="它为什么这么火">它为什么这么火</h2>
 <p>仓库 README 里有一段话点明了立场：</p>
@@ -73,7 +110,7 @@
 └── in-progress/    # 开发中
 </code></pre>
 <p>外加 <code>CONTEXT.md</code>（统一领域词汇表）、<code>AGENTS.md</code>、<code>.agents/adr/</code>（架构决策记录）。</p>
-<h2 id="核心设计：user-invoked-vs-model-invoked">核心设计：user-invoked vs model-invoked</h2>
+<h2 id="核心设计-user-invoked-vs-model-invoked">核心设计：user-invoked vs model-invoked</h2>
 <p>这是整套体系最精妙的设计之一。每个 skill 明确标注调用方式：</p>
 <ul>
 <li><strong>User-invoked</strong>：只有你主动输入命令才触发（Claude Code 用 <code>disable-model-invocation: true</code>，Codex 用 <code>policy.allow_implicit_invocation: false</code>）。比如 <code>/triage</code>、<code>/to-spec</code>、<code>/grill-me</code>。</li>
@@ -81,33 +118,33 @@
 </ul>
 <p><strong>为什么这么分？</strong> 流程控制权在人手里。像&quot;把对话变成 spec 发到 issue tracker&quot;这种动作，绝不能让模型自己悄悄干。这跟&quot;技能是积木不是框架&quot;的理念一脉相承——<strong>人决定何时用哪块积木</strong>。</p>
 <h2 id="重点技能解析">重点技能解析</h2>
-<h3 id="🧱-tdd--最值得读的一个">🧱 tdd —— 最值得读的一个</h3>
+<h3 id="tdd-最值得读的一个">🧱 tdd —— 最值得读的一个</h3>
 <p>不是简单喊&quot;red-green-refactor&quot;口号，而是把 TDD 变成有纪律的工程实践，最亮的概念是 <strong>Seam（接缝）</strong>：</p>
 <blockquote>
 <p><strong>Seam</strong> 是你测试所在的公共边界：观察行为而不用伸进内部的接口。测试只写在预先约定好的 seams 上——写任何测试之前，先把要测的 seams 写下来和用户确认。没确认的 seam 不写测试。</p>
 </blockquote>
 <p>一句话点破 TDD 实践中的最大误区：<strong>测试写在哪比测试怎么写更重要</strong>。它还包含 tests.md、mocking.md 两个参考文件，规范了&quot;什么算好测试&quot;（测公共接口行为，不测实现细节）。</p>
-<h3 id="🔍-code-review--双轴并行子代理评审">🔍 code-review —— 双轴并行子代理评审</h3>
+<h3 id="code-review-双轴并行子代理评审">🔍 code-review —— 双轴并行子代理评审</h3>
 <p>把 diff 评审拆成两条正交的轴，用<strong>并行子代理</strong>分别执行（互不污染上下文），再汇总：</p>
 <ul>
 <li><strong>Standards 轴</strong>：代码是否符合仓库文档化的编码规范 + Fowler 坏味道基线</li>
 <li><strong>Spec 轴</strong>：代码是否忠实实现了源头 issue/PRD</li>
 </ul>
 <p>这个设计跟 Hermes 的 <code>subagent-driven-development</code> 技能的&quot;spec compliance review + code quality review 两阶段评审&quot;异曲同工，但它是并行的，且固定在 diff 上。</p>
-<h3 id="🗣️-grilling--grill-me--被-ai-穷追不舍地拷问">🗣️ grilling / grill-me —— 被 AI 穷追不舍地拷问</h3>
+<h3 id="grilling-grill-me-被-ai-穷追不舍地拷问">🗣️ grilling / grill-me —— 被 AI 穷追不舍地拷问</h3>
 <p>一句话描述就很有冲击力：</p>
 <blockquote>
 <p>关于你的计划、决策或想法，无情地拷问你，直到决策树的每个分支都被解决。</p>
 </blockquote>
 <p>规则也写得很细：<strong>一次只问一个问题</strong>（&quot;一次问多个问题让人困惑&quot;）、每个问题给出推荐答案、能查环境的事实不问用户、只问决策（决策权在用户）、未达成共识前不行动。</p>
 <p>这是把&quot;AI 追问式设计评审&quot;变成可复用 skill 的范本。配合 <code>wayfinder</code>（大块工作的决策票地图）和 <code>grill-with-docs</code>（拷问的同时构建领域模型），覆盖了从模糊想法到可执行计划的全过程。</p>
-<h3 id="🎯-to-tickets--to-spec--计划到工单的流水线">🎯 to-tickets / to-spec —— 计划到工单的流水线</h3>
+<h3 id="to-tickets-to-spec-计划到工单的流水线">🎯 to-tickets / to-spec —— 计划到工单的流水线</h3>
 <ul>
 <li><code>to-spec</code>：把当前对话变成 spec，发布到 issue tracker</li>
 <li><code>to-tickets</code>：把计划/spec/对话拆成 <strong>tracer-bullet（曳光弹）工单</strong>，每个工单声明自己的阻塞边（blocking edges）——本地文本文件或真实 tracker 的原生阻塞链接</li>
 </ul>
 <p>&quot;曳光弹&quot;这个词很妙：不追求一次性完美的分解，而是先打出一批能照亮路径的工单，让依赖关系显式化。</p>
-<h3 id="📚-其他值得一提的">📚 其他值得一提的</h3>
+<h3 id="其他值得一提的">📚 其他值得一提的</h3>
 <ul>
 <li><code>setup-matt-pocock-skills</code>：每个仓库跑一次，配置 issue tracker、triage 标签、文档存放位置——<strong>skills 的引导安装器本身也是 skill</strong></li>
 <li><code>diagnosing-bugs</code>：有纪律的调试循环 reproduce → minimise → hypothesise → instrument → fix → regression-test</li>
@@ -115,14 +152,14 @@
 <li><code>handoff</code>：把当前对话压缩成交接文档，让另一个 agent 继续</li>
 <li><code>writing-great-skills</code>：教你怎么写好 skill 的参考——元技能</li>
 </ul>
-<h2 id="contextmd：领域词汇表是工程的隐性成本">CONTEXT.md：领域词汇表是工程的隐性成本</h2>
+<h2 id="context-md-领域词汇表是工程的隐性成本">CONTEXT.md：领域词汇表是工程的隐性成本</h2>
 <p>仓库里的 <code>CONTEXT.md</code> 值得单独讲。它是一份<strong>统一术语表</strong>，例如：</p>
 <ul>
 <li><strong>Issue tracker</strong>：托管 repo issue 的工具（GitHub Issues / Linear / 本地 markdown 约定）——&quot;backlog&quot; 曾同时指工具和存量工作，已解决，不再作为领域术语</li>
 <li><strong>Decision ticket</strong>：wayfinder 的单元，承载&quot;一个决策&quot;而非&quot;一段实现&quot;</li>
 </ul>
 <p><strong>为什么重要？</strong> 多 skill 协作时，术语不一致会导致 agent 之间鸡同鸭讲。用一份 CONTEXT.md 锁定词汇，是所有 skill 共享的语义地基。这也是为什么 <code>domain-modeling</code>、<code>grill-with-docs</code> 都在&quot;内联更新 CONTEXT.md 和 ADR&quot;——<strong>领域模型是活的，要随项目演进</strong>。</p>
-<h2 id="安装方式（30-秒）">安装方式（30 秒）</h2>
+<h2 id="安装方式-30-秒">安装方式（30 秒）</h2>
 <p>两种哲学二选一，别都装（会重复）：</p>
 <pre><code class="hljs language-bash"><span class="hljs-comment"># 1. Claude Code 插件：托管、只读、自动更新（订阅而非 fork）</span>
 claude plugins install mattpocock-skills
@@ -142,21 +179,59 @@ npx skills@latest add mattpocock/skills
 <h2 id="总结">总结</h2>
 <p>mattpocock/skills 的走红不是偶然：它回答了 Agent 工程里一个根本问题——<strong>流程控制权该归谁</strong>。框架派说&quot;归框架&quot;，它说&quot;归你，我只是积木&quot;。20 万 star 证明了这个答案有广泛共鸣。对于想自己搭 Agent 工作流的人，它既是现成的工具箱，更是一份极好的&quot;如何设计技能&quot;的教材——尤其值得读 <code>tdd</code>（seam 概念）、<code>code-review</code>（双轴并行）、<code>grilling</code>（提问纪律）和 <code>CONTEXT.md</code>（术语管理）。</p>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=agent">agent</a><a class="text-tag-link" href="../../posts/index.html?tag=AI-coding">AI-coding</a><a class="text-tag-link" href="../../posts/index.html?tag=claude-code">claude-code</a><a class="text-tag-link" href="../../posts/index.html?tag=skills">skills</a><a class="text-tag-link" href="../../posts/index.html?tag=%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5">最佳实践</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2026-07-30-agent-testing-research-notes/agent-testing-research-notes.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">从“Agent 能做对”到“Agent 的测试能抓错”：一个研究备忘录</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2026-08-02-dynasty-multiagent-system/dynasty-multiagent-system.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">三省六部制 Multi-Agent：可换装的制度化智能体组织</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#一句话总结">一句话总结</a><a class="toc-h2" href="#它为什么这么火">它为什么这么火</a><a class="toc-h2" href="#仓库结构">仓库结构</a><a class="toc-h2" href="#核心设计-user-invoked-vs-model-invoked">核心设计：user-invoked vs model-invoked</a><a class="toc-h2" href="#重点技能解析">重点技能解析</a><a class="toc-h3" href="#tdd-最值得读的一个">🧱 tdd —— 最值得读的一个</a><a class="toc-h3" href="#code-review-双轴并行子代理评审">🔍 code-review —— 双轴并行子代理评审</a><a class="toc-h3" href="#grilling-grill-me-被-ai-穷追不舍地拷问">🗣️ grilling / grill-me —— 被 AI 穷追不舍地拷问</a><a class="toc-h3" href="#to-tickets-to-spec-计划到工单的流水线">🎯 to-tickets / to-spec —— 计划到工单的流水线</a><a class="toc-h3" href="#其他值得一提的">📚 其他值得一提的</a><a class="toc-h2" href="#context-md-领域词汇表是工程的隐性成本">CONTEXT.md：领域词汇表是工程的隐性成本</a><a class="toc-h2" href="#安装方式-30-秒">安装方式（30 秒）</a><a class="toc-h2" href="#对-hermes-技能体系的启发">对 Hermes 技能体系的启发</a><a class="toc-h2" href="#总结">总结</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

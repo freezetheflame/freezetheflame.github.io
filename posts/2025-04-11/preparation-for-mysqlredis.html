@@ -1,37 +1,74 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="针对最常见的InnoDB引擎，有如下几类的日志">
   <title>Preparation for MySQL&amp;amp;Redis | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2025-04-11</p>
-        <h1>Preparation for MySQL&amp;amp;Redis</h1>
-        <div class="post-meta">
-          <span>2025-04-11</span>
-          <span class="tag">服务器后端内容</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <h2 id="日志的功用">日志的功用</h2>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2025">2025</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">Preparation for MySQL&amp;amp;Redis</h1>
+          <div class="article-meta"><time datetime="2025-04-11">2025-04-11</time><span class="dot" aria-hidden="true">·</span><span>约 32 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=%E6%9C%8D%E5%8A%A1%E5%99%A8%E5%90%8E%E7%AB%AF%E5%86%85%E5%AE%B9">服务器后端内容</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（39）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#日志的功用">日志的功用</a><a class="toc-h3" href="#redo-log">redo log</a><a class="toc-h2" href="#数据库三大范式是什么">数据库三大范式是什么？</a><a class="toc-h2" href="#mysql常见数据类型">MySQL常见数据类型</a><a class="toc-h3" href="#char-和-varchar-的区别是什么">CHAR 和 VARCHAR 的区别是什么？</a><a class="toc-h3" href="#int-1-int-10-在mysql有什么不同">int(1) int(10) 在mysql有什么不同？</a><a class="toc-h3" href="#ip地址如何在数据库里存储">#IP地址如何在数据库里存储？</a><a class="toc-h3" href="#外键约束">外键约束</a><a class="toc-h3" href="#mysql的关键字in和exist">MySQL的关键字in和exist</a><a class="toc-h3" href="#sql查询语句的执行顺序是怎么样的">SQL查询语句的执行顺序是怎么样的？</a><a class="toc-h3" href="#函数依赖中的重要概念">函数依赖中的重要概念</a><a class="toc-h3" href="#为什么不推荐使用外键与级联">为什么不推荐使用外键与级联？</a><a class="toc-h3" href="#drop-delete-与-truncate-区别">drop、delete 与 truncate 区别？</a><a class="toc-h3" href="#数据库设计通常分为哪几步">数据库设计通常分为哪几步?</a><a class="toc-h3" href="#mysql的优点">MySQL的优点</a><a class="toc-h3" href="#null-和-的区别是什么">NULL 和 &#39;&#39; 的区别是什么？</a><a class="toc-h3" href="#mysql-基础架构">MySQL 基础架构</a><a class="toc-h2" href="#索引为什么用b-树">索引为什么用B+树</a><a class="toc-h2" href="#mysql的事务">MySQL的事务</a><a class="toc-h2" href="#多条-sql-语句">多条 SQL 语句</a><a class="toc-h2" href="#提交事务">提交事务</a><a class="toc-h2" href="#索引">索引</a><a class="toc-h3" href="#section"></a><a class="toc-h3" href="#聚簇索引和非聚簇索引">聚簇索引和非聚簇索引</a><a class="toc-h3" href="#什么字段适合做主键">什么字段适合做主键？</a><a class="toc-h2" href="#b-树的好处">B＋树的好处</a><a class="toc-h3" href="#索引失效的情况">索引失效的情况：</a><a class="toc-h2" href="#数据库的几种连接">数据库的几种连接</a><a class="toc-h3" href="#example">example</a><a class="toc-h3" href="#left-join">left join</a><a class="toc-h3" href="#right-join">right join</a><a class="toc-h3" href="#full-outer-join-全连接">FULL OUTER JOIN（全连接）</a><a class="toc-h3" href="#in和exist的差别">in和exist的差别</a><a class="toc-h2" href="#事务">事务</a><a class="toc-h3" href="#事务的特性-acid">事务的特性：（ACID）</a><a class="toc-h3" href="#并发事务造成的问题">并发事务造成的问题</a><a class="toc-h3" href="#并发事务的控制方式">并发事务的控制方式</a><a class="toc-h3" href="#讲一下mysql里有哪些锁">讲一下mysql里有哪些锁？</a><a class="toc-h3" href="#数据库的表锁和行锁有什么作用">数据库的表锁和行锁有什么作用？</a></div>
+        </details>
+
+        <article class="prose">
+<h2 id="日志的功用">日志的功用</h2>
 <p>针对最常见的InnoDB引擎，有如下几类的日志：</p>
 <p>● 错误日志（error log） ：对 MySQL 的<strong>启动、运行、关闭</strong> 过程进行了记录。<br>● 二进制日志（binary log，binlog） ：主要记录的是更改数据库数据的 SQL 语句。<br>● 一般查询日志（general query log） ：已建立连接的客户端发送给 MySQL 服务器的所有 SQL 记录，因为 SQL 的量比较大，默认是不开启的，也不建议开启。<br>● 慢查询日志（slow query log） ：执行时间超过 long_query_time秒钟的查询，解决 SQL<strong>慢查询问题</strong> 的时候会用到。<br>● 事务日志(redo log 和 undo log) ：redo log 是重做日志，undo log 是回滚日志。<br>● 中继日志(relay log) ：relay log 是复制过程中产生的日志，很多方面都跟 binary log 差不多。不过，relay log 针对的是主从复制中的从库。<br>● DDL 日志(metadata log) ：DDL 语句执行的元数据操作</p>
 <p>二进制日志（binlog）和事务日志(redo log 和 undo log)比较重要</p>
@@ -73,33 +110,33 @@
 <li><p><strong>2</strong> ：设置为 2 的时候，表示每次事务提交时都只把 log buffer 里的 redo log 内容写入 page cache（文件系统缓存）。page cache 是专门用来缓存文件的，这里被缓存的文件就是 redo log 文件。这种方式的性能和安全性都介于前两者中间。</p>
 </li>
 </ul>
-<p class="img-wrap"><a href="../../assets/images/2025/02/image.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/02/image.png" alt=""></a></p>
-<h2 id="数据库三大范式是什么？">数据库三大范式是什么？</h2>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/02/image.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/02/image.png" alt=""></a></p>
+<h2 id="数据库三大范式是什么">数据库三大范式是什么？</h2>
 <p><strong>第一范式（1NF）：要求数据库表的每一列都是不可分割的原子数据项。</strong></p>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-35.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-35.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-35.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-35.png" alt=""></a></p>
 <p>在上面的表中，“家庭信息”和“学校信息”列均不满足原子性的要求，故不满足第一范式，调整如下：</p>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-36.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-36.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-36.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-36.png" alt=""></a></p>
 <p><strong>第二范式（2NF）：在1NF的基础上，非码属性必须完全依赖于候选码（在1NF基础上消除非主属性对主码的部分函数依赖）</strong></p>
 <p><strong>第二范式需要确保数据库表中的每一列都和主键相关，而不能只与主键的某一部分相关（主要针对联合主键而言）。</strong></p>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-37.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-37.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-37.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-37.png" alt=""></a></p>
 <p>在上图所示的情况中，同一个订单中可能包含不同的产品，因此主键必须是“订单号”和“产品号”联合组成，</p>
 <p>但可以发现，产品数量、产品折扣、产品价格与“订单号”和“产品号”都相关，但是订单金额和订单时间仅与“订单号”相关，与“产品号”无关，</p>
 <p>这样就不满足第二范式的要求，调整如下，需分成两个表：</p>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-38.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-38.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-39.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-39.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-38.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-38.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-39.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-39.png" alt=""></a></p>
 <p><strong>第三范式（3NF）：在2NF基础上，任何非主<a href="https://baike.baidu.com/item/%E5%B1%9E%E6%80%A7">属性 (opens new window)</a>不依赖于其它非主属性（在2NF基础上消除传递依赖）</strong></p>
 <p><strong>第三范式需要确保数据表中的每一列数据都和主键直接相关，而不能间接相关。</strong></p>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-40.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-40.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-40.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-40.png" alt=""></a></p>
 <p>上表中，所有属性都完全依赖于学号，所以满足第二范式，但是“班主任性别”和“班主任年龄”直接依赖的是“班主任姓名”，</p>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-41.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-41.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-42.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-42.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-41.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-41.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-42.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-42.png" alt=""></a></p>
 <h2 id="mysql常见数据类型">MySQL常见数据类型</h2>
-<h3 id="char-和-varchar-的区别是什么？"><a href="https://javaguide.cn/database/mysql/mysql-questions-01.html#char-%E5%92%8C-varchar-%E7%9A%84%E5%8C%BA%E5%88%AB%E6%98%AF%E4%BB%80%E4%B9%88">CHAR 和 VARCHAR 的区别是什么？</a></h3>
+<h3 id="char-和-varchar-的区别是什么"><a href="https://javaguide.cn/database/mysql/mysql-questions-01.html#char-%E5%92%8C-varchar-%E7%9A%84%E5%8C%BA%E5%88%AB%E6%98%AF%E4%BB%80%E4%B9%88">CHAR 和 VARCHAR 的区别是什么？</a></h3>
 <p>CHAR 和 VARCHAR 是最常用到的字符串类型，两者的主要区别在于：<strong>CHAR 是定长字符串，VARCHAR 是变长字符串。</strong></p>
 <p>CHAR 在存储时会在右边填充空格以达到指定的长度，检索时会去掉空格；VARCHAR 在存储时需要使用 1 或 2 个额外字节记录字符串的长度，检索时不需要处理。</p>
 <p>CHAR 更适合存储长度较短或者长度都差不多的字符串，例如 Bcrypt 算法、MD5 算法加密后的密码、身份证号码。VARCHAR 类型适合存储长度不确定或者差异较大的字符串，例如用户昵称、文章标题等。</p>
 <p>CHAR(M) 和 VARCHAR(M) 的 M 都代表能够保存的字符数的最大值，无论是字母、数字还是中文，每个都只占用一个字符。</p>
-<h3 id="int1-int10-在mysql有什么不同？">int(1) int(10) 在mysql有什么不同？</h3>
+<h3 id="int-1-int-10-在mysql有什么不同">int(1) int(10) 在mysql有什么不同？</h3>
 <p><code>INT(1)</code> 和 <code>INT(10)</code> 的区别主要在于 <strong>显示宽度</strong> ，而不是存储范围或数据类型本身的大小。以下是核心区别的总结：</p>
 <ul>
 <li><p>本质是显示宽度，不改变存储方式：<code>INT</code> 的存储固定为 4 字节，所有 <code>INT</code>（无论写成 <code>INT(1)</code> 还是 <code>INT(10)</code>）占用的存储空间 均为 4 字节。括号内的数值（如 <code>1</code> 或 <code>10</code>）是显示宽度，用于在 特定场景下 控制数值的展示格式。</p>
@@ -107,7 +144,7 @@
 <li><p>唯一作用场景：<code>ZEROFILL</code> 补零显示，当字段设置 <code>ZEROFILL</code> 时：数字显示时会用前导零填充至指定宽度。比如，字段类型为 <code>INT(4) ZEROFILL</code>，实际存入 <code>5</code> → 显示为 <code>0005</code>，实际存入 <code>12345</code> → 显示仍为 <code>12345</code>（宽度超限时不截断）。</p>
 </li>
 </ul>
-<h3 id="ip地址如何在数据库里存储？"><a href="https://xiaolincoding.com/interview/mysql.html#ip%E5%9C%B0%E5%9D%80%E5%A6%82%E4%BD%95%E5%9C%A8%E6%95%B0%E6%8D%AE%E5%BA%93%E9%87%8C%E5%AD%98%E5%82%A8">#</a>IP地址如何在数据库里存储？</h3>
+<h3 id="ip地址如何在数据库里存储"><a href="https://xiaolincoding.com/interview/mysql.html#ip%E5%9C%B0%E5%9D%80%E5%A6%82%E4%BD%95%E5%9C%A8%E6%95%B0%E6%8D%AE%E5%BA%93%E9%87%8C%E5%AD%98%E5%82%A8">#</a>IP地址如何在数据库里存储？</h3>
 <p>IPv4 地址是一个 32 位的二进制数，通常以点分十进制表示法呈现，例如 <code>192.168.1.1</code>。</p>
 <p><strong>字符串类型的存储方式</strong> ：直接将 IP 地址作为字符串存储在数据库中，比如可以用 <code>VARCHAR(15)</code>来存储。</p>
 <pre><code>-- 创建一个表，使用VARCHAR类型存储IPv4地址
@@ -195,8 +232,8 @@ WHERE EXISTS (SELECT column_name FROM another_table WHERE condition);</p>
 <li><p><strong>NULL值处理</strong> ：<code>IN</code> 能够正确处理子查询中包含NULL值的情况，而<code>EXISTS</code> 不受子查询结果中NULL值的影响，因为它关注的是行的存在性，而不是具体值。</p>
 </li>
 </ul>
-<h3 id="sql查询语句的执行顺序是怎么样的？"><strong>SQL查询语句的执行顺序是怎么样的？</strong></h3>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-43.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-43.png" alt=""></a></p>
+<h3 id="sql查询语句的执行顺序是怎么样的"><strong>SQL查询语句的执行顺序是怎么样的？</strong></h3>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-43.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-43.png" alt=""></a></p>
 <h3 id="函数依赖中的重要概念">函数依赖中的重要概念</h3>
 <ul>
 <li><p><strong>函数依赖（functional dependency）</strong> ：若在一张表中，在属性（或属性组）X 的值确定的情况下，必定能确定属性 Y 的值，那么就可以说 Y 函数依赖于 X，写作 X → Y。</p>
@@ -208,7 +245,7 @@ WHERE EXISTS (SELECT column_name FROM another_table WHERE condition);</p>
 <li><p><strong>传递函数依赖</strong> ：在关系模式 R(U)中，设 X，Y，Z 是 U 的不同的属性子集，如果 X 确定 Y、Y 确定 Z，且有 X 不包含 Y，Y 不确定 X，（X∪Y）∩Z=空集合，则称 Z 传递函数依赖(transitive functional dependency) 于 X。传递函数依赖会导致数据冗余和异常。传递函数依赖的 Y 和 Z 子集往往同属于某一个事物，因此可将其合并放到一个表中。比如在关系 R(学号 , 姓名, 系名，系主任)中，学号 → 系名，系名 → 系主任，所以存在非主属性系主任对于学号的传递函数依赖。</p>
 </li>
 </ul>
-<h3 id="为什么不推荐使用外键与级联？"><a href="https://javaguide.cn/database/basis.html#%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E6%8E%A8%E8%8D%90%E4%BD%BF%E7%94%A8%E5%A4%96%E9%94%AE%E4%B8%8E%E7%BA%A7%E8%81%94">为什么不推荐使用外键与级联？</a></h3>
+<h3 id="为什么不推荐使用外键与级联"><a href="https://javaguide.cn/database/basis.html#%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E6%8E%A8%E8%8D%90%E4%BD%BF%E7%94%A8%E5%A4%96%E9%94%AE%E4%B8%8E%E7%BA%A7%E8%81%94">为什么不推荐使用外键与级联？</a></h3>
 <p>对于外键和级联，阿里巴巴开发手册这样说到：</p>
 <blockquote>
 </blockquote>
@@ -227,7 +264,7 @@ WHERE EXISTS (SELECT column_name FROM another_table WHERE condition);</p>
 <li><p><strong>对分库分表不友好</strong> ：因为分库分表下外键是无法生效的。</p>
 </li>
 </ol>
-<h3 id="drop、delete-与-truncate-区别？"><a href="https://javaguide.cn/database/basis.html#drop%E3%80%81delete-%E4%B8%8E-truncate-%E5%8C%BA%E5%88%AB">drop、delete 与 truncate 区别？</a></h3>
+<h3 id="drop-delete-与-truncate-区别"><a href="https://javaguide.cn/database/basis.html#drop%E3%80%81delete-%E4%B8%8E-truncate-%E5%8C%BA%E5%88%AB">drop、delete 与 truncate 区别？</a></h3>
 <ul>
 <li><p><code>drop</code>(丢弃数据): <code>drop table 表名</code> ，直接将表都删除掉，在删除表的时候使用。</p>
 </li>
@@ -272,8 +309,8 @@ WHERE EXISTS (SELECT column_name FROM another_table WHERE condition);</p>
 <li><p>支持分库分表、读写分离、高可用。</p>
 </li>
 </ol>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-44.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-44.png" alt=""></a></p>
-<h3 id="null-和--的区别是什么？"><a href="https://javaguide.cn/database/mysql/mysql-questions-01.html#null-%E5%92%8C-%E7%9A%84%E5%8C%BA%E5%88%AB%E6%98%AF%E4%BB%80%E4%B9%88">NULL 和 &#39;&#39; 的区别是什么？</a></h3>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-44.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-44.png" alt=""></a></p>
+<h3 id="null-和-的区别是什么"><a href="https://javaguide.cn/database/mysql/mysql-questions-01.html#null-%E5%92%8C-%E7%9A%84%E5%8C%BA%E5%88%AB%E6%98%AF%E4%BB%80%E4%B9%88">NULL 和 &#39;&#39; 的区别是什么？</a></h3>
 <p><code>NULL</code> 和 <code>&#39;&#39;</code> (空字符串) 是两个完全不同的值，它们分别表示不同的含义，并在数据库中有着不同的行为。<code>NULL</code> 代表缺失或未知的数据，而 <code>&#39;&#39;</code> 表示一个已知存在的空字符串。它们的主要区别如下：</p>
 <ol>
 <li><p><strong>含义</strong> :</p>
@@ -312,7 +349,7 @@ WHERE EXISTS (SELECT column_name FROM another_table WHERE condition);</p>
 </li>
 </ol>
 <h3 id="mysql-基础架构"><a href="https://javaguide.cn/database/mysql/mysql-questions-01.html#mysql-%E5%9F%BA%E7%A1%80%E6%9E%B6%E6%9E%84">MySQL 基础架构</a></h3>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-45.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-45.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-45.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-45.png" alt=""></a></p>
 <p>从上图可以看出， MySQL 主要由下面几部分构成：</p>
 <ul>
 <li><p><strong>连接器：</strong>  身份认证和权限相关(登录 MySQL 的时候)。</p>
@@ -342,7 +379,7 @@ WHERE EXISTS (SELECT column_name FROM another_table WHERE condition);</p>
 <li><p>InnoDB 的性能比 MyISAM 更强大。</p>
 </li>
 </ul>
-<h2 id="索引为什么用b树">索引为什么用B+树</h2>
+<h2 id="索引为什么用b-树">索引为什么用B+树</h2>
 <p><a href="https://www.yuque.com/snailclimb/mf2z3k/wghadf">MySQL 索引：索引为什么使用 B+树？</a></p>
 <p>B+树与 B 树相比，有以下优势：</p>
 <p>●更少的 IO 次数：B+树的非叶节点只包含键，而不包含真实数据，因此每个节点存储的记录个数比 B 数多很多（即阶 m 更大），因此 B+树的高度更低，访问时所需要的 IO 次数更少。此外，由于每个节点存储的记录数更多，所以对访问局部性原理的利用更好，缓存命中率更高。<br>●更适于范围查询：在 B 树中进行范围查询时，首先找到要查找的下限，然后对 B 树进行中序遍历，直到找到查找的上限；而 B+树的范围查询，只需要对链表进行遍历即可。<br>●更稳定的查询效率：B 树的查询时间复杂度在 1 到树高之间(分别对应记录在根节点和叶节点)，而 B+树的查询复杂度则稳定为树高，因为所有数据都在叶节点。</p>
@@ -353,11 +390,11 @@ WHERE EXISTS (SELECT column_name FROM another_table WHERE condition);</p>
 <pre><code># 开启一个事务
 </code></pre>
 <p>START TRANSACTION;</p>
-<h1 id="多条-sql-语句">多条 SQL 语句</h1>
+<h2 id="多条-sql-语句">多条 SQL 语句</h2>
 <p>SQL1,SQL2...</p>
 <h2 id="提交事务">提交事务</h2>
 <p>COMMIT;</p>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-49.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-49.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-49.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-49.png" alt=""></a></p>
 <ol>
 <li><p><strong>原子性</strong> （<code>Atomicity</code>）：事务是最小的执行单位，不允许分割。事务的原子性确保动作要么全部完成，要么完全不起作用；</p>
 </li>
@@ -369,7 +406,7 @@ WHERE EXISTS (SELECT column_name FROM another_table WHERE condition);</p>
 </li>
 </ol>
 <h2 id="索引">索引</h2>
-<h3 id=""></h3>
+<h3 id="section"></h3>
 <p>讲讲索引的分类是什么？</p>
 <p>MySQL可以按照四个角度来分类索引。</p>
 <ul>
@@ -397,7 +434,7 @@ WHERE EXISTS (SELECT column_name FROM another_table WHERE condition);</p>
 </li>
 </ul>
 <p>通过将多个字段组合成一个索引，该索引就被称为联合索引。</p>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-51.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-51.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-51.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-51.png" alt=""></a></p>
 <h3 id="聚簇索引和非聚簇索引">聚簇索引和非聚簇索引</h3>
 <p>如上图，其主要区别在于，聚簇索引的叶子节点存的是数据本身，而非聚簇索引的叶子结点存的是指向数据的指针或者主键值。</p>
 <ul>
@@ -414,7 +451,7 @@ WHERE EXISTS (SELECT column_name FROM another_table WHERE condition);</p>
 <li><p>如果更新的数据是索引数据，那么存储结构是有变化的，因为要维护 b+树的有序性</p>
 </li>
 </ul>
-<h3 id="什么字段适合做主键？">什么字段适合做主键？</h3>
+<h3 id="什么字段适合做主键">什么字段适合做主键？</h3>
 <ul>
 <li><p>字段具有唯一性，且不能为空的特性</p>
 </li>
@@ -430,7 +467,7 @@ WHERE EXISTS (SELECT column_name FROM another_table WHERE condition);</p>
 <p>区分度的计算方式 ：select count(DISTINCT sex)/count(*) from sys_user</p>
 <p>实际上对于性别字段不适合创建索引，是因为select * 操作，还得进行50w次回表操作，根据主键从聚簇索引中找到其他字段 ，这一部分开销从上面的测试来说还是比较大的，所以从性能角度来看不建议性别字段加索引，加上索引并不是索引失效，而是回表操作使得变慢的。</p>
 <p>既然走索引的查询的成本比全表扫描高，优化器就会选择全表扫描的方向进行查询，这时候建立的性别字段索引就没有启到加快查询的作用，反而还因为创建了索引占用了空间。</p>
-<h2 id="b＋树的好处">B＋树的好处</h2>
+<h2 id="b-树的好处">B＋树的好处</h2>
 <p>B 树和 B+ 都是通过多叉树的方式，会将树的高度变矮，所以这两个数据结构非常适合检索存于磁盘中的数据。</p>
 <p>但是 MySQL 默认的存储引擎 InnoDB 采用的是 B+ 作为索引的数据结构，原因有：</p>
 <ul>
@@ -442,7 +479,7 @@ WHERE EXISTS (SELECT column_name FROM another_table WHERE condition);</p>
 </li>
 </ul>
 <p>建立联合索引时的字段顺序，对索引效率也有很大影响。越靠前的字段被用于索引过滤的概率越高，实际开发工作中<strong>建立联合索引时，要把区分度大的字段排在前面，这样区分度大的字段越有可能被更多的 SQL 使用到</strong> 。</p>
-<h3 id="索引失效的情况：">索引失效的情况：</h3>
+<h3 id="索引失效的情况">索引失效的情况：</h3>
 <ul>
 <li><p>当我们使用左或者左右模糊匹配的时候，也就是 like %xx 或者 like %xx%这两种方式都会造成索引失效；</p>
 </li>
@@ -490,9 +527,9 @@ WHERE EXISTS (SELECT column_name FROM another_table WHERE condition);</p>
 <td>合并左右表所有数据</td>
 </tr>
 </tbody></table></div>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-50.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-50.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-50.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-50.png" alt=""></a></p>
 <h3 id="example">example</h3>
-<h4 id="1️⃣-employees-表">1️⃣ <strong>employees 表</strong></h4>
+<h4 id="1-employees-表">1️⃣ <strong>employees 表</strong></h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -522,7 +559,7 @@ WHERE EXISTS (SELECT column_name FROM another_table WHERE condition);</p>
 <td>NULL</td>
 </tr>
 </tbody></table></div>
-<h4 id="2️⃣-departments-表">2️⃣ <strong>departments 表</strong></h4>
+<h4 id="2-departments-表">2️⃣ <strong>departments 表</strong></h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -633,7 +670,7 @@ ON employees.department_id = departments.id;</p>
 <td>HR</td>
 </tr>
 </tbody></table></div>
-<h3 id="full-outer-join（全连接）">FULL OUTER JOIN（全连接）</h3>
+<h3 id="full-outer-join-全连接">FULL OUTER JOIN（全连接）</h3>
 <p>（在 MySQL 中需用 <code>UNION</code> 模拟）：</p>
 <pre><code>SELECT * FROM employees LEFT JOIN departments ON employees.department_id = departments.id
 </code></pre>
@@ -697,7 +734,7 @@ SELECT * FROM users u
 WHERE EXISTS (SELECT 1 FROM orders o 
             WHERE o.user_id = u.id AND o.amount &gt; 100);</p>
 <h2 id="事务">事务</h2>
-<h3 id="事务的特性：（acid）">事务的特性：（ACID）</h3>
+<h3 id="事务的特性-acid">事务的特性：（ACID）</h3>
 <ul>
 <li><p><strong>原子性（Atomicity）</strong> ：一个事务中的所有操作，要么全部完成，要么全部不完成，不会结束在中间某个环节，而且事务在执行过程中发生错误，会被回滚到事务开始前的状态，就像这个事务从来没有执行过一样，就好比买一件商品，购买成功时，则给商家付了钱，商品到手；购买失败时，则商品在商家手中，消费者的钱也没花出去。</p>
 </li>
@@ -716,7 +753,7 @@ WHERE EXISTS (SELECT 1 FROM orders o
 <li><p><strong>一致性则是通过持久性+原子性+隔离性来保证；</strong></p>
 </li>
 </ul>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-54.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-54.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-54.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-54.png" alt=""></a></p>
 <h3 id="并发事务造成的问题">并发事务造成的问题</h3>
 <h4 id="脏读">脏读</h4>
 <p>一个事务读取数据并且对数据进行了修改，这个修改对其他事务来说是可见的，即使当前事务没有提交。这时另外一个事务读取了这个还未提交的数据，但第一个事务突然回滚，导致数据并没有被提交到数据库，那第二个事务读取到的就是脏数据，这也就是脏读的由来。</p>
@@ -765,8 +802,8 @@ WHERE EXISTS (SELECT 1 FROM orders o
 <p><strong>4、版本的回收：</strong></p>
 <p>为了防止数据库中的版本无限增长，MVCC 会定期进行版本的回收。回收机制会删除已经不再需要的旧版本数据，从而释放空间。</p>
 <p>MVCC 通过创建数据的多个版本和使用快照读取来实现并发控制。读操作使用旧版本数据的快照，写操作创建新版本，并确保原始版本仍然可用。这样，不同的事务可以在一定程度上并发执行，而不会相互干扰，从而提高了数据库的并发性能和数据一致性。</p>
-<h3 id="讲一下mysql里有哪些锁？">讲一下mysql里有哪些锁？</h3>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-55.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-55.png" alt=""></a></p>
+<h3 id="讲一下mysql里有哪些锁">讲一下mysql里有哪些锁？</h3>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-55.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-55.png" alt=""></a></p>
 <p><strong>全局锁</strong> ：通过flush tables with read lock 语句会将整个数据库就处于只读状态了，这时其他线程执行以下操作，增删改或者表结构修改都会阻塞。全局锁主要应用于做<strong>全库逻辑备份</strong> ，这样在备份数据库期间，不会因为数据或表结构的更新，而出现备份文件的数据与预期的不一样。</p>
 <p><strong>表级锁</strong> ：MySQL 里面表级别的锁有这几种：</p>
 <ul>
@@ -785,7 +822,7 @@ WHERE EXISTS (SELECT 1 FROM orders o
 <li><p>Next-Key Lock 称为临键锁，是 Record Lock + Gap Lock 的组合，锁定一个范围，并且锁定记录本身。</p>
 </li>
 </ul>
-<h3 id="数据库的表锁和行锁有什么作用？">数据库的表锁和行锁有什么作用？</h3>
+<h3 id="数据库的表锁和行锁有什么作用">数据库的表锁和行锁有什么作用？</h3>
 <p>表锁的作用：</p>
 <ul>
 <li><p><strong>整体控制</strong> ：表锁可以用来控制整个表的并发访问，当一个事务获取了表锁时，其他事务无法对该表进行任何读写操作，从而确保数据的完整性和一致性。</p>
@@ -805,21 +842,59 @@ WHERE EXISTS (SELECT 1 FROM orders o
 </li>
 </ul>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=%E6%9C%8D%E5%8A%A1%E5%99%A8%E5%90%8E%E7%AB%AF%E5%86%85%E5%AE%B9">服务器后端内容</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2025-04-10/面向应用的计算机网络.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">面向应用的计算机网络</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2025-04-14/data-structure-algorithm-template.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">Data Structure &amp;amp; Algorithm Template</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#日志的功用">日志的功用</a><a class="toc-h3" href="#redo-log">redo log</a><a class="toc-h2" href="#数据库三大范式是什么">数据库三大范式是什么？</a><a class="toc-h2" href="#mysql常见数据类型">MySQL常见数据类型</a><a class="toc-h3" href="#char-和-varchar-的区别是什么">CHAR 和 VARCHAR 的区别是什么？</a><a class="toc-h3" href="#int-1-int-10-在mysql有什么不同">int(1) int(10) 在mysql有什么不同？</a><a class="toc-h3" href="#ip地址如何在数据库里存储">#IP地址如何在数据库里存储？</a><a class="toc-h3" href="#外键约束">外键约束</a><a class="toc-h3" href="#mysql的关键字in和exist">MySQL的关键字in和exist</a><a class="toc-h3" href="#sql查询语句的执行顺序是怎么样的">SQL查询语句的执行顺序是怎么样的？</a><a class="toc-h3" href="#函数依赖中的重要概念">函数依赖中的重要概念</a><a class="toc-h3" href="#为什么不推荐使用外键与级联">为什么不推荐使用外键与级联？</a><a class="toc-h3" href="#drop-delete-与-truncate-区别">drop、delete 与 truncate 区别？</a><a class="toc-h3" href="#数据库设计通常分为哪几步">数据库设计通常分为哪几步?</a><a class="toc-h3" href="#mysql的优点">MySQL的优点</a><a class="toc-h3" href="#null-和-的区别是什么">NULL 和 &#39;&#39; 的区别是什么？</a><a class="toc-h3" href="#mysql-基础架构">MySQL 基础架构</a><a class="toc-h2" href="#索引为什么用b-树">索引为什么用B+树</a><a class="toc-h2" href="#mysql的事务">MySQL的事务</a><a class="toc-h2" href="#多条-sql-语句">多条 SQL 语句</a><a class="toc-h2" href="#提交事务">提交事务</a><a class="toc-h2" href="#索引">索引</a><a class="toc-h3" href="#section"></a><a class="toc-h3" href="#聚簇索引和非聚簇索引">聚簇索引和非聚簇索引</a><a class="toc-h3" href="#什么字段适合做主键">什么字段适合做主键？</a><a class="toc-h2" href="#b-树的好处">B＋树的好处</a><a class="toc-h3" href="#索引失效的情况">索引失效的情况：</a><a class="toc-h2" href="#数据库的几种连接">数据库的几种连接</a><a class="toc-h3" href="#example">example</a><a class="toc-h3" href="#left-join">left join</a><a class="toc-h3" href="#right-join">right join</a><a class="toc-h3" href="#full-outer-join-全连接">FULL OUTER JOIN（全连接）</a><a class="toc-h3" href="#in和exist的差别">in和exist的差别</a><a class="toc-h2" href="#事务">事务</a><a class="toc-h3" href="#事务的特性-acid">事务的特性：（ACID）</a><a class="toc-h3" href="#并发事务造成的问题">并发事务造成的问题</a><a class="toc-h3" href="#并发事务的控制方式">并发事务的控制方式</a><a class="toc-h3" href="#讲一下mysql里有哪些锁">讲一下mysql里有哪些锁？</a><a class="toc-h3" href="#数据库的表锁和行锁有什么作用">数据库的表锁和行锁有什么作用？</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

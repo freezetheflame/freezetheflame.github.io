@@ -1,37 +1,74 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="把古代政治制度的组织结构直接当作 multi-agent 系统的编排架构。Agent 必须严格遵循职位职责，不能越权；用户扮演&quot;皇帝&quot;，只负责下达任务（上谕）、审批（朱批/驳回）、阅取汇报（奏章）。">
   <title>三省六部制 Multi-Agent：可换装的制度化智能体组织 | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2026-08-02</p>
-        <h1>三省六部制 Multi-Agent：可换装的制度化智能体组织</h1>
-        <div class="post-meta">
-          <span>2026-08-02</span>
-          <span class="tag">agent</span><span class="tag">multi-agent</span><span class="tag">架构设计</span><span class="tag">idea</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <h2 id="核心-idea">核心 Idea</h2>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2026">2026</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">三省六部制 Multi-Agent：可换装的制度化智能体组织</h1>
+          <div class="article-meta"><time datetime="2026-08-02">2026-08-02</time><span class="dot" aria-hidden="true">·</span><span>约 2 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=agent">agent</a><a class="text-tag-link" href="../../posts/index.html?tag=multi-agent">multi-agent</a><a class="text-tag-link" href="../../posts/index.html?tag=%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1">架构设计</a><a class="text-tag-link" href="../../posts/index.html?tag=idea">idea</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（7）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#核心-idea">核心 Idea</a><a class="toc-h2" href="#制度一-唐代三省六部制">制度一：唐代三省六部制</a><a class="toc-h3" href="#组织映射">组织映射</a><a class="toc-h3" href="#制度机制-现代对应">制度机制 → 现代对应</a><a class="toc-h2" href="#制度二-郡县制-研究方向-管理内容即郡县">制度二：郡县制（研究方向 / 管理内容即郡县）</a><a class="toc-h2" href="#动态制度核心设计-未来要做的事">动态制度核心设计（未来要做的事）</a><a class="toc-h2" href="#待定问题-下次继续">待定问题（下次继续）</a></div>
+        </details>
+
+        <article class="prose">
+<h2 id="核心-idea">核心 Idea</h2>
 <p>把<strong>古代政治制度的组织结构</strong>直接当作 multi-agent 系统的编排架构。Agent 必须严格遵循职位职责，不能越权；用户扮演&quot;皇帝&quot;，只负责下达任务（上谕）、审批（朱批/驳回）、阅取汇报（奏章）。</p>
 <p>与常规 multi-agent 系统（随意拆几个 role 拼一个 pipeline）的本质区别：</p>
 <ol>
@@ -39,7 +76,7 @@
 <li><strong>权力制衡内置</strong>：不是&quot;流水线式&quot;的接力，而是有审核、有驳回、有复审的真实治理结构。</li>
 <li><strong>职位即约束</strong>：Agent 的行为边界由制度严格限定，越权在系统层面被拦截，而不是靠提示词自觉。</li>
 </ol>
-<h2 id="制度一：唐代三省六部制">制度一：唐代三省六部制</h2>
+<h2 id="制度一-唐代三省六部制">制度一：唐代三省六部制</h2>
 <h3 id="组织映射">组织映射</h3>
 <pre><code>                 ┌─────────────────┐
                  │    皇 帝 (用户)   │ ← 上谕 / 朱批 / 阅奏章
@@ -64,7 +101,7 @@
                  │   皇帝阅示 (用户) │
                  └─────────────────┘
 </code></pre>
-<h3 id="制度机制-→-现代对应">制度机制 → 现代对应</h3>
+<h3 id="制度机制-现代对应">制度机制 → 现代对应</h3>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -104,7 +141,7 @@
 <td>决策贵精、执行贵快</td>
 </tr>
 </tbody></table></div>
-<h2 id="制度二：郡县制（研究方向--管理内容即郡县）">制度二：郡县制（研究方向 / 管理内容即郡县）</h2>
+<h2 id="制度二-郡县制-研究方向-管理内容即郡县">制度二：郡县制（研究方向 / 管理内容即郡县）</h2>
 <p>用户已有方向：<strong>把研究方向和日常管理内容当作&quot;郡县&quot;来治理</strong>。</p>
 <ul>
 <li>每个研究方向（LLM 算子 / Agent 测试 / 博客 / 政务报送 / 数学项目…）= 一个郡/县</li>
@@ -113,7 +150,7 @@
 <li>皇帝只关注：郡县自治不了的大事、跨郡冲突、最终成果汇报</li>
 <li>优点：天然贴合&quot;多个并行研究项目&quot;的组织方式，每个方向有专职 Agent 长期跟踪，不必每次都从零开始</li>
 </ul>
-<h2 id="动态制度核心设计（未来要做的事）">动态制度核心设计（未来要做的事）</h2>
+<h2 id="动态制度核心设计-未来要做的事">动态制度核心设计（未来要做的事）</h2>
 <ul>
 <li><strong>制度定义层</strong>：每种制度 = 一份结构化定义（角色清单 / 层级关系 / 职权边界 / 消息协议 / 汇报链 / 审批节点）</li>
 <li><strong>运行层</strong>：通用的流程引擎读取制度定义，驱动 Agent 流转</li>
@@ -121,28 +158,66 @@
 <li><strong>约束强制</strong>：职位边界、汇报链路在运行层强制校验，违反即拦截</li>
 <li><strong>皇帝视图</strong>：用户只看最终汇报 + 关键审批点，过程全程留痕可查</li>
 </ul>
-<h2 id="待定问题（下次继续）">待定问题（下次继续）</h2>
+<h2 id="待定问题-下次继续">待定问题（下次继续）</h2>
 <ul>
 <li>底层实现：自研 Python 编排引擎 / 基于 Hermes delegate_task / 基于 NanoHarness</li>
 <li>第一个落地场景：代码任务全流程验证（需求→设计→评审→实现→测试）</li>
 <li>皇帝参与度：每步朱批 vs 只审最终奏章</li>
 </ul>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=agent">agent</a><a class="text-tag-link" href="../../posts/index.html?tag=multi-agent">multi-agent</a><a class="text-tag-link" href="../../posts/index.html?tag=%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1">架构设计</a><a class="text-tag-link" href="../../posts/index.html?tag=idea">idea</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2026-08-02-mattpocock-skills/mattpocock-skills.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">mattpocock/skills：20 万星的 Agent 技能仓库到底做了什么</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2026-09-01-security-framework-axes/security-framework-axes.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">安全分类框架的本质：每根轴回答一个不同的问题</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#核心-idea">核心 Idea</a><a class="toc-h2" href="#制度一-唐代三省六部制">制度一：唐代三省六部制</a><a class="toc-h3" href="#组织映射">组织映射</a><a class="toc-h3" href="#制度机制-现代对应">制度机制 → 现代对应</a><a class="toc-h2" href="#制度二-郡县制-研究方向-管理内容即郡县">制度二：郡县制（研究方向 / 管理内容即郡县）</a><a class="toc-h2" href="#动态制度核心设计-未来要做的事">动态制度核心设计（未来要做的事）</a><a class="toc-h2" href="#待定问题-下次继续">待定问题（下次继续）</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

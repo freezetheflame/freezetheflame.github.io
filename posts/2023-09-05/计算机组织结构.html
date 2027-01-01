@@ -1,54 +1,91 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="课程回顾：什么是计算机？">
   <title>计算机组织结构 | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2023-09-05</p>
-        <h1>计算机组织结构</h1>
-        <div class="post-meta">
-          <span>2023-09-05</span>
-          <span class="tag">Windows相关</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <p>by rtw</p>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2023">2023</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">计算机组织结构</h1>
+          <div class="article-meta"><time datetime="2023-09-05">2023-09-05</time><span class="dot" aria-hidden="true">·</span><span>约 22 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=Windows%E7%9B%B8%E5%85%B3">Windows相关</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（11）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#techniques-of-cache-mapping">Techniques of Cache Mapping</a><a class="toc-h3" href="#1-direct-mapping">1. Direct Mapping</a><a class="toc-h2" href="#cache-line-number-address-of-the-main-memory-block-modulo-total-number-of-lines-in-cache">Cache line number = (Address of the Main Memory Block ) Modulo (Total number of lines in Cache)</a><a class="toc-h3" href="#2-fully-associative-mapping">2. Fully Associative Mapping</a><a class="toc-h3" href="#3-k-way-set-associative-mapping">3. K-way Set Associative Mapping</a><a class="toc-h3" href="#解决-通过流水线停顿解决数据冒险">解决：通过流水线停顿解决数据冒险</a><a class="toc-h2" href="#总线">总线</a><a class="toc-h2" href="#总线传输的四个阶段">总线传输的四个阶段：</a><a class="toc-h2" href="#数据通路">数据通路</a><a class="toc-h3" href="#cpu任务">CPU任务</a><a class="toc-h2" href="#校验码">校验码</a></div>
+        </details>
+
+        <article class="prose">
+<p>by rtw</p>
 <p>课程回顾：什么是计算机？</p>
 <p>通用电子数字计算机 所有计算机在给予足够时间和容量存储的条件下都可以完成相同的计算</p>
 <p>什么是组织与结构：</p>
 <p>组织：对于编程人员不可见<br>操作单元及其相互连接</p>
 <p>结构：可见<br>直接影响程序逻辑执行的属性 比如：是否有乘法指令？</p>
 <p>IA-32指令概述</p>
-<p class="img-wrap"><a href="../../assets/images/2023/10/image-54.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/10/image-54.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/10/image-54.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/10/image-54.png" alt=""></a></p>
 <p>以上是计算机系统的大致数据通路，而取指执行的大致步骤如下</p>
-<p class="img-wrap"><a href="../../assets/images/2023/10/image-55.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/10/image-55.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2023/10/image-56.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/10/image-56.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2023/10/image-57.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/10/image-57.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/10/image-55.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/10/image-55.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/10/image-56.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/10/image-56.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/10/image-57.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/10/image-57.png" alt=""></a></p>
 <p>可以看到编译的汇编指令，和反汇编指令差一个l,w等表示长短的符号。</p>
-<p class="img-wrap"><a href="../../assets/images/2023/10/image-58.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/10/image-58.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2023/10/image-59.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/10/image-59.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2023/10/image-60.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/10/image-60.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2023/10/image-61.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/10/image-61.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2023/10/image-62.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/10/image-62.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/10/image-58.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/10/image-58.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/10/image-59.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/10/image-59.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/10/image-60.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/10/image-60.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/10/image-61.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/10/image-61.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/10/image-62.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/10/image-62.png" alt=""></a></p>
 <blockquote>
 </blockquote>
 <blockquote>
@@ -66,15 +103,15 @@
 <li><p>大多数存储器是字节寻址的，而执行科学计算的计算机通<br>常是64位寻址的</p>
 </li>
 </ul>
-<p class="img-wrap"><a href="../../assets/images/2023/10/image-78.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/10/image-78.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/10/image-78.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/10/image-78.png" alt=""></a></p>
 <p>RAM</p>
 <p>特性：易失性</p>
 <p>类别：DRAM and SRAM ——&gt;dynamic and static</p>
 <p>DRAM需要电容充电，需要周期地充电刷新以维护数据存储</p>
 <p>SRAM只要有电源，就可以一直维持数据</p>
-<p class="img-wrap"><a href="../../assets/images/2023/10/image-79.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/10/image-79.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2023/10/image-80.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/10/image-80.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2023/10/image-81.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/10/image-81.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/10/image-79.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/10/image-79.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/10/image-80.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/10/image-80.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/10/image-81.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/10/image-81.png" alt=""></a></p>
 <p>DDR ➔ DDR2 ➔ DDR3 ➔ DDR4</p>
 <ul>
 <li><p>增加操作频率</p>
@@ -123,12 +160,12 @@
 <p>4k<em>8位的意思就是：由8个64</em>64<strong>存储矩阵，并联</strong> 构成的<strong>存储体</strong></p>
 <p>Cache Mapping</p>
 <p>In simpler words, cache mapping refers to a technique using which we bring the main memory into the cache memory. Here is a diagram that illustrates the actual process of mapping:</p>
-<p class="img-wrap"><a href="../../assets/images/2023/10/image-74.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/10/image-74.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/10/image-74.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/10/image-74.png" alt=""></a></p>
 <h2 id="techniques-of-cache-mapping">Techniques of Cache Mapping</h2>
-<p class="img-wrap"><a href="../../assets/images/2023/10/image-75.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/10/image-75.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/10/image-75.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/10/image-75.png" alt=""></a></p>
 <h3 id="1-direct-mapping">1. Direct Mapping</h3>
 <p>In the case of <a href="https://byjus.com/gate/direct-mapping-notes/"><em>direct mapping</em></a>, a certain block of the main memory would be able to map a cache only up to a certain line of the cache. The total line numbers of cache to which any distinct block can map are given by the following:</p>
-<h2 id="cache-line-number--address-of-the-main-memory-block--modulo-total-number-of-lines-in-cache">Cache line number = (Address of the Main Memory Block ) Modulo (Total number of lines in Cache)</h2>
+<h2 id="cache-line-number-address-of-the-main-memory-block-modulo-total-number-of-lines-in-cache">Cache line number = (Address of the Main Memory Block ) Modulo (Total number of lines in Cache)</h2>
 <h4 id="for-example">For example,</h4>
 <ul>
 <li><p>Let us consider that particular cache memory is divided into a total of ‘n’ number of lines.</p>
@@ -136,8 +173,8 @@
 <li><p>Then, the block ‘j’ of the main memory would be able to map to line number only of the cache (j mod n).</p>
 </li>
 </ul>
-<p class="img-wrap"><a href="../../assets/images/2023/10/image-76.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/10/image-76.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2023/10/image-77.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/10/image-77.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/10/image-76.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/10/image-76.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/10/image-77.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/10/image-77.png" alt=""></a></p>
 <p>全关联映射（Fully Associative Mapping）和直接映射（Direct Mapping）是两种不同的缓存映射方式，它们在缓存设计和性能特征上有以下区别：</p>
 <ol>
 <li><p><strong>映射方式</strong> ：直接映射将每个主存块映射到缓存的固定位置，而全关联映射允许每个主存块在缓存中的任意位置。</p>
@@ -182,14 +219,14 @@
 <li><p>Therefore, the k-way set associative mapping needs a certain type of replacement algorithm.</p>
 </li>
 </ul>
-<p class="img-wrap"><a href="../../assets/images/2023/11/image-22.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/11/image-22.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/11/image-22.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/11/image-22.png" alt=""></a></p>
 <p>RAID磁盘阵列</p>
 <p>RAID （ Redundant Array of Independent Disks ）即独立磁盘冗余阵列，简称为「磁盘阵列」，其实就是用多个独立的磁盘组成在一起形成一个大的磁盘系统，从而实现比单块磁盘更好的存储性能和更高的可靠性。</p>
 <p>RAID 0</p>
 <p>RAID0 是一种非常简单的的方式，它将多块磁盘组合在一起形成一个大容量的存储。当我们要写数据的时候，会将数据分为N份，以独立的方式实现N块磁盘的读写，那么这N份数据会同时并发的写到磁盘中，因此执行性能非常的高。</p>
 <p>就是把<strong>x块同样的硬盘</strong> 用硬件的形式通过智能磁盘控制器或用操作系统中的磁盘驱动程序以软件的方式<strong>串联在一起，形成一个独立的逻辑驱动器</strong> ，容量是单独硬盘的x倍,在电脑数据写时被依次写入到各磁盘中，当一块磁盘的空间用尽时，数据就会被自动写入到下一块</p>
 <p>磁盘中，它的好处是可以增加磁盘的容量。速度与其中任何一块磁盘的速度相同，如果其中的<strong>任何一块磁盘出现故障，整个系统将会受到破坏</strong> ，可靠性是单独使用一块硬盘的1/n。 </p>
-<p class="img-wrap"><a href="../../assets/images/2023/11/image-23.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/11/image-23.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/11/image-23.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/11/image-23.png" alt=""></a></p>
 <p><strong>RAID 1</strong></p>
 <p>RAID1 是磁盘阵列中单位成本最高的一种方式。因为它的原理是在往磁盘写数据的时候，将同一份数据无差别的写两份到磁盘，分别写到工作磁盘和镜像磁盘，那么它的实际空间使用率只有50%了，两块磁盘当做一块用，这是一种比较昂贵的方案。</p>
 <p>RAID1其实与RAID0效果刚好相反。RAID1 这种写双份的做法，就给数据做了一个冗余备份。这样的话，任何一块磁盘损坏了，都可以再基于另外一块磁盘去恢复数据，数据的可靠性非常强，但性能就没那么好了。</p>
@@ -199,31 +236,31 @@
 <p>  （4）出现硬盘故障的RAID系统不再可靠，应当及时的更换损坏的硬盘，否则剩余的镜像盘也出现问题，那么整个系统就会崩溃。 </p>
 <p>  （5）更换新盘后原有数据会需要很长时间同步镜像，外界对数据的访问不会受到影响，只是这时整个系统的性能有所下降。 </p>
 <p> _  （6）RAID 1磁盘控制器的负载相当大，用多个磁盘控制器可以提高数据的安全性和可用性。 _</p>
-<p class="img-wrap"><a href="../../assets/images/2023/11/image-24.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/11/image-24.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/11/image-24.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/11/image-24.png" alt=""></a></p>
 <p>RAID 2</p>
 <pre><code>可以认为是RAID0的改进版，加入了汉明码(Hanmming Code)错误校验。电脑在写入数据时在一个磁盘上保存数据的各个位，同时把一个数据不同的位运算得到的**海明校验码** 保存另一组**校验磁盘** 上，使用校验磁盘作为错误检查和纠正ECC(Error Correcting Code)
 </code></pre>
 <p>盘。如下图，A0-A3四个盘是数据盘，Ax-Az三个盘是校验盘。由于海明码可以在数据发生错误的情况下将错误校正，<strong>以保证输出的正确</strong> 。但海明码使用数据冗余技术，使得<strong>输出数据的速率取决于驱动器组中速度最慢的磁盘</strong> 。RAID 2控制器的设计简单。 </p>
-<p class="img-wrap"><a href="../../assets/images/2023/11/image-25.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/11/image-25.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/11/image-25.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/11/image-25.png" alt=""></a></p>
 <p>RAID 3</p>
 <p> RAID 2的缺点主要是将数据以bit位作为单位来分割，将原本物理连续的扇区转变成了物理不连续、逻辑连续的，这样导致效率低下。RAID3 就准备从根本上就绝这个问题。</p>
 <pre><code>  在一个磁盘阵列中，一般情况下多于一个磁盘出现故障的几率是很小的，所有一般情况下，RAID3的安全性还是有保障的。
 </code></pre>
 <p>同RAID2一样，由于需要多磁盘同时联动，同时还需要校验。显然，RAID3不适用于有大量写操作的情况，因为这样会使得校验盘的负荷较大，降低RAID系统的性能。RAID3 常用于写操作较少，读操作较多的应用环境，比如数据库和WEB服务器。</p>
 <p>校验算法只能判断数据是否有误，不能判断出有那一位有误，更<strong>不能更正错误</strong> 。</p>
-<p class="img-wrap"><a href="../../assets/images/2023/11/image-26.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/11/image-26.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/11/image-26.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/11/image-26.png" alt=""></a></p>
 <p>RAID 4</p>
 <p>RAID4即<strong>带奇偶校验码的独立磁盘结构</strong> ，RAID 4和RAID 3很象，它对数据的访问是按数据块进行的，也就是按磁盘进行的，每次是一个盘，RAID 4的特点和RAID 3也挺象，不过在失败恢复时，它的难度可要比RAID 3大得多了，控制器的设计难度也要大许多，而且访问</p>
 <p>数据的效率不怎么好。 </p>
 <p>RAID 4 由块级条带化组成。在此级别中，将整个数据集或数据块写入数据磁盘，然后生成奇偶校验并将其存储在不同的磁盘集上。这个级别最多可以克服一个磁盘故障。如果发生多个磁盘故障，则无法恢复数据。RAID 3 和 RAID 4 都需要至少三个磁盘来实现 RAID。</p>
 <p>RAID 5</p>
 <p>用简单的语言来表示，至少使用3块硬盘（也可以更多）组建RAID5磁盘阵列，当有数据写入硬盘的时候，按照1块硬盘的方式就是直接写入这块硬盘的磁道，如果是RAID5的话这次数据写入会根据算法分成3部分，然后写入这3块硬盘，写入的同时还会在这3块硬盘上写入校验信息，当读取写入的数据的时候会分别从3块硬盘上读取数据内容，再通过检验信息进行校验。当其中有1块硬盘出现损坏的时候,就从另外2块硬盘上存储的数据可以计算出第3块硬盘的数据内容。也就是说raid5这种存储方式只允许有一块硬盘出现故障，出现故障时需要尽快更换。当更换故障硬盘后，在故障期间写入的数据会进行重新校验。 如果在未解决故障又坏1块，那就是灾难性的了。 做raid 5阵列所有磁盘容量必须一样大，当容量不同时，会以最小的容量为准。 最好硬盘转速一样，否则会影响性能，而且可用空间=磁盘数n-1，Raid 5 没有独立的奇偶校验盘，所有校验信息分散放在所有磁盘上， 只占用一个磁盘的容量。</p>
-<p class="img-wrap"><a href="../../assets/images/2023/11/image-27.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/11/image-27.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/11/image-27.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/11/image-27.png" alt=""></a></p>
 <p>RAID6 </p>
 <p>与raid5 唯一的不同就是两个校验位在不同的盘上，再加一个校验盘Q， 和P分开独立进行计算，可以处理至多三个盘出错的情况</p>
-<p class="img-wrap"><a href="../../assets/images/2023/11/image-28.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/11/image-28.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/11/image-28.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/11/image-28.png" alt=""></a></p>
 <p>外部存储器</p>
-<p class="img-wrap"><a href="../../assets/images/2023/11/image-29.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/11/image-29.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/11/image-29.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/11/image-29.png" alt=""></a></p>
 <p>磁盘存储器每个盘片表面有一个读写磁头，所有磁头通过机械方式固定在一起，同时移动</p>
 <p>在任何时候，所有磁头都位于距磁盘中心等距离的磁道上</p>
 <p>在读或写操作期间，磁头静止，而盘片在其下方旋转</p>
@@ -242,13 +279,13 @@
 <li>默认值为512B</li>
 </ul>
 <p>相邻磁道之间有间隙（gap），相邻的扇区之间也留有间隙（因此数据较大跨磁道时需要时间）</p>
-<p class="img-wrap"><a href="../../assets/images/2023/11/image-30.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/11/image-30.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/11/image-30.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/11/image-30.png" alt=""></a></p>
 <p>所有盘片上处于相同的相对位置的一组磁道被称为柱面<br>(cylinder)</p>
 <p><strong>硬磁盘存储器：I/O访问时间</strong></p>
 <p>寻道时间（seek time）：磁头定位到所需移动到的磁道所花费的时间</p>
 <p>旋转延迟（rotational delay）：等待响应扇区的起始处到达磁头所需的时间</p>
 <p>传送时间（transfer time）：数据传输所需的时间</p>
-<p class="img-wrap"><a href="../../assets/images/2023/11/image-39.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/11/image-39.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/11/image-39.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/11/image-39.png" alt=""></a></p>
 <p>当连续访问多个相邻的磁道时，跨越磁道：</p>
 <ul>
 <li><p>对于每个磁道都需要考虑旋转延迟</p>
@@ -256,8 +293,8 @@
 <li><p>通常只需要考虑第一个磁道的寻道时间，但在明确知道跨越每<br>个磁道需要的时间时需要考虑</p>
 </li>
 </ul>
-<p class="img-wrap"><a href="../../assets/images/2023/11/image-40.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/11/image-40.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2023/11/image-41.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/11/image-41.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/11/image-40.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/11/image-40.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/11/image-41.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/11/image-41.png" alt=""></a></p>
 <p>结构和数据冒险</p>
 <ul>
 <li><p>结构冒险（Structural Hazard）</p>
@@ -272,13 +309,13 @@
 <blockquote>
 <p>在CPU的流水线设计里，固然我们会遇到各种“危险”情况，使得流水线里的下一条指令不能正常运行。但是，我们其实还是可以通过“抢跑”的方式，“冒险”拿到了一个提升指令吞吐率的机会。流水线架构的CPU，是我们主动进行的冒险选择。我们期望能够通过冒险带来更高的回报</p>
 </blockquote>
-<p class="img-wrap"><a href="../../assets/images/2023/11/image-42.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/11/image-42.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/11/image-42.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/11/image-42.png" alt=""></a></p>
 <p>对于先后读写的情况，可以考虑用下面这种方式解决：</p>
-<h3 id="解决：通过流水线停顿解决数据冒险">解决：通过流水线停顿解决数据冒险</h3>
+<h3 id="解决-通过流水线停顿解决数据冒险">解决：通过流水线停顿解决数据冒险</h3>
 <p>除了读之后再进行读，可以发现，对于同一个寄存器或者内存地址的操作，都有明确强制的顺序要求。而这个顺序操作的要求，也为我们使用流水线带来了挑战。因为流水线架构的核心，就是在前一个指令还没有结束的时候，后面的指令就要开始执行。</p>
 <p>所以，我们要有解决这些数据冒险的方法。其中最简单最泵的一个方法，就是<strong>流水线停顿</strong> （Pipeline Stall），或者叫流水线冒泡（Pipeline Bubbling）。</p>
 <p>简单来说，就是如果我们发现了后面执行的执行，会对前面执行的指令有数据层面的依赖关系，那么最简单的方法就是“等一等”。我们在进行指令译码的时候，会拿到对应指令所需要访问的寄存器和内存地址。所以，在这个时候，我们能够判断出来，这个指令是否会触发数据冒险。如果会触发数据冒险，我们就可以决定，让整个流水线停顿一个或者多个周期。</p>
-<p class="img-wrap"><a href="../../assets/images/2023/11/image-43.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/11/image-43.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/11/image-43.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/11/image-43.png" alt=""></a></p>
 <p>虚拟存储器</p>
 <p>为了将更多地任务装入主存，可以考虑使用交换技术（分页和分区），以及虚拟存储器（每次仅调用需要的页面）</p>
 <p>分区：分 区方式将主存分为两大区域，存放操作系统是系统区和存放用户程序的用户区（浪费空间）</p>
@@ -291,7 +328,7 @@
 <p>命中 → 对应的实页号 + 页内地址 = 实地址 → 执行Cache的映射操作</p>
 <p>未命中 → 利用 I/O 系统将页调入主存 → 执行第②步</p>
 <p>【2011 统考真题】某计算机存储器按字节编址，虚拟（逻辑）地址空间大小为 16MB，主存（物理）<br>地址空间大小为 IMB，页面大小为 4KB；Cache 采用直接映射方式，共 8 行；主存与 Cache 之间交<br>换的块大小为 32B。系统运行到某一时刻时，页表的部分内容和 Cache 的部分内容分别如下的左图<br>和右图所示，图中页框号及标记字段的内容为十六进制形式。</p>
-<p class="img-wrap"><a href="../../assets/images/2023/11/image-46.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/11/image-46.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/11/image-46.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/11/image-46.png" alt=""></a></p>
 <p>回答下列问题：  </p>
 <ol>
 <li>虚拟地址共有几位，哪几位表示虚页号？物理地址共有几位，哪几位表示页框号（物理页<br>号）？  </li>
@@ -299,19 +336,19 @@
 <li>虚拟地址 001C60H 所在的页面是否在主存中？若在主存中，则该虚拟地址对应的物理地址是<br>什么？访问该地址时是否 Cache 命中？要求说明理由。  </li>
 <li>假定为该机配置一个四路组相关联的 TLB，共可存放 8 个页表项，若其当前内容（十六进<br>制）如下图所示，则此时虚拟地址 024BACH 所在的页面是否存在主存中？要求说明理由。</li>
 </ol>
-<p class="img-wrap"><a href="../../assets/images/2023/11/image-47.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/11/image-47.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2023/11/image-48.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/11/image-48.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2023/11/image-49.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/11/image-49.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/11/image-47.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/11/image-47.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/11/image-48.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/11/image-48.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/11/image-49.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/11/image-49.png" alt=""></a></p>
 <p>寻址</p>
 <p>立即寻址：采用立即数寻址的方式</p>
-<p class="img-wrap"><a href="../../assets/images/2023/12/image.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/12/image.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/12/image.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/12/image.png" alt=""></a></p>
 <p>寄存器寻址：即访问寄存器，方式为直接写出寄存器号</p>
-<p class="img-wrap"><a href="../../assets/images/2023/12/image-3.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/12/image-3.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/12/image-3.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/12/image-3.png" alt=""></a></p>
 <p>直接寻址：指令直接包含操作数的有效地址</p>
-<p class="img-wrap"><a href="../../assets/images/2023/12/image-1.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/12/image-1.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/12/image-1.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/12/image-1.png" alt=""></a></p>
 <p>（寄存器）间接寻址：操作数有效地址在寄存器中</p>
-<p class="img-wrap"><a href="../../assets/images/2023/12/image-2.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/12/image-2.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2023/12/image-4.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/12/image-4.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/12/image-2.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/12/image-2.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/12/image-4.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/12/image-4.png" alt=""></a></p>
 <p>相对寻址：有效地址是就是PC(（程序计数器）加偏移量</p>
 <p>栈寻址：栈指针保存在寄存器中，即与栈相关的是一个指针，他的值是栈顶指针</p>
 <h2 id="总线">总线</h2>
@@ -337,7 +374,7 @@
 <p>5，信号线数：地址线、数据线和控制线的总和</p>
 <p>6，总线控制方式：突发、自动、仲裁、逻辑、计数</p>
 <p>7，其他指标：负载能力</p>
-<h2 id="总线传输的四个阶段：">总线传输的四个阶段：</h2>
+<h2 id="总线传输的四个阶段">总线传输的四个阶段：</h2>
 <p>①申请分配阶段：分配下一周期的总线使用权，包括传输请求、总线仲裁。<br>②寻址阶段：取得主模块要访问的从模块的地址和命令。<br>③传输阶段：主模块和从模块进行数据交换，单向或双向。<br>④结束阶段：信息从总线撤除，让出总线使用权。</p>
 <p>猝发传输方式：在一个总线周期内传输存储地址连续的多个数据字，也就是说一次传输一个地址和一批地址连续的数据。</p>
 <p>总线的带宽（即单位时间内可以传输的总数据数）可以用公式计算：</p>
@@ -426,7 +463,7 @@
 </ul>
 </li>
 </ul>
-<p><a href="https://github.com/1Lucifer1/NJUSE-courses-from-YuLinLiu/blob/master/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E7%BB%87%E7%BB%93%E6%9E%84/%E7%9F%A5%E8%AF%86%E7%82%B9/assets/image-20200105233140955.png"><img src="https://github.com/1Lucifer1/NJUSE-courses-from-YuLinLiu/raw/master/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E7%BB%87%E7%BB%93%E6%9E%84/%E7%9F%A5%E8%AF%86%E7%82%B9/assets/image-20200105233140955.png" alt="image-20200105233140955"></a></p>
+<p class="img-wrap"><a class="img-link" href="https://github.com/1Lucifer1/NJUSE-courses-from-YuLinLiu/blob/master/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E7%BB%87%E7%BB%93%E6%9E%84/%E7%9F%A5%E8%AF%86%E7%82%B9/assets/image-20200105233140955.png"><img loading="lazy" decoding="async" src="https://github.com/1Lucifer1/NJUSE-courses-from-YuLinLiu/raw/master/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E7%BB%87%E7%BB%93%E6%9E%84/%E7%9F%A5%E8%AF%86%E7%82%B9/assets/image-20200105233140955.png" alt="image-20200105233140955"></a></p>
 <ul>
 <li><p>异步</p>
 <ul>
@@ -441,8 +478,8 @@
 </ul>
 </li>
 </ul>
-<p class="img-wrap"><a href="../../assets/images/2023/12/image-8.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/12/image-8.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2023/12/image-9.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/12/image-9.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/12/image-8.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/12/image-8.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/12/image-9.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/12/image-9.png" alt=""></a></p>
 <ul>
 <li><p>半同步：</p>
 <ul>
@@ -453,7 +490,7 @@
 </ul>
 </li>
 </ul>
-<p class="img-wrap"><a href="../../assets/images/2023/12/image-6.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/12/image-6.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/12/image-6.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/12/image-6.png" alt=""></a></p>
 <p>分割：把一次操作变成两次</p>
 <ul>
 <li><p>优点：增加总线利用</p>
@@ -461,7 +498,7 @@
 <li><p>缺点：增加总线交互时间以及系统复杂度</p>
 </li>
 </ul>
-<p class="img-wrap"><a href="../../assets/images/2023/12/image-7.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2023/12/image-7.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2023/12/image-7.png"><img loading="lazy" decoding="async" src="../../assets/images/2023/12/image-7.png" alt=""></a></p>
 <p>总线的用途区分：专用总线-&gt;始终只负责一项功能，或者始终分配给特定的计算机组件</p>
 <p>复用总线：多种用途的总线，可以节省成本，但是性能会降低也需要更加复杂的控制电路</p>
 <p>例题：</p>
@@ -635,21 +672,59 @@
 </li>
 </ul>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=Windows%E7%9B%B8%E5%85%B3">Windows相关</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2023-08-27/how-to-write-a-makefile-and-cmakelists.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">How to write makefile and CMakeLists.txt</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2023-09-09/编译原理.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">编译原理</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#techniques-of-cache-mapping">Techniques of Cache Mapping</a><a class="toc-h3" href="#1-direct-mapping">1. Direct Mapping</a><a class="toc-h2" href="#cache-line-number-address-of-the-main-memory-block-modulo-total-number-of-lines-in-cache">Cache line number = (Address of the Main Memory Block ) Modulo (Total number of lines in Cache)</a><a class="toc-h3" href="#2-fully-associative-mapping">2. Fully Associative Mapping</a><a class="toc-h3" href="#3-k-way-set-associative-mapping">3. K-way Set Associative Mapping</a><a class="toc-h3" href="#解决-通过流水线停顿解决数据冒险">解决：通过流水线停顿解决数据冒险</a><a class="toc-h2" href="#总线">总线</a><a class="toc-h2" href="#总线传输的四个阶段">总线传输的四个阶段：</a><a class="toc-h2" href="#数据通路">数据通路</a><a class="toc-h3" href="#cpu任务">CPU任务</a><a class="toc-h2" href="#校验码">校验码</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

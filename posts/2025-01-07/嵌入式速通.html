@@ -1,43 +1,80 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="def:嵌入式系统是“以应用为中心，以计算机技术为基础，软硬件可裁减，适用于应用系统对功 能、可靠性、成本、体积、功耗有严格要求的专用计算机系统”。">
   <title>嵌入式速通 | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2025-01-07</p>
-        <h1>嵌入式速通</h1>
-        <div class="post-meta">
-          <span>2025-01-07</span>
-          <span class="tag">Windows相关</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <h2 id="嵌入式系统概述：">嵌入式系统概述：</h2>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2025">2025</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">嵌入式速通</h1>
+          <div class="article-meta"><time datetime="2025-01-07">2025-01-07</time><span class="dot" aria-hidden="true">·</span><span>约 20 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=Windows%E7%9B%B8%E5%85%B3">Windows相关</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（40）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#嵌入式系统概述">嵌入式系统概述：</a><a class="toc-h2" href="#嵌入式微处理器">嵌入式微处理器：</a><a class="toc-h3" href="#流水线清空-分支预测技术">流水线清空，分支预测技术</a><a class="toc-h2" href="#选择微处理器的准则-步骤">选择微处理器的准则、步骤：</a><a class="toc-h2" href="#存储器架构">存储器架构</a><a class="toc-h3" href="#易失性存储器">易失性存储器</a><a class="toc-h3" href="#非易失性存储器">非易失性存储器</a><a class="toc-h3" href="#在嵌入式系统中的应用">在嵌入式系统中的应用</a><a class="toc-h3" href="#存储器系统的层次结构">存储器系统的层次结构</a><a class="toc-h3" href="#存储器访问时间难以预测">存储器访问时间难以预测</a><a class="toc-h2" href="#基于总线的计算机系统">基于总线的计算机系统</a><a class="toc-h3" href="#可编程i-o">可编程I/O</a><a class="toc-h3" href="#可重入">可重入</a><a class="toc-h3" href="#总线-分类-常用总线">总线，分类，常用总线</a><a class="toc-h2" href="#嵌入式软件系统">嵌入式软件系统</a><a class="toc-h3" href="#软件主导硬件-软硬件权衡">软件主导硬件、软硬件权衡</a><a class="toc-h3" href="#嵌入式软件系统层次结构">嵌入式软件系统层次结构</a><a class="toc-h3" href="#为何要为实时系统建立模型">为何要为实时系统建立模型</a><a class="toc-h3" href="#实时系统两种基本的程序模型-优缺点">实时系统两种基本的程序模型、优缺点</a><a class="toc-h3" href="#嵌入式软件架构模式">嵌入式软件架构模式</a><a class="toc-h3" href="#实时嵌入式软件常用的设计模式">实时嵌入式软件常用的设计模式:</a><a class="toc-h3" href="#数据获取-存储相关的中断设计模式">数据获取/存储相关的中断设计模式</a><a class="toc-h2" href="#rtos应用程序中的同步-资源-活动-不同方式-设计模式">RTOS应用程序中的同步（资源、活动），不同方式/设计模式</a><a class="toc-h2" href="#嵌入式操作系统">嵌入式操作系统</a><a class="toc-h2" href="#物联网操作系统-要求-通用架构-分类">物联网操作系统，要求，通用架构，分类</a><a class="toc-h3" href="#实时调度">实时调度</a><a class="toc-h2" href="#rms-edf及改进">RMS、EDF及改进</a><a class="toc-h2" href="#优先级反转">优先级反转</a><a class="toc-h2" href="#同步与通信-存储管理-静态-动态">同步与通信、存储管理（静态、动态）</a><a class="toc-h3" href="#信号量和互斥量">信号量和互斥量</a><a class="toc-h2" href="#bsp-bootloader">bsp, bootloader</a><a class="toc-h3" href="#引导模式">引导模式</a><a class="toc-h2" href="#启动过程">启动过程</a><a class="toc-h2" href="#建模">建模</a><a class="toc-h3" href="#建模语言">建模语言</a><a class="toc-h2" href="#fsm">FSM</a><a class="toc-h2" href="#嵌-式系统设计方法">嵌⼊式系统设计方法</a><a class="toc-h3" href="#软硬件划分">软硬件划分</a><a class="toc-h3" href="#物联">物联⽹</a><a class="toc-h3" href="#iot特征">IOT特征</a></div>
+        </details>
+
+        <article class="prose">
+<h2 id="嵌入式系统概述">嵌入式系统概述：</h2>
 <p>def:嵌入式系统是“以应用为中心，以计算机技术为基础，软硬件可裁减，适用于应用系统对功<br>能、可靠性、成本、体积、功耗有严格要求的专用计算机系统”。</p>
 <p>组成：嵌入式系统一般由嵌入式硬件和软件组成。<br>硬件以微处理器为核心、集成存储器和系统专用的输入输出设备。<br>软件包括：初始化代码及驱动、嵌入式操作系统和应用程序等。</p>
 <p>特征：形式多样，面向特定应用<br>高度制约的环境<br>与外部环境的交互，包含传感器和执行器<br>实时性要求</p>
-<h2 id="嵌入式微处理器：">嵌入式微处理器：</h2>
+<h2 id="嵌入式微处理器">嵌入式微处理器：</h2>
 <p>分类：单元、处理单元、微控制器、DSP处理器、SoC</p>
-<h3 id="流水线清空，分支预测技术">流水线清空，分支预测技术</h3>
+<h3 id="流水线清空-分支预测技术">流水线清空，分支预测技术</h3>
 <p>为什么清空：<br>分支指令的<strong>跳转或条件判断</strong> 等原因，导致流水线中的指令序列需要中断或清空，重新开<br>始执行新的指令序列。<br>这种中断和清空操作会导致流水线中已经执行的指令被丢弃，从而导致执行速度变慢。</p>
 <p>分支预测技术：减少流水线清空带来的性能损失而设计的一种技术</p>
 <p>它通过猜测分支指令的跳转目标，提前预测分支指令的执行路径，从而使得流水线可以继续执<br>行后续指令，而不需要中断和清空。</p>
@@ -48,7 +85,7 @@
 </li>
 </ul>
 <p>有动态和静态两种预测方式</p>
-<h2 id="选择微处理器的准则、步骤：">选择微处理器的准则、步骤：</h2>
+<h2 id="选择微处理器的准则-步骤">选择微处理器的准则、步骤：</h2>
 <p><strong>准则</strong> ：</p>
 <p>高效、经济地满足任务的计算需求<br>软件开发工具的可用性<br>广泛的可用性和可靠的微控制器来源</p>
 <p><strong>十个步骤</strong> ：</p>
@@ -96,7 +133,7 @@
 <p>系统设备是指操作系统启动时已经在系统中注册的标准设备，而用户设备则是操作系统启动时未在系统中注册的非标准设备</p>
 <p>分类——使用</p>
 <p>专用、共享、虚拟设备</p>
-<h3 id="可编程io">可编程I/O</h3>
+<h3 id="可编程i-o">可编程I/O</h3>
 <p>在通信过程中选择控制寄存器或数据缓冲区的三种方法：独立IO端口，内存映射IO，混合解决方案、混合模型包括内存映射的IO数据缓冲区和用于控制寄存器的独立IO端口</p>
 <h3 id="可重入">可重入</h3>
 <p>是指一个函数或子程序可以被多个任务或进程同时调用，而不会产生冲突或意外的结果</p>
@@ -111,13 +148,13 @@
 </ul>
 <p>消除不可重入代码的方式：避免共享变量、不可重入代码期间禁用中断、信号量</p>
 <p>例子：</p>
-<p class="img-wrap"><a href="../../assets/images/2025/01/image.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/01/image.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/01/image.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/01/image.png" alt=""></a></p>
 <p>timer_read的竞争条件之一可能是:<br>读取硬件，然后得到值0Xffff<br>在从变量timer_hi中获取时间的高十六位数值之前，硬件再次增加，到0x0000<br>溢出触发中断，ISR运行，此时timer_hi是00001，而不是几纳秒之前的0<br>ISR返回；timer_read例程，不知道发生了中断，只是将新的0001与先前读取的定时器值<br>0Xffff，并返回0x1ffff，一个非常不正确的值</p>
 <p>——解决方案：</p>
 <p>最简单的方法是在尝试读取计时器之前停止计时器——but 丢失时间。在此期间关闭中断将消除不必要的任务，但会增加系统延迟和复杂性</p>
 <p>另一种解决方案是先读取timer_hi变量，然后读取硬件计时器，然后重新读取timer_hi。如果<br>两个变量的值不相同，就会发生中断。迭代， 直到两个变量的读值相等——but在重负载的多任务环境中，例程可能会循环相当长的时间才获得两个相同的读数，函数的执行时间是不确定的</p>
 <p>or简单地禁用读取前后的中断</p>
-<h3 id="总线，分类，常用总线">总线，分类，常用总线</h3>
+<h3 id="总线-分类-常用总线">总线，分类，常用总线</h3>
 <p>总线（Bus）是计算机各种功能部件之间传送信息的公共通信干线</p>
 <p>总线特点：单总线——单一系统总线连接CPU、主存、IO，总线只能分时吞吐率受限制；双总线结构——在主存和CPU之间加一条存储总线，减轻系统总线负担；多总线——又增加IO总线</p>
 <h2 id="嵌入式软件系统">嵌入式软件系统</h2>
@@ -126,11 +163,11 @@
 <p>执行流程：嵌入式谁被会在开机就运行某个程序知道系统关机</p>
 <p>开发工具：交叉编译，有时候嵌入式应用中会包含小部分的汇编代码，连接器讲多个对象模块和函数库例程整合在一起，定位代码和数据；嵌入式调试器也是应对不同运行环境的工具</p>
 <p>软件组件：编译期提供的库应该是适合嵌入式环境的，并且OS提供与硬件交互接口</p>
-<h3 id="软件主导硬件、软硬件权衡">软件主导硬件、软硬件权衡</h3>
+<h3 id="软件主导硬件-软硬件权衡">软件主导硬件、软硬件权衡</h3>
 <p>——有关硬件的决策会对软件产生持久的影响</p>
 <p>事关微处理器的选择，内存大小组合，外设的设计</p>
 <h3 id="嵌入式软件系统层次结构">嵌入式软件系统层次结构</h3>
-<p class="img-wrap"><a href="../../assets/images/2025/01/image-1.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/01/image-1.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/01/image-1.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/01/image-1.png" alt=""></a></p>
 <h3 id="为何要为实时系统建立模型">为何要为实时系统建立模型</h3>
 <ul>
 <li><p>辅助测试和完善最终系统</p>
@@ -142,31 +179,31 @@
 <li><p>模型使得工程师能够预测程序的运行，从而满足系统的性能需求和功能需求</p>
 </li>
 </ul>
-<h3 id="实时系统两种基本的程序模型、优缺点">实时系统两种基本的程序模型、优缺点</h3>
+<h3 id="实时系统两种基本的程序模型-优缺点">实时系统两种基本的程序模型、优缺点</h3>
 <p>模型：视为单个或多个执行线程</p>
 <p>单个的优点：编程和再编程非常快速简单 改变系统响应特性的同时，往模型上添加新功能插件也相当容易<br>缺点：限制应用领域，难以安全，很难应用到不同行为或者环境的运行系统</p>
 <p>多线程模型优点：允许讲系统工作划分为几个逻辑阶段，编写程序各自处理；所有程序并行，可以引入新的通信协作模型如果有更高吞吐量的需求<br>缺点：可能会有资源竞争</p>
 <p><strong>传统/现代嵌入式软件开发</strong></p>
 <h3 id="嵌入式软件架构模式">嵌入式软件架构模式</h3>
 <p><strong>非结构化单体架构【高耦合】</strong></p>
-<p class="img-wrap"><a href="../../assets/images/2025/01/image-3.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/01/image-3.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/01/image-3.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/01/image-3.png" alt=""></a></p>
 <p><strong>分层架构【应用层、中间层、RTOS/OS层、驱动层、硬件】</strong></p>
-<p class="img-wrap"><a href="../../assets/images/2025/01/image-4.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/01/image-4.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/01/image-4.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/01/image-4.png" alt=""></a></p>
 <p><strong>事件驱动架构</strong></p>
 <p>通常利用中断来立即响应时间</p>
 <p>通常使用消息队列，信号量和事件标志来表示系统中发生了事件</p>
-<p class="img-wrap"><a href="../../assets/images/2025/01/image-5.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/01/image-5.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/01/image-5.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/01/image-5.png" alt=""></a></p>
 <p>优点：可扩展，模块高内聚，低耦合性</p>
 <p><strong>微服务架构</strong></p>
 <p>微服务架构将应用程序构建为为业务领域开发的小型自洽服务的集合，本质山是低耦合的</p>
 <p>围绕系统的业务逻辑组织，业务逻辑是系统行为的业务规则和用例</p>
 <p>微服务本质上是低耦合的，使得微服务易于维护和可测试</p>
-<p class="img-wrap"><a href="../../assets/images/2025/01/image-6.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/01/image-6.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/01/image-6.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/01/image-6.png" alt=""></a></p>
 <h3 id="实时嵌入式软件常用的设计模式">实时嵌入式软件常用的设计模式:</h3>
 <p>单核，多核，发布和订阅模型，RTOS模式，中断处理和低功耗设计</p>
-<h3 id="数据获取存储相关的中断设计模式">数据获取/存储相关的中断设计模式</h3>
+<h3 id="数据获取-存储相关的中断设计模式">数据获取/存储相关的中断设计模式</h3>
 <p>线性数据存储（中断服务程序直接访问共享内存，容易遇到竞态条件，必须互斥锁保护），乒乓缓冲/双缓冲（缓冲避免部分竞态条件问题）、环形/循环缓冲区（中断速度更快，数据不会丢失）、带有信号量的循环缓冲区（需要轮询，且事件标志比信号量更有用）、消息队列（需要更多RAM,ROM存储能力）</p>
-<h2 id="rtos应用程序中的同步（资源、活动），不同方式设计模式">RTOS应用程序中的同步（资源、活动），不同方式/设计模式</h2>
+<h2 id="rtos应用程序中的同步-资源-活动-不同方式-设计模式">RTOS应用程序中的同步（资源、活动），不同方式/设计模式</h2>
 <p>两种同步：资源同步（决定对资源访问是否安全），活动同步（判断执行是否到达特定状态）</p>
 <p>资源同步：确保需要访问资源的多个任务协调——方式：中断锁定，抢占锁定和互斥锁</p>
 <p>活动同步：协调任务执行，使用单向同步（事件标志or二值信号量同步）、双向同步（互相传信息）、广播设计模式（不一定都支持，允许多个任务阻塞，直到给定信号量or事件标志or消息放进队列）、发布和订阅模型（ROS使用，订阅它到特定的主题，即想要接受的消息主题）</p>
@@ -182,7 +219,7 @@
 <p>操作系统的时间行为必须可预测<br>操作系统必须管理线程和进程的调度<br>一些系统要求操作系统管理时间<br>必须是快速的，具备可靠性，简洁紧凑</p>
 <p>为何使用RTOS：可复用的标准软件组件，灵活性，响应时间</p>
 <p>RTOS内核系统服务：任务管理、同步与通信、内存管理、时间管理、IO管理、异常与中断管理</p>
-<h2 id="物联网操作系统，要求，通用架构，分类">物联网操作系统，要求，通用架构，分类</h2>
+<h2 id="物联网操作系统-要求-通用架构-分类">物联网操作系统，要求，通用架构，分类</h2>
 <p>源于大量廉价小巧节能的通信设备（或者物），硬件上看，物联网是由异构硬件组成的</p>
 <p>要求：内存占用小<br>支持异构硬件<br>网络连接<br>节能<br>实时功能<br>安全</p>
 <p>分类：事件驱动的操作系统<br>——系统上的所有处理都是由(外部)事件触发的，通常由中断发出信号<br>多线程操作系统<br>纯RTOS</p>
@@ -206,7 +243,7 @@
 </ul>
 <p><strong>与任务执行相关的时间约束：</strong></p>
 <p>硬截止时限：如果错过，系统将失败<br>软截止时限：反应不需要严格执行的设计决策，最好满足时限要求，但是错过了也不算<br>错误</p>
-<h2 id="rms、edf及改进">RMS、EDF及改进</h2>
+<h2 id="rms-edf及改进">RMS、EDF及改进</h2>
 <p>任务的优先级是周期的单调减函数</p>
 <p>优点：<br>该算法的单处理器系统中最优的固定优先级抢占式调度算法<br>基于静态优先级，从而可以应用于具有固定优先级的操作系统</p>
 <p>最早截止时限优先(EDF)：给定 n 个具有任意到达时间的独立任务集，在任何时刻，在所有<br>到达的任务中执行绝对截止时限最早的任务的算 法对于最大延迟最小化上是最优的<br>RMS优势<br>调度决策更简单：与EDF所需的动态优先级相比，采用固定优先级，而EDF调度器<br>必须维护一个按优先级排序的就绪任务列表<br>EDF优势<br>EDF在最小化最大延迟方面是最优的，也是可行性最优的，而 RMS只是可行性最优<br>的，对于不可行的调度，RMS完全阻塞较低优先级的任务，导致无限的最大延迟<br>EDF可以实现RMS无法做到的CPU利用率（理论上100%）<br>EDF在实践中导致更少的抢占，因此减少了上下文切换的开销<br>截止时限可以和周期不同</p>
@@ -224,7 +261,7 @@
 </li>
 </ul>
 <p><strong>优先级天花板 Priority Celling Protocol</strong><br>每个锁或信号量都被分配了一个优先级上限，该上限等于可以锁定它的最高优先级任务的优先级<br>只有当任务 T 的优先级严格高于其他任务当前持有的所有锁的优先级上限时，任务 T才能获得锁</p>
-<h2 id="同步与通信、存储管理（静态、动态）">同步与通信、存储管理（静态、动态）</h2>
+<h2 id="同步与通信-存储管理-静态-动态">同步与通信、存储管理（静态、动态）</h2>
 <p><strong>实时系统任务间的同步与通信常用的机制</strong></p>
 <p>事件：所有的通信信号 μC/OS-II通过事件控制块(ECB)来管理每一个具体事件</p>
 <ul>
@@ -423,7 +460,7 @@
 </ul>
 <p><strong>层次FSM</strong></p>
 <p>其动机是以模块化的方式方便地对复杂系统进行建模，从而能够整齐地表示和描述子系统及其相互作用</p>
-<h2 id="嵌⼊式系统设计方法">嵌⼊式系统设计方法</h2>
+<h2 id="嵌-式系统设计方法">嵌⼊式系统设计方法</h2>
 <p><strong>挑战</strong></p>
 <ol>
 <li><p>需要多少硬件</p>
@@ -462,7 +499,7 @@
 <li><p>硬件和软件的双重性是划分决策的前提</p>
 </li>
 </ul>
-<h3 id="物联⽹">物联⽹</h3>
+<h3 id="物联">物联⽹</h3>
 <p>物联网，Internet of Things (IoT) ，通过射频识别(RFID)、红外感应器、全球定位系统、激光扫描器等信息传感设备，按约定的协议，把任何物品与互联网相连接，进行信息交换和通信，以实现智能化识别、定位、跟踪、监控和管理的一种网络概念</p>
 <h3 id="iot特征">IOT特征</h3>
 <ul>
@@ -482,21 +519,59 @@
 </li>
 </ul>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=Windows%E7%9B%B8%E5%85%B3">Windows相关</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2024-12-29/c-key-pointsnju-se-2024.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">C++ KEY POINTS(NJU SE 2024)</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2025-01-20/通配符与正则匹配.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">通配符与正则匹配</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#嵌入式系统概述">嵌入式系统概述：</a><a class="toc-h2" href="#嵌入式微处理器">嵌入式微处理器：</a><a class="toc-h3" href="#流水线清空-分支预测技术">流水线清空，分支预测技术</a><a class="toc-h2" href="#选择微处理器的准则-步骤">选择微处理器的准则、步骤：</a><a class="toc-h2" href="#存储器架构">存储器架构</a><a class="toc-h3" href="#易失性存储器">易失性存储器</a><a class="toc-h3" href="#非易失性存储器">非易失性存储器</a><a class="toc-h3" href="#在嵌入式系统中的应用">在嵌入式系统中的应用</a><a class="toc-h3" href="#存储器系统的层次结构">存储器系统的层次结构</a><a class="toc-h3" href="#存储器访问时间难以预测">存储器访问时间难以预测</a><a class="toc-h2" href="#基于总线的计算机系统">基于总线的计算机系统</a><a class="toc-h3" href="#可编程i-o">可编程I/O</a><a class="toc-h3" href="#可重入">可重入</a><a class="toc-h3" href="#总线-分类-常用总线">总线，分类，常用总线</a><a class="toc-h2" href="#嵌入式软件系统">嵌入式软件系统</a><a class="toc-h3" href="#软件主导硬件-软硬件权衡">软件主导硬件、软硬件权衡</a><a class="toc-h3" href="#嵌入式软件系统层次结构">嵌入式软件系统层次结构</a><a class="toc-h3" href="#为何要为实时系统建立模型">为何要为实时系统建立模型</a><a class="toc-h3" href="#实时系统两种基本的程序模型-优缺点">实时系统两种基本的程序模型、优缺点</a><a class="toc-h3" href="#嵌入式软件架构模式">嵌入式软件架构模式</a><a class="toc-h3" href="#实时嵌入式软件常用的设计模式">实时嵌入式软件常用的设计模式:</a><a class="toc-h3" href="#数据获取-存储相关的中断设计模式">数据获取/存储相关的中断设计模式</a><a class="toc-h2" href="#rtos应用程序中的同步-资源-活动-不同方式-设计模式">RTOS应用程序中的同步（资源、活动），不同方式/设计模式</a><a class="toc-h2" href="#嵌入式操作系统">嵌入式操作系统</a><a class="toc-h2" href="#物联网操作系统-要求-通用架构-分类">物联网操作系统，要求，通用架构，分类</a><a class="toc-h3" href="#实时调度">实时调度</a><a class="toc-h2" href="#rms-edf及改进">RMS、EDF及改进</a><a class="toc-h2" href="#优先级反转">优先级反转</a><a class="toc-h2" href="#同步与通信-存储管理-静态-动态">同步与通信、存储管理（静态、动态）</a><a class="toc-h3" href="#信号量和互斥量">信号量和互斥量</a><a class="toc-h2" href="#bsp-bootloader">bsp, bootloader</a><a class="toc-h3" href="#引导模式">引导模式</a><a class="toc-h2" href="#启动过程">启动过程</a><a class="toc-h2" href="#建模">建模</a><a class="toc-h3" href="#建模语言">建模语言</a><a class="toc-h2" href="#fsm">FSM</a><a class="toc-h2" href="#嵌-式系统设计方法">嵌⼊式系统设计方法</a><a class="toc-h3" href="#软硬件划分">软硬件划分</a><a class="toc-h3" href="#物联">物联⽹</a><a class="toc-h3" href="#iot特征">IOT特征</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

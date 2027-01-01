@@ -3,20 +3,35 @@ const path = require('path');
 const marked = require('marked');
 const hljs = require('highlight.js');
 const katex = require('katex');
+const {
+  parseFrontmatter,
+  normalizeTags,
+  normalizeDate,
+  stripInlineMarkdown,
+  firstH1,
+  extractPreview,
+  estimateReadingMinutes,
+  shouldIndex,
+  findMarkdownFiles,
+} = require('./post-metadata.js');
+const { collectSortedPosts } = require('./update-posts-index.js');
+const {
+  esc,
+  renderHead,
+  renderHeader,
+  renderFooter,
+  renderScripts,
+} = require('./site-layout.js');
 
-// Render display math ($$...$$) and inline math ($...$) with KaTeX
+// Render display math ($$...$$) and inline math ($...$) with KaTeX.
+// Code segments are parked first so ${...}, $1, $(make) etc. are never touched.
 function renderMath(content) {
-  // Park code segments first. marked.parse() runs AFTER renderMath, so fenced
-  // blocks and inline code would otherwise be scanned by the $...$ regexes.
-  // Real-world breakages this prevents: ${template literals}, $(make vars),
-  // $inc/$set (Mongo), $1 (gdb), ${{ matrix.x }} (GitHub Actions).
   const parked = [];
   const park = (m) => `\u0000KATEX${parked.push(m) - 1}\u0000`;
   content = content.replace(/```[\s\S]*?```/g, park);
   content = content.replace(/~~~[\s\S]*?~~~/g, park);
   content = content.replace(/`[^`\n]+`/g, park);
 
-  // Display math: $$...$$ - must be on its own lines
   content = content.replace(/\$\$([\s\S]+?)\$\$/g, (_, formula) => {
     try {
       return katex.renderToString(formula.trim(), {
@@ -25,13 +40,11 @@ function renderMath(content) {
         output: 'html',
       });
     } catch (e) {
-      return `<div class="katex-error">${formula.trim()}</div>`;
+      return `<div class="katex-error">${esc(formula.trim())}</div>`;
     }
   });
-  // Inline math: $...$ (must not span newlines)
-  content = content.replace(/\$(.+?)\$/g, (_, formula) => {
-    // Skip if inside a code block or already processed
-    if (formula.trim().length === 0) return _;
+  content = content.replace(/\$(.+?)\$/g, (whole, formula) => {
+    if (formula.trim().length === 0) return whole;
     try {
       return katex.renderToString(formula.trim(), {
         displayMode: false,
@@ -39,11 +52,10 @@ function renderMath(content) {
         output: 'html',
       });
     } catch (e) {
-      return `<span class="katex-error">${formula.trim()}</span>`;
+      return `<span class="katex-error">${esc(formula.trim())}</span>`;
     }
   });
 
-  // Restore parked code verbatim
   content = content.replace(/\u0000KATEX(\d+)\u0000/g, (_, i) => parked[Number(i)]);
   return content;
 }
@@ -54,161 +66,239 @@ marked.setOptions({
     return hljs.highlight(code, { language }).value;
   },
   langPrefix: 'hljs language-',
-  // mangle:false — deterministic output. marked v4's default mangle obfuscates
-  // emails with Math.random() (hex vs decimal entities), so every rebuild
-  // produced different HTML for the same .md → recurring dirty files + CI
-  // auto-commit conflicts. Disabling makes builds reproducible.
-  mangle: false,
+  headerIds: false,
+  mangle: false, // deterministic builds (no random email obfuscation)
 });
 
-function parseFrontmatter(content) {
-  const match = content.match(/^---\s*\n([\s\S]*?)\n---\s*\n/);
-  if (!match) {
-    return { frontmatter: {}, content };
-  }
+function decodeEntities(text) {
+  return text
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+}
 
-  const frontmatter = {};
-  match[1].split('\n').forEach((line) => {
-    const index = line.indexOf(':');
-    if (index === -1) {
-      return;
+function relativeRoot(filePath) {
+  const posix = filePath.split(path.sep).join('/');
+  const depth = posix.split('/').length - 1;
+  return depth === 0 ? '' : '../'.repeat(depth);
+}
+
+function enhanceHtml(html) {
+  // Keep a single page H1 from the template: drop a leading duplicate H1 and demote body H1s to H2.
+  let out = html.replace(/^\s*<h1[^>]*>[\s\S]*?<\/h1>\s*/, '');
+  out = out.replace(/<(\/?)h1(\s[^>]*)?>/g, '<$1h2$2>');
+  // Collapse adjacent author <hr>s and drop them right before headings so they don't double with hairlines.
+  out = out.replace(/(?:\s*<hr\s*\/?>){2,}/gi, '<hr>');
+  out = out.replace(/^(?:\s*<hr\s*\/?>)+/i, '');
+  out = out.replace(/(?:<hr\s*\/?>\s*)+(?=<h2\b)/gi, '');
+
+  // Stable, Unicode-safe heading IDs + collect h2/h3 for TOC.
+  const slugCounts = new Map();
+  const headings = [];
+  out = out.replace(/<h([234])([^>]*)>([\s\S]*?)<\/h\1>/g, (full, level, attrs, inner) => {
+    const plain = decodeEntities(inner.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+    const base = plain.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'section';
+    const seen = slugCounts.get(base) || 0;
+    slugCounts.set(base, seen + 1);
+    const id = seen === 0 ? base : `${base}-${seen}`;
+    if (level === '2' || level === '3') {
+      headings.push({ level: Number(level), id, text: plain });
     }
-    const key = line.slice(0, index).trim();
-    const value = line.slice(index + 1).trim();
-    if (key === 'tags') {
-      frontmatter[key] = value
-        .replace(/[\[\]]/g, '')
-        .split(',')
-        .map((tag) => tag.trim().replace(/^['"]|['"]$/g, ''))
-        .filter(Boolean);
-    } else {
-      frontmatter[key] = value.replace(/^['"]|['"]$/g, '');
-    }
+    return `<h${level}${attrs} id="${id}">${inner}</h${level}>`;
   });
 
-  return {
-    frontmatter,
-    content: content.replace(match[0], ''),
-  };
-}
+  // Scrollable table wrappers (CSS gives proper padding, hairlines and wrapping text cells).
+  out = out
+    .replace(/<table>/g, '<div class="table-wrap"><table>')
+    .replace(/<\/table>/g, '</table></div>');
 
-function escapeHtml(value) {
-  return String(value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
+  // Lazy-load images without touching existing attributes.
+  out = out.replace(/<img\b(?![^>]*\bloading=)([^>]*)>/g, '<img loading="lazy" decoding="async"$1>');
 
-function relativePrefix(filePath) {
-  const depth = path.relative('.', path.dirname(filePath)).split(path.sep).filter(Boolean).length;
-  return depth === 0 ? '.' : Array(depth).fill('..').join('/');
-}
-
-function shouldProcessMarkdown(filePath) {
-  const base = path.basename(filePath);
-  if (base === 'index.md' || base === '.md' || /^post-\d+\.md$/.test(base)) {
-    return false;
-  }
-  return filePath.split(path.sep)[0] === 'posts';
-}
-
-function findMarkdownFiles(dir, fileList = []) {
-  if (!fs.existsSync(dir)) {
-    return fileList;
-  }
-
-  fs.readdirSync(dir).forEach((file) => {
-    const filePath = path.join(dir, file);
-    const stat = fs.statSync(filePath);
-    if (stat.isDirectory()) {
-      findMarkdownFiles(filePath, fileList);
-    } else if (path.extname(file) === '.md' && shouldProcessMarkdown(filePath)) {
-      fileList.push(filePath);
-    }
+  // Link-wrapped images → lightbox-enabled figures.
+  out = out.replace(/<p>\s*<a\s+[^>]*href="([^"]+)"[^>]*>\s*(<img\b[^>]*>)\s*<\/a>\s*<\/p>/g,
+    '<p class="img-wrap"><a class="img-link" href="$1">$2</a></p>');
+  // Bare standalone images → wrap in link for lightbox / no-JS fallback.
+  out = out.replace(/<p>(<img\b[^>]*>)\s*<\/p>/g, (full, imgTag) => {
+    const m = /\bsrc="([^"]*)"/.exec(imgTag) || /\bsrc='([^']*)'/.exec(imgTag);
+    const src = m ? m[1] : '';
+    if (!src) return full;
+    return `<p class="img-wrap"><a class="img-link" href="${src}">${imgTag}</a></p>`;
   });
 
-  return fileList;
+  return { html: out, headings };
 }
 
-function createHtmlTemplate(filePath, title, content, tags = [], date = '') {
-  const prefix = relativePrefix(filePath);
-  const tagsHtml = tags.map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join('');
-  const meta = [date ? `<span>${escapeHtml(date)}</span>` : '', tagsHtml].filter(Boolean).join('\n          ');
+function buildToc(headings) {
+  let items = headings;
+  if (items.length > 45) items = items.filter((h) => h.level === 2);
+  if (items.length < 3) return { desktop: '', mobile: '', count: items.length };
 
-  return `<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${escapeHtml(title)} | Freeze the Flame</title>
-  <link rel="stylesheet" href="${prefix}/assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-</head>
-<body>
-  <div class="page">
-    <header class="site-header">
-      <a class="brand" href="${prefix}/index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
-      </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="${prefix}/index.html">首页</a>
-        <a href="${prefix}/posts/index.html">文章</a>
-        <a href="${prefix}/llm-wiki/index.html">LLM Wiki</a>
-        <a href="${prefix}/chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
+  const linkHtml = (item) =>
+    `<a class="toc-h${item.level}" href="#${esc(item.id)}">${esc(item.text)}</a>`;
+  const listInner = items.map(linkHtml).join('');
 
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">${date ? escapeHtml(date) : 'POST'}</p>
-        <h1>${escapeHtml(title)}</h1>
-        <div class="post-meta">
-          ${meta}
-        </div>
-        ${content}
-        <div class="button-row">
-          <a href="${prefix}/posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="${prefix}/chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+  const desktop = `<aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list">${listInner}</div>
+        </nav>
+      </aside>`;
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="${prefix}/assets/chatbot-widget.js" defer></script>
+  const mobile = `<details class="toc-mobile">
+          <summary>本文目录（${items.length}）</summary>
+          <div class="toc-mobile-body">${listInner}</div>
+        </details>`;
+
+  return { desktop, mobile, count: items.length };
+}
+
+function tagLinksHtml(tags, root) {
+  if (!tags.length) return '';
+  return tags.map((t) =>
+    `<a class="text-tag-link" href="${root}posts/index.html?tag=${encodeURIComponent(t)}">${esc(t)}</a>`
+  ).join('');
+}
+
+function createHtmlTemplate(filePath, meta, htmlContent, headings, neighbors, totalPosts) {
+  const root = relativeRoot(filePath);
+  const { title, date, tags, readingMinutes, preview } = meta;
+  const hasMath = htmlContent.includes('class="katex');
+  const extraHead = hasMath
+    ? `<link rel="stylesheet" href="${root}assets/vendor/katex/katex.min.css">`
+    : '';
+
+  const year = date ? date.slice(0, 4) : '';
+  const crumbTail = year
+    ? `<a href="${root}posts/index.html?year=${esc(year)}">${esc(year)}</a>`
+    : '<span>正文</span>';
+
+  const toc = buildToc(headings);
+
+  const metaBits = [];
+  if (date) metaBits.push(`<time datetime="${esc(date)}">${esc(date)}</time>`);
+  if (readingMinutes) metaBits.push('<span class="dot" aria-hidden="true">·</span>', `<span>约 ${readingMinutes} 分钟阅读</span>`);
+
+  const headerTags = tags.length
+    ? `\n        <div class="text-tag-links">${tagLinksHtml(tags, root)}</div>`
+    : '';
+
+  const navCards = [];
+  if (neighbors.older) {
+    navCards.push(`<a class="post-nav-card prev" href="${root}${neighbors.older.path}">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">${esc(neighbors.older.title)}</span>
+        </a>`);
+  }
+  if (neighbors.newer) {
+    navCards.push(`<a class="post-nav-card next" href="${root}${neighbors.newer.path}">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">${esc(neighbors.newer.title)}</span>
+        </a>`);
+  }
+
+  return `${renderHead({
+    title: `${title} | Freeze the Flame`,
+    description: preview,
+    root,
+    extraHead,
+  })}
+<body data-root="${root}">
+  ${renderHeader({ root, active: 'posts' })}
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="${root}posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      ${crumbTail}
+    </nav>
+
+    <div class="article-layout${toc.desktop ? ' has-toc' : ''}">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">${esc(title)}</h1>
+          <div class="article-meta">${metaBits.join('')}</div>${headerTags}
+        </header>
+
+        ${toc.mobile}
+
+        <article class="prose">
+${htmlContent}
+        </article>
+
+        <footer class="article-footer">
+          ${tags.length ? `<div class="article-footer-tags"><span>标签</span><div class="text-tag-links">${tagLinksHtml(tags, root)}</div></div>` : ''}
+          ${navCards.length ? `<nav class="post-nav" aria-label="相邻文章">${navCards.join('\n          ')}</nav>` : ''}
+          <p class="article-back"><a href="${root}posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      ${toc.desktop}
+    </div>
+  </main>
+
+  ${renderFooter({ root })}
+  ${renderScripts({ root, includeBotWidget: true, totalPosts })}
 </body>
 </html>`;
 }
 
-function processMarkdownFile(filePath) {
-  const markdownContent = fs.readFileSync(filePath, 'utf8');
-  const { frontmatter, content } = parseFrontmatter(markdownContent);
-  let title = frontmatter.title || path.basename(filePath, '.md');
-  if (!frontmatter.title && content.startsWith('# ')) {
-    title = content.split('\n')[0].slice(2).trim();
-  }
-  const htmlContent = marked.parse(renderMath(content))
-    // Wrap tables in scrollable containers for overflow handling
-    .replace(/<table>/g, '<div class="table-wrap"><table>')
-    .replace(/<\/table>/g, '</table></div>')
-    // Wrap standalone images in clickable links (open full-res in new tab)
-    .replace(/<p><img src="([^"]+)" alt="([^"]*)"(\/?)><\/p>/g,
-      '<p class="img-wrap"><a href="$1" target="_blank" title="点击查看大图"><img src="$1" alt="$2"$3></a></p>');
-  const fullHtml = createHtmlTemplate(filePath, title, htmlContent, frontmatter.tags || [], frontmatter.date || '');
-  fs.writeFileSync(filePath.replace(/\.md$/, '.html'), fullHtml);
-  console.log(`Converted ${filePath}`);
+function processMarkdownFile(filePath, neighborsByPath = new Map(), totalPosts = 187) {
+  const posix = filePath.split(path.sep).join('/');
+  const raw = fs.readFileSync(posix, 'utf8');
+  const { frontmatter: fm, body } = parseFrontmatter(raw);
+
+  const h1 = firstH1(body);
+  const title = stripInlineMarkdown(String(
+    (typeof fm.title === 'string' && fm.title.trim()) || h1 || path.basename(posix, '.md')
+  ));
+  const date = normalizeDate(fm.date, path.dirname(posix));
+  const tags = normalizeTags(fm.tags);
+  const readingMinutes = estimateReadingMinutes(body);
+  const preview = extractPreview(body, fm.description, 150);
+
+  let rendered = marked.parse(renderMath(body));
+  const { html: htmlContent, headings } = enhanceHtml(rendered);
+
+  const htmlPath = posix.replace(/\.md$/, '.html');
+  const neighbors = neighborsByPath.get(htmlPath) || {};
+  const fullHtml = createHtmlTemplate(
+    posix,
+    { title, date, tags, readingMinutes, preview },
+    htmlContent,
+    headings,
+    neighbors,
+    totalPosts
+  );
+  fs.writeFileSync(posix.replace(/\.md$/, '.html'), fullHtml);
+  return htmlPath;
 }
 
-findMarkdownFiles('posts').forEach(processMarkdownFile);
-require('./update-posts-index.js');
-console.log('Markdown to HTML conversion completed.');
+function main() {
+  const sorted = collectSortedPosts();
+  const neighborsByPath = new Map();
+  sorted.forEach((p, idx) => {
+    neighborsByPath.set(p.path, {
+      older: sorted[idx + 1] || null,
+      newer: sorted[idx - 1] || null,
+    });
+  });
+
+  const files = findMarkdownFiles('posts').sort();
+  let count = 0;
+  for (const f of files) {
+    processMarkdownFile(f, neighborsByPath, sorted.length);
+    count++;
+  }
+  require('./update-posts-index.js').main();
+  require('./update-static-pages.js').main();
+  console.log(`Markdown to HTML conversion completed (${count} files).`);
+}
+
+if (require.main === module) {
+  main();
+}
+
+module.exports = { main, processMarkdownFile, renderMath, enhanceHtml };

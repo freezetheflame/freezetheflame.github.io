@@ -1,37 +1,75 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="最近在思考 AI Agent 的工程质量时，我逐渐意识到一个容易被混淆的问题">
   <title>从“Agent 能做对”到“Agent 的测试能抓错”：一个研究备忘录 | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2026-07-30</p>
-        <h1>从“Agent 能做对”到“Agent 的测试能抓错”：一个研究备忘录</h1>
-        <div class="post-meta">
-          <span>2026-07-30</span>
-          <span class="tag">AI Agent</span><span class="tag">软件测试</span><span class="tag">Mutation Testing</span><span class="tag">Replay</span><span class="tag">研究笔记</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <blockquote>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2026">2026</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">从“Agent 能做对”到“Agent 的测试能抓错”：一个研究备忘录</h1>
+          <div class="article-meta"><time datetime="2026-07-30">2026-07-30</time><span class="dot" aria-hidden="true">·</span><span>约 7 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=AI%20Agent">AI Agent</a><a class="text-tag-link" href="../../posts/index.html?tag=%E8%BD%AF%E4%BB%B6%E6%B5%8B%E8%AF%95">软件测试</a><a class="text-tag-link" href="../../posts/index.html?tag=Mutation%20Testing">Mutation Testing</a><a class="text-tag-link" href="../../posts/index.html?tag=Replay">Replay</a><a class="text-tag-link" href="../../posts/index.html?tag=%E7%A0%94%E7%A9%B6%E7%AC%94%E8%AE%B0">研究笔记</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（10）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#一-为什么任务成功率不等于测试充分">一、为什么任务成功率不等于测试充分</a><a class="toc-h2" href="#二-核心设想-面向-agent-的变异测试">二、核心设想：面向 Agent 的变异测试</a><a class="toc-h2" href="#三-为什么需要确定性的-trace-与-replay">三、为什么需要确定性的 Trace 与 Replay</a><a class="toc-h2" href="#四-只检查结果还不够-过程-oracle">四、只检查结果还不够：过程 Oracle</a><a class="toc-h2" href="#五-behavioral-coverage-覆盖了代码-不代表覆盖了行为">五、Behavioral Coverage：覆盖了代码，不代表覆盖了行为</a><a class="toc-h2" href="#六-计划回答的问题">六、计划回答的问题</a><a class="toc-h2" href="#七-实验不能只测自己实现的-agent">七、实验不能只测自己实现的 Agent</a><a class="toc-h2" href="#八-目前明确知道的限制">八、目前明确知道的限制</a><a class="toc-h2" href="#九-下一步待办">九、下一步待办</a><a class="toc-h2" href="#十-暂时的总结">十、暂时的总结</a></div>
+        </details>
+
+        <article class="prose">
+<blockquote>
 <p><strong>说明：</strong>这是一份早期研究备忘录，用来保存问题意识、方法设想和实验计划。
 文中内容尚未经过完整实验验证，不应被理解为已经成立的研究结论。</p>
 </blockquote>
@@ -42,8 +80,7 @@
 <p>任务成功率回答的是“系统这次有没有把事情做成”，而测试充分性关心的是“当系统内部出现
 某类错误时，现有测试能不能稳定地把错误暴露出来”。这两个问题有关，但并不相同。</p>
 <p>这篇文章先把当前想到的研究框架记下来，避免以后忘记。</p>
-<hr>
-<h2 id="一、为什么任务成功率不等于测试充分">一、为什么任务成功率不等于测试充分</h2>
+<h2 id="一-为什么任务成功率不等于测试充分">一、为什么任务成功率不等于测试充分</h2>
 <p>传统软件测试不会因为程序通过了几个正常输入，就认为测试已经充分。我们还会检查异常
 路径、边界条件、状态变化和安全约束。Agent 系统同样如此，而且它的问题往往横跨模型、
 工具、上下文、运行时和外部环境。</p>
@@ -61,7 +98,7 @@
 <blockquote>
 <p>如果我们有控制地制造一个真实、合理的缺陷，测试是否会失败？</p>
 </blockquote>
-<h2 id="二、核心设想：面向-agent-的变异测试">二、核心设想：面向 Agent 的变异测试</h2>
+<h2 id="二-核心设想-面向-agent-的变异测试">二、核心设想：面向 Agent 的变异测试</h2>
 <p>变异测试（Mutation Testing）的基本思想，是主动对系统做小而受控的错误修改，生成
 一批 mutant，然后运行测试。如果测试能够发现错误，这个 mutant 就被“杀死”；如果测试
 仍然通过，它就暴露了测试套件的潜在盲区。</p>
@@ -79,7 +116,7 @@
 <p>理想情况下，这些算子不是凭空想象的错误，而应当能够追溯到真实缺陷模式。这样得到的
 Mutation Score 才更有机会反映现实中的测试能力，而不是仅仅衡量测试能否发现人为构造
 的古怪故障。</p>
-<h2 id="三、为什么需要确定性的-trace-与-replay">三、为什么需要确定性的 Trace 与 Replay</h2>
+<h2 id="三-为什么需要确定性的-trace-与-replay">三、为什么需要确定性的 Trace 与 Replay</h2>
 <p>Agent 执行具有明显的非确定性。即使输入相同，模型输出、工具结果、网络状态和采样过程
 也可能不同。如果每个 mutant 都重新进行完整在线执行，会带来三个问题：</p>
 <ol>
@@ -93,7 +130,7 @@ Replay。记录的信息可以包括模型响应、工具调用、工具结果�
 <p>Replay 并不是为了假装所有 Agent 行为都能完全确定，而是为了隔离变量：在研究某一个
 故障时，尽量固定与该故障无关的部分。它是否真的能提高复现率、降低成本，同时又不损害
 故障的真实性，需要由实验回答。</p>
-<h2 id="四、只检查结果还不够：过程-oracle">四、只检查结果还不够：过程 Oracle</h2>
+<h2 id="四-只检查结果还不够-过程-oracle">四、只检查结果还不够：过程 Oracle</h2>
 <p>测试需要 Oracle，也就是判断一次执行是否正确的依据。对 Agent 而言，单一的最终答案
 Oracle 往往不够，还需要观察过程性质，例如：</p>
 <ul>
@@ -106,7 +143,7 @@ Oracle 往往不够，还需要观察过程性质，例如：</p>
 </ul>
 <p>这些过程 Oracle 可以把“答案看起来没问题”之外的故障变成可检测的测试失败。与此同时，
 Oracle 本身也可能不完整或产生误报，因此应当把它作为实验对象，而不是默认它永远正确。</p>
-<h2 id="五、behavioral-coverage：覆盖了代码，不代表覆盖了行为">五、Behavioral Coverage：覆盖了代码，不代表覆盖了行为</h2>
+<h2 id="五-behavioral-coverage-覆盖了代码-不代表覆盖了行为">五、Behavioral Coverage：覆盖了代码，不代表覆盖了行为</h2>
 <p>代码覆盖率能告诉我们哪些语句或分支被执行，但 Agent 的关键行为经常由跨组件交互决定。
 同一段运行时代码可能承载完全不同的工具、策略和状态路径。因此还需要一种更贴近 Agent
 执行语义的 Behavioral Coverage。</p>
@@ -121,7 +158,7 @@ Oracle 本身也可能不完整或产生误报，因此应当把它作为实验�
 </ul>
 <p>Behavioral Coverage、传统代码覆盖率和 Mutation Score 不应被预设为等价指标。一个
 值得验证的问题恰恰是：它们分别能解释什么，又会在哪些情况下彼此背离。</p>
-<h2 id="六、计划回答的问题">六、计划回答的问题</h2>
+<h2 id="六-计划回答的问题">六、计划回答的问题</h2>
 <p>目前最希望通过实验回答四组问题：</p>
 <ol>
 <li><strong>代表性：</strong>从真实缺陷中提炼的变异算子，能否代表 Agent 系统中重要且可复现的故障？</li>
@@ -131,7 +168,7 @@ Oracle 本身也可能不完整或产生误报，因此应当把它作为实验�
 </ol>
 <p>这些问题需要预先定义清楚的实验协议、对照组和统计方法。尤其不能仅凭少量案例，就声称
 某个指标能够代表整体质量。</p>
-<h2 id="七、实验不能只测自己实现的-agent">七、实验不能只测自己实现的 Agent</h2>
+<h2 id="七-实验不能只测自己实现的-agent">七、实验不能只测自己实现的 Agent</h2>
 <p>自己实现的系统适合做方法开发：容易插桩、容易注入故障，也容易观察内部状态。但如果
 全部实验都发生在同一个自研系统里，结论可能只对这套实现成立。</p>
 <p>因此，更合理的实验结构可能分为三层：</p>
@@ -142,7 +179,7 @@ Oracle 本身也可能不完整或产生误报，因此应当把它作为实验�
 </ol>
 <p>这里的目标不是证明某一个 Agent 框架更好，而是观察测试方法在不同执行模型、工具接口和
 任务类型上的稳定性。</p>
-<h2 id="八、目前明确知道的限制">八、目前明确知道的限制</h2>
+<h2 id="八-目前明确知道的限制">八、目前明确知道的限制</h2>
 <p>这条研究路线至少有以下风险：</p>
 <ul>
 <li>变异算子可能不够真实，也可能漏掉重要缺陷类型；</li>
@@ -154,7 +191,7 @@ Oracle 本身也可能不完整或产生误报，因此应当把它作为实验�
 <li>公开 benchmark 上的结果未必能直接推广到真实生产系统。</li>
 </ul>
 <p>这些限制不是附带问题，而应当进入实验设计和结果讨论。</p>
-<h2 id="九、下一步待办">九、下一步待办</h2>
+<h2 id="九-下一步待办">九、下一步待办</h2>
 <ul>
 <li>系统收集并分类真实 Agent 缺陷；</li>
 <li>给出每类变异算子的形式化定义、适用边界和等价判定方法；</li>
@@ -165,7 +202,7 @@ Oracle 本身也可能不完整或产生误报，因此应当把它作为实验�
 <li>预注册主要指标、对照实验和统计分析方式；</li>
 <li>在小规模试验后，再决定哪些研究主张真正有证据支持。</li>
 </ul>
-<h2 id="十、暂时的总结">十、暂时的总结</h2>
+<h2 id="十-暂时的总结">十、暂时的总结</h2>
 <p>这项工作的出发点可以压缩成一句话：</p>
 <blockquote>
 <p><strong>不要只评估 Agent 能否完成任务，也要评估它的测试是否有能力发现错误。</strong></p>
@@ -176,21 +213,59 @@ Oracle 本身也可能不完整或产生误报，因此应当把它作为实验�
 <p>但目前这仍然只是研究设想。算子是否具有代表性、指标是否有效、Replay 是否真的降低
 成本、方法能否迁移到不同系统，都必须等待后续实验验证。</p>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=AI%20Agent">AI Agent</a><a class="text-tag-link" href="../../posts/index.html?tag=%E8%BD%AF%E4%BB%B6%E6%B5%8B%E8%AF%95">软件测试</a><a class="text-tag-link" href="../../posts/index.html?tag=Mutation%20Testing">Mutation Testing</a><a class="text-tag-link" href="../../posts/index.html?tag=Replay">Replay</a><a class="text-tag-link" href="../../posts/index.html?tag=%E7%A0%94%E7%A9%B6%E7%AC%94%E8%AE%B0">研究笔记</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2026-07-27-grouped-topk-operator-optimization/grouped-topk-operator-optimization.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">GroupedTopK 算子优化入门：从 MoE 路由到 Triton 融合思路</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2026-08-02-mattpocock-skills/mattpocock-skills.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">mattpocock/skills：20 万星的 Agent 技能仓库到底做了什么</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#一-为什么任务成功率不等于测试充分">一、为什么任务成功率不等于测试充分</a><a class="toc-h2" href="#二-核心设想-面向-agent-的变异测试">二、核心设想：面向 Agent 的变异测试</a><a class="toc-h2" href="#三-为什么需要确定性的-trace-与-replay">三、为什么需要确定性的 Trace 与 Replay</a><a class="toc-h2" href="#四-只检查结果还不够-过程-oracle">四、只检查结果还不够：过程 Oracle</a><a class="toc-h2" href="#五-behavioral-coverage-覆盖了代码-不代表覆盖了行为">五、Behavioral Coverage：覆盖了代码，不代表覆盖了行为</a><a class="toc-h2" href="#六-计划回答的问题">六、计划回答的问题</a><a class="toc-h2" href="#七-实验不能只测自己实现的-agent">七、实验不能只测自己实现的 Agent</a><a class="toc-h2" href="#八-目前明确知道的限制">八、目前明确知道的限制</a><a class="toc-h2" href="#九-下一步待办">九、下一步待办</a><a class="toc-h2" href="#十-暂时的总结">十、暂时的总结</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

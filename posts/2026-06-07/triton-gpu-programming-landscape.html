@@ -1,39 +1,75 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="要深入理解 Triton 为什么这样设计、它的 IR 栈在做什么、以及何时该用 Triton 何时不该，你需要先建立 GPU 编程模型的「全景认知」。这篇文章梳理从底层到上层的整个栈，帮你建立坐标系。">
   <title>GPU 编程模型全景图：从 CUDA 到 Triton，理解算子的编译与抽象层次 | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2026-06-07</p>
-        <h1>GPU 编程模型全景图：从 CUDA 到 Triton，理解算子的编译与抽象层次</h1>
-        <div class="post-meta">
-          <span>2026-06-07</span>
-          <span class="tag">AI Infra</span><span class="tag">Triton</span><span class="tag">GPU 编程</span><span class="tag">CUDA</span><span class="tag">MLIR</span><span class="tag">TileLang</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <p>要深入理解 Triton 为什么这样设计、它的 IR 栈在做什么、以及何时该用 Triton 何时不该，你需要先建立 GPU 编程模型的「全景认知」。这篇文章梳理从底层到上层的整个栈，帮你建立坐标系。</p>
-<hr>
-<h2 id="一、为什么要关心编程模型？">一、为什么要关心编程模型？</h2>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2026">2026</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">GPU 编程模型全景图：从 CUDA 到 Triton，理解算子的编译与抽象层次</h1>
+          <div class="article-meta"><time datetime="2026-06-07">2026-06-07</time><span class="dot" aria-hidden="true">·</span><span>约 7 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=AI%20Infra">AI Infra</a><a class="text-tag-link" href="../../posts/index.html?tag=Triton">Triton</a><a class="text-tag-link" href="../../posts/index.html?tag=GPU%20%E7%BC%96%E7%A8%8B">GPU 编程</a><a class="text-tag-link" href="../../posts/index.html?tag=CUDA">CUDA</a><a class="text-tag-link" href="../../posts/index.html?tag=MLIR">MLIR</a><a class="text-tag-link" href="../../posts/index.html?tag=TileLang">TileLang</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（17）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#一-为什么要关心编程模型">一、为什么要关心编程模型？</a><a class="toc-h2" href="#二-三层抽象-你在哪一层写代码">二、三层抽象：你在哪一层写代码？</a><a class="toc-h2" href="#三-编译栈的纵向解剖">三、编译栈的纵向解剖</a><a class="toc-h2" href="#四-各编程模型逐一展开">四、各编程模型逐一展开</a><a class="toc-h3" href="#4-1-cuda-线程级编程的基准线">4.1 CUDA — 线程级编程的基准线</a><a class="toc-h3" href="#4-2-opencl-sycl-hip-跨厂商的-cuda-等价物">4.2 OpenCL / SYCL / HIP — 跨厂商的 CUDA 等价物</a><a class="toc-h3" href="#4-3-ptx-和-sass-编译器可以看到的东西">4.3 PTX 和 SASS — 编译器可以看到的东西</a><a class="toc-h3" href="#4-4-triton-block-级编程的核心设计">4.4 Triton — Block 级编程的核心设计</a><a class="toc-h3" href="#4-5-tilelang-另一个-python-gpu-dsl">4.5 TileLang — 另一个 Python GPU DSL</a><a class="toc-h3" href="#4-6-tvm-tensorir-编译器驱动的方法">4.6 TVM / TensorIR — 编译器驱动的方法</a><a class="toc-h3" href="#4-7-mlir-gpu-方言-ir-基础设施">4.7 MLIR GPU 方言 — IR 基础设施</a><a class="toc-h2" href="#五-triton-vs-tilelang-vs-cuda-选型对比">五、Triton vs TileLang vs CUDA：选型对比</a><a class="toc-h2" href="#六-理解-ir-层次如何帮你写出更好的-triton-kernel">六、理解 IR 层次如何帮你写出更好的 Triton Kernel</a><a class="toc-h3" href="#6-1-寄存器溢出">6.1 寄存器溢出</a><a class="toc-h3" href="#6-2-shared-memory-bank-conflict">6.2 Shared Memory Bank Conflict</a><a class="toc-h3" href="#6-3-编译器优化失败">6.3 编译器优化失败</a><a class="toc-h2" href="#七-进一步阅读">七、进一步阅读</a></div>
+        </details>
+
+        <article class="prose">
+<p>要深入理解 Triton 为什么这样设计、它的 IR 栈在做什么、以及何时该用 Triton 何时不该，你需要先建立 GPU 编程模型的「全景认知」。这篇文章梳理从底层到上层的整个栈，帮你建立坐标系。</p>
+<h2 id="一-为什么要关心编程模型">一、为什么要关心编程模型？</h2>
 <p>一个简单的矩阵乘法，至少有下面这些写法：</p>
 <div class="table-wrap"><table>
 <thead>
@@ -82,8 +118,7 @@
 </tr>
 </tbody></table></div>
 <p>核心问题：<strong>抽象层次决定了「生产力 vs 性能」的 tradeoff</strong>。每往上一层，你放弃一些精细控制，换取更少代码和更好的可移植性。</p>
-<hr>
-<h2 id="二、三层抽象：你在哪一层写代码？">二、三层抽象：你在哪一层写代码？</h2>
+<h2 id="二-三层抽象-你在哪一层写代码">二、三层抽象：你在哪一层写代码？</h2>
 <pre><code>┌─────────────────────────────────────────────────┐
 │  层 3: 图/算子编译器     XLA, TVM Relay         │  ← 编译器自动生成 kernel
 │  (&quot;编译器帮你写 kernel&quot;)   OpenAI compiler,       │
@@ -100,8 +135,7 @@
 └─────────────────────────────────────────────────┘
 </code></pre>
 <p>Triton 正好卡在<strong>层 2</strong>：你负责分块策略（如何把大矩阵切成 tile），编译器负责 tile 内的线程调度、内存合并、寄存器分配。这就是它「30 行 vs 200 行」差异的来源。</p>
-<hr>
-<h2 id="三、编译栈的纵向解剖">三、编译栈的纵向解剖</h2>
+<h2 id="三-编译栈的纵向解剖">三、编译栈的纵向解剖</h2>
 <p>以 NVIDIA GPU 为例，完整的编译栈是这样的：</p>
 <pre><code>Python/Triton DSL
       │
@@ -128,9 +162,8 @@ SASS (GPU 机器码)        ← 由 GPU 驱动 JIT 编译，真正的二进制
 <li>插入 memory fence / synchronization</li>
 </ul>
 <p>但 Triton <strong>不替你决定分块策略</strong>。块的大小、循环嵌套、数据加载顺序——这些仍然是你写的。这就是 Triton kernel 的核心挑战：找到最优的 tile 参数。</p>
-<hr>
-<h2 id="四、各编程模型逐一展开">四、各编程模型逐一展开</h2>
-<h3 id="41-cuda--线程级编程的基准线">4.1 CUDA — 线程级编程的基准线</h3>
+<h2 id="四-各编程模型逐一展开">四、各编程模型逐一展开</h2>
+<h3 id="4-1-cuda-线程级编程的基准线">4.1 CUDA — 线程级编程的基准线</h3>
 <p>CUDA 的编程模型是 <strong>SPMD（Single Program, Multiple Data）</strong>：你写一个函数（kernel），GPU 同时启动成千上万个线程执行同一个函数，每个线程用自己的 thread ID 来决定处理哪部分数据。</p>
 <pre><code>线程层级:
   Thread (1 个执行单元)
@@ -157,20 +190,20 @@ SASS (GPU 机器码)        ← 由 GPU 驱动 JIT 编译，真正的二进制
 }
 </code></pre>
 <p>看起来简单对吧？但这是因为 vector add 是<strong>最 trivial</strong> 的例子。一旦涉及 shared memory、寄存器溢出、warp divergence，代码量就爆炸了——一个高性能 matmul kernel 动辄 500 行。</p>
-<h3 id="42-opencl--sycl--hip--跨厂商的-cuda-等价物">4.2 OpenCL / SYCL / HIP — 跨厂商的 CUDA 等价物</h3>
+<h3 id="4-2-opencl-sycl-hip-跨厂商的-cuda-等价物">4.2 OpenCL / SYCL / HIP — 跨厂商的 CUDA 等价物</h3>
 <ul>
 <li><strong>OpenCL</strong>：最老牌的跨平台 GPU 编程框架。API 极其冗长（platform → device → context → queue → buffer → kernel → enqueue...），写起来痛苦。</li>
 <li><strong>SYCL</strong>：Intel 主导的「单源 C++」方案，kernel 和 host 代码写在同一个 C++ 文件里。DPC++ 是其主力实现。</li>
 <li><strong>HIP</strong>：AMD 的「CUDA 兼容层」，API 几乎 1:1 映射，可以用 <code>hipify</code> 工具自动转换 CUDA 代码。</li>
 </ul>
 <p>这三个和 CUDA 属于<strong>同一抽象层次</strong>（层 1），只是 API 风格和厂商绑定不同。</p>
-<h3 id="43-ptx-和-sass--编译器可以看到的东西">4.3 PTX 和 SASS — 编译器可以看到的东西</h3>
+<h3 id="4-3-ptx-和-sass-编译器可以看到的东西">4.3 PTX 和 SASS — 编译器可以看到的东西</h3>
 <ul>
 <li><strong>PTX</strong>（Parallel Thread Execution）：NVIDIA 的伪汇编，是 CUDA C++ 和 GPU 机器码之间的中间表示。用 <code>nvcc -ptx</code> 可以查看。它是虚拟 ISA，由 GPU 驱动在运行时 JIT 编译成真正的机器码。</li>
 <li><strong>SASS</strong>（Shader Assembly）：真正的 GPU 机器码，用 <code>cuobjdump -sass</code> 查看。不同 GPU 架构（SM 版本）的 SASS 完全不同。</li>
 </ul>
 <p>理解 PTX 对 Triton 程序员有价值：当你 <code>triton.compile</code> 一个 kernel 并用 <code>kernel.asm[&#39;ptx&#39;]</code> 查看输出时，你看到的就是 PTX。这是验证编译器生成质量的最终手段。</p>
-<h3 id="44-triton--block-级编程的核心设计">4.4 Triton — Block 级编程的核心设计</h3>
+<h3 id="4-4-triton-block-级编程的核心设计">4.4 Triton — Block 级编程的核心设计</h3>
 <p>Triton 的核心设计哲学：</p>
 <p><strong>你只关心 block（tile）级别的操作，编译器处理 block 内部的并行细节。</strong></p>
 <pre><code>Kernel 视角对比:
@@ -234,7 +267,7 @@ LLVM IR (via NVVM dialect)
      交由 LLVM 后端生成 PTX
 </code></pre>
 <p>理解这个管道对于调试很关键：<code>TRITON_INTERPRET=1</code> 走 TTIR 解释执行，<code>MLIR_ENABLE_DUMP=1</code> 可以看到每一层的 IR dump。</p>
-<h3 id="45-tilelang--另一个-python-gpu-dsl">4.5 TileLang — 另一个 Python GPU DSL</h3>
+<h3 id="4-5-tilelang-另一个-python-gpu-dsl">4.5 TileLang — 另一个 Python GPU DSL</h3>
 <p>TileLang 是清华大学和微软等机构开发的 Python DSL，核心思想和 Triton 很像：<strong>block-level programming</strong>。但它有几个不同的设计选择：</p>
 <div class="table-wrap"><table>
 <thead>
@@ -271,7 +304,7 @@ LLVM IR (via NVVM dialect)
 </tr>
 </tbody></table></div>
 <p>TileLang 的一个优势是：它的 TIR 表示可以直接对接 TVM 的自动调优系统（AutoTVM / MetaSchedule），在多后端支持上更成熟。</p>
-<h3 id="46-tvm--tensorir--编译器驱动的方法">4.6 TVM / TensorIR — 编译器驱动的方法</h3>
+<h3 id="4-6-tvm-tensorir-编译器驱动的方法">4.6 TVM / TensorIR — 编译器驱动的方法</h3>
 <p>Apache TVM 的 TensorIR（TIR）是更底层的张量计算 IR。它可以表示任意的循环嵌套 + 张量操作，比 Triton IR 更通用但也更冗长。</p>
 <pre><code class="hljs language-python"><span class="hljs-comment"># TensorIR 示例：矩阵乘法（伪代码）</span>
 <span class="hljs-meta">@tvm.script.ir_module</span>
@@ -287,7 +320,7 @@ LLVM IR (via NVVM dialect)
 </code></pre>
 <p>然后通过一系列的 <strong>schedule primitive</strong>（split, reorder, bind, cache_read, cache_write...）将这个 naive 版本变换成优化的 GPU 版本。这种「计算 + 调度分离」的设计来自 Halide 的传统。</p>
 <p>Triton 走的是相反的方向：你直接写优化后的版本，编译器负责正确生成代码；TVM 是你写 naive 版本，调度原语帮你优化。</p>
-<h3 id="47-mlir-gpu-方言--ir-基础设施">4.7 MLIR GPU 方言 — IR 基础设施</h3>
+<h3 id="4-7-mlir-gpu-方言-ir-基础设施">4.7 MLIR GPU 方言 — IR 基础设施</h3>
 <p>MLIR（Multi-Level IR）是 LLVM 项目下的编译器基础设施，核心理念是「你可以定义自己的 IR dialect，然后在不同 dialect 之间做 lowering」。</p>
 <p>与 GPU 相关的关键 dialect：</p>
 <div class="table-wrap"><table>
@@ -327,8 +360,7 @@ LLVM IR (via NVVM dialect)
 </tr>
 </tbody></table></div>
 <p>当你看到 Triton 编译器源码里的 <code>triton/lib/Dialect/</code> 目录时，里面就是这些 dialect 的定义和转换 pass。</p>
-<hr>
-<h2 id="五、triton-vs-tilelang-vs-cuda：选型对比">五、Triton vs TileLang vs CUDA：选型对比</h2>
+<h2 id="五-triton-vs-tilelang-vs-cuda-选型对比">五、Triton vs TileLang vs CUDA：选型对比</h2>
 <p><strong>什么时候该用 Triton？</strong></p>
 <ul>
 <li>写 AI kernel（matmul, attention, normalization, activation...）</li>
@@ -349,23 +381,21 @@ LLVM IR (via NVVM dialect)
 <li>你在 TVM 生态中工作，想用 AutoTVM / MetaSchedule 自动调优</li>
 <li>TIR 的显式循环嵌套更适合你的问题</li>
 </ul>
-<hr>
-<h2 id="六、理解-ir-层次如何帮你写出更好的-triton-kernel">六、理解 IR 层次如何帮你写出更好的 Triton Kernel</h2>
+<h2 id="六-理解-ir-层次如何帮你写出更好的-triton-kernel">六、理解 IR 层次如何帮你写出更好的 Triton Kernel</h2>
 <p>知道编译栈在做什么，你能诊断三类常见问题：</p>
-<h3 id="61-寄存器溢出">6.1 寄存器溢出</h3>
+<h3 id="6-1-寄存器溢出">6.1 寄存器溢出</h3>
 <p><strong>症状</strong>：kernel 跑得比预期慢得多
 <strong>根因</strong>：你用了太多 local 变量，编译器必须把寄存器 spill 到 local memory（实际上是 global memory，巨慢）
 <strong>诊断</strong>：<code>kernel.asm[&#39;ptx&#39;]</code> 里搜 <code>st.local</code> / <code>ld.local</code>；或用 <code>TRITON_PRINT_AUTOTUNING=1</code> 看 register usage</p>
-<h3 id="62-shared-memory-bank-conflict">6.2 Shared Memory Bank Conflict</h3>
+<h3 id="6-2-shared-memory-bank-conflict">6.2 Shared Memory Bank Conflict</h3>
 <p><strong>症状</strong>：shared memory 访问成为瓶颈
 <strong>根因</strong>：你的数据布局导致同一 warp 的多个线程访问了 shared memory 的同一个 bank
 <strong>诊断</strong>：看 TTGIR dump 里的 shared memory layout（<code>MLIR_ENABLE_DUMP=1</code>）；必要时加 padding 改变数据布局</p>
-<h3 id="63-编译器优化失败">6.3 编译器优化失败</h3>
+<h3 id="6-3-编译器优化失败">6.3 编译器优化失败</h3>
 <p><strong>症状</strong>：手写的 CUDA kernel 比等价的 Triton kernel 快很多
 <strong>根因</strong>：Triton 编译器某一步没有做你期望的优化（循环展开不充分、指令调度差、Tensor Core 不命中等）
 <strong>诊断</strong>：对比 <code>triton.compile</code> 输出的 PTX 和你手写 CUDA 的 PTX；必要时提 issue 或 fallback 到 CUDA</p>
-<hr>
-<h2 id="七、进一步阅读">七、进一步阅读</h2>
+<h2 id="七-进一步阅读">七、进一步阅读</h2>
 <ul>
 <li><a href="https://triton-lang.org/main/programming-guide/chapter-2/related-work.html">Triton 官方文档 -- MLIR 编译流程</a></li>
 <li><a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#memory-hierarchy">CUDA C++ Programming Guide -- Memory Hierarchy</a></li>
@@ -381,21 +411,59 @@ LLVM IR (via NVVM dialect)
 <li>本文 ←</li>
 </ol>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=AI%20Infra">AI Infra</a><a class="text-tag-link" href="../../posts/index.html?tag=Triton">Triton</a><a class="text-tag-link" href="../../posts/index.html?tag=GPU%20%E7%BC%96%E7%A8%8B">GPU 编程</a><a class="text-tag-link" href="../../posts/index.html?tag=CUDA">CUDA</a><a class="text-tag-link" href="../../posts/index.html?tag=MLIR">MLIR</a><a class="text-tag-link" href="../../posts/index.html?tag=TileLang">TileLang</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2026-06-07/triton-matmul-deep-dive.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">Triton 矩阵乘法深度拆解：从内存层次到分块策略</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2026-06-07/triton-flash-attention.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">FlashAttention：为什么它改变了 Transformer 推理的游戏规则</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#一-为什么要关心编程模型">一、为什么要关心编程模型？</a><a class="toc-h2" href="#二-三层抽象-你在哪一层写代码">二、三层抽象：你在哪一层写代码？</a><a class="toc-h2" href="#三-编译栈的纵向解剖">三、编译栈的纵向解剖</a><a class="toc-h2" href="#四-各编程模型逐一展开">四、各编程模型逐一展开</a><a class="toc-h3" href="#4-1-cuda-线程级编程的基准线">4.1 CUDA — 线程级编程的基准线</a><a class="toc-h3" href="#4-2-opencl-sycl-hip-跨厂商的-cuda-等价物">4.2 OpenCL / SYCL / HIP — 跨厂商的 CUDA 等价物</a><a class="toc-h3" href="#4-3-ptx-和-sass-编译器可以看到的东西">4.3 PTX 和 SASS — 编译器可以看到的东西</a><a class="toc-h3" href="#4-4-triton-block-级编程的核心设计">4.4 Triton — Block 级编程的核心设计</a><a class="toc-h3" href="#4-5-tilelang-另一个-python-gpu-dsl">4.5 TileLang — 另一个 Python GPU DSL</a><a class="toc-h3" href="#4-6-tvm-tensorir-编译器驱动的方法">4.6 TVM / TensorIR — 编译器驱动的方法</a><a class="toc-h3" href="#4-7-mlir-gpu-方言-ir-基础设施">4.7 MLIR GPU 方言 — IR 基础设施</a><a class="toc-h2" href="#五-triton-vs-tilelang-vs-cuda-选型对比">五、Triton vs TileLang vs CUDA：选型对比</a><a class="toc-h2" href="#六-理解-ir-层次如何帮你写出更好的-triton-kernel">六、理解 IR 层次如何帮你写出更好的 Triton Kernel</a><a class="toc-h3" href="#6-1-寄存器溢出">6.1 寄存器溢出</a><a class="toc-h3" href="#6-2-shared-memory-bank-conflict">6.2 Shared Memory Bank Conflict</a><a class="toc-h3" href="#6-3-编译器优化失败">6.3 编译器优化失败</a><a class="toc-h2" href="#七-进一步阅读">七、进一步阅读</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>
