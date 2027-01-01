@@ -1,42 +1,79 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="当你的 LLM 跑在 8×A100 上依然 OOM，当推理延迟死活压不进 100ms，当你想把 70B 模型塞进单张消费级显卡——量化（Quantization） 是解决这些问题最成熟的武器。">
   <title>量化算子从入门到实践：INT8/INT4/FP8 全面指南 | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2026-06-29</p>
-        <h1>量化算子从入门到实践：INT8/INT4/FP8 全面指南</h1>
-        <div class="post-meta">
-          <span>2026-06-29</span>
-          <span class="tag">量化</span><span class="tag">INT8</span><span class="tag">INT4</span><span class="tag">FP8</span><span class="tag">GPTQ</span><span class="tag">AWQ</span><span class="tag">推理优化</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <p>当你的 LLM 跑在 8×A100 上依然 OOM，当推理延迟死活压不进 100ms，当你想把 70B 模型塞进单张消费级显卡——<strong>量化（Quantization）</strong> 是解决这些问题最成熟的武器。从 INT8 的 Tensor Core 加速到 INT4 的内存减半，再到 FP8 的硬件原生支持，量化技术栈在过去三年里飞速成熟。这篇指南将带你深入每种量化技术的底层原理、算法实现和工程实践，从量化公式到 CUDA 伪代码，从 GPTQ 的 Hessian 矩阵到 FP8 的 scale 管理，一站讲透。</p>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2026">2026</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">量化算子从入门到实践：INT8/INT4/FP8 全面指南</h1>
+          <div class="article-meta"><time datetime="2026-06-29">2026-06-29</time><span class="dot" aria-hidden="true">·</span><span>约 6 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=%E9%87%8F%E5%8C%96">量化</a><a class="text-tag-link" href="../../posts/index.html?tag=INT8">INT8</a><a class="text-tag-link" href="../../posts/index.html?tag=INT4">INT4</a><a class="text-tag-link" href="../../posts/index.html?tag=FP8">FP8</a><a class="text-tag-link" href="../../posts/index.html?tag=GPTQ">GPTQ</a><a class="text-tag-link" href="../../posts/index.html?tag=AWQ">AWQ</a><a class="text-tag-link" href="../../posts/index.html?tag=%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96">推理优化</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（40）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#1-量化的直觉-为什么需要量化">1. 🎯 量化的直觉：为什么需要量化？</a><a class="toc-h3" href="#1-1-精度-vs-速度的终极-tradeoff">1.1 精度 vs 速度的终极 tradeoff</a><a class="toc-h3" href="#1-2-量化操作的全景图">1.2 量化操作的全景图</a><a class="toc-h2" href="#2-int8-量化-最成熟的量化方案">2. 🔢 INT8 量化：最成熟的量化方案</a><a class="toc-h3" href="#2-1-对称-vs-非对称量化">2.1 对称 vs 非对称量化</a><a class="toc-h3" href="#2-2-per-tensor-vs-per-channel-vs-per-group-粒度">2.2 Per-Tensor vs Per-Channel vs Per-Group 粒度</a><a class="toc-h3" href="#2-3-量化-反量化算子的-cuda-实现">2.3 量化/反量化算子的 CUDA 实现</a><a class="toc-h3" href="#2-4-qat-vs-ptq-训练时量化-vs-训练后量化">2.4 QAT vs PTQ：训练时量化 vs 训练后量化</a><a class="toc-h2" href="#3-int4-量化-省显存的利器">3. 🧊 INT4 量化：省显存的利器</a><a class="toc-h3" href="#3-1-gptq-hessian-aware-量化">3.1 GPTQ：Hessian-Aware 量化</a><a class="toc-h3" href="#3-2-awq-activation-aware-量化">3.2 AWQ：Activation-Aware 量化</a><a class="toc-h3" href="#3-3-group-wise-量化的-block-大小选择">3.3 Group-Wise 量化的 Block 大小选择</a><a class="toc-h3" href="#3-4-nf4-normalfloat4-在-qlora-中的应用">3.4 NF4 (NormalFloat4) 在 QLoRA 中的应用</a><a class="toc-h2" href="#4-fp8-量化-硬件原生的低精度浮点">4. ⚡ FP8 量化：硬件原生的低精度浮点</a><a class="toc-h3" href="#4-1-e4m3-vs-e5m2-格式对比">4.1 E4M3 vs E5M2 格式对比</a><a class="toc-h3" href="#4-2-fp8-gemm-的-scale-管理">4.2 FP8 GEMM 的 Scale 管理</a><a class="toc-h3" href="#4-3-blackwell-b200-的-fp4-新趋势">4.3 Blackwell B200 的 FP4 新趋势</a><a class="toc-h2" href="#5-smoothquant-迁移量化难度">5. 🔄 SmoothQuant：迁移量化难度</a><a class="toc-h3" href="#5-1-数学原理-迁移策略">5.1 数学原理：迁移策略</a><a class="toc-h3" href="#5-2-量化算子的实现">5.2 量化算子的实现</a><a class="toc-h3" href="#5-3-部署中的融合技巧">5.3 部署中的融合技巧</a><a class="toc-h2" href="#6-kv-cache-量化-kivi-原理">6. 🗄️ KV Cache 量化：KIVI 原理</a><a class="toc-h3" href="#6-1-为什么需要-kv-cache-量化">6.1 为什么需要 KV Cache 量化</a><a class="toc-h3" href="#6-2-kivi-per-channel-key-per-token-value">6.2 KIVI：Per-Channel Key，Per-Token Value</a><a class="toc-h3" href="#6-3-融合进-flashattention-的-kv-cache-量化">6.3 融合进 FlashAttention 的 KV Cache 量化</a><a class="toc-h3" href="#6-4-kivi-与其他-kv-cache-量化方法的对比">6.4 KIVI 与其他 KV Cache 量化方法的对比</a><a class="toc-h2" href="#7-量化算子测试-如何验证精度损失">7. 🧪 量化算子测试：如何验证精度损失？</a><a class="toc-h3" href="#7-1-测试金字塔">7.1 测试金字塔</a><a class="toc-h3" href="#7-2-单算子精度测试">7.2 单算子精度测试</a><a class="toc-h3" href="#7-3-layer-wise-精度测试">7.3 Layer-Wise 精度测试</a><a class="toc-h3" href="#7-4-end-to-end-模型级测试">7.4 End-to-End 模型级测试</a><a class="toc-h3" href="#7-5-可视化量化误差分布">7.5 可视化量化误差分布</a><a class="toc-h3" href="#7-6-量化测试通过标准汇总">7.6 量化测试通过标准汇总</a><a class="toc-h2" href="#8-对比总结表">8. 📊 对比总结表</a><a class="toc-h3" href="#8-1-数据格式对比">8.1 数据格式对比</a><a class="toc-h3" href="#8-2-精度损失对比-llama-2-7b-wikitext-2-perplexity">8.2 精度损失对比（LLaMA-2 7B, WikiText-2 perplexity）</a><a class="toc-h3" href="#8-3-加速比对比">8.3 加速比对比</a><a class="toc-h3" href="#8-4-适用场景决策树">8.4 适用场景决策树</a><a class="toc-h2" href="#下一步">🚀 下一步</a><a class="toc-h3" href="#推荐资源">推荐资源</a></div>
+        </details>
+
+        <article class="prose">
+<p>当你的 LLM 跑在 8×A100 上依然 OOM，当推理延迟死活压不进 100ms，当你想把 70B 模型塞进单张消费级显卡——<strong>量化（Quantization）</strong> 是解决这些问题最成熟的武器。从 INT8 的 Tensor Core 加速到 INT4 的内存减半，再到 FP8 的硬件原生支持，量化技术栈在过去三年里飞速成熟。这篇指南将带你深入每种量化技术的底层原理、算法实现和工程实践，从量化公式到 CUDA 伪代码，从 GPTQ 的 Hessian 矩阵到 FP8 的 scale 管理，一站讲透。</p>
 <!--more-->
 
-<hr>
-<h2 id="1-🎯-量化的直觉：为什么需要量化？">1. 🎯 量化的直觉：为什么需要量化？</h2>
-<h3 id="11-精度-vs-速度的终极-tradeoff">1.1 精度 vs 速度的终极 tradeoff</h3>
+<h2 id="1-量化的直觉-为什么需要量化">1. 🎯 量化的直觉：为什么需要量化？</h2>
+<h3 id="1-1-精度-vs-速度的终极-tradeoff">1.1 精度 vs 速度的终极 tradeoff</h3>
 <p>大模型推理的核心瓶颈有两个：<strong>内存带宽</strong>（权重加载速度）和<strong>计算吞吐</strong>（GEMM 计算速度）。量化同时优化两者：</p>
 <div class="table-wrap"><table>
 <thead>
@@ -117,7 +154,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
  28.7-117 45-179 50H-300V214h399897c43.3-7 81-15 113-26 100.7-33 179.7-91 237
 -174 2.7-5 6-9 10-13 .7-1 7.3-1 20-1h17z"/></svg></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span class="mord"><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mrel mtight">:</span><span class="mord mtight"><span class="mord mathnormal mtight">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span><span class="mrel mtight">≤</span><span class="mord mtight"><span class="mord mathnormal mtight">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1645em;"><span style="top:-2.357em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">ma</span><span class="mord mathnormal mtight">x</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.3778em;"><span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">x</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">^</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:2.0258em;"><span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:2.848em;"><span></span></span></span></span></span></span></span></span></span></p>
 <p>不同的量化方法本质上就是在优化这两个误差的平衡——减小 clipping 就会增大 rounding（因为量化步长变大），反之亦然。</p>
-<h3 id="12-量化操作的全景图">1.2 量化操作的全景图</h3>
+<h3 id="1-2-量化操作的全景图">1.2 量化操作的全景图</h3>
 <p>从算子层面看，一个量化过程包含三个核心操作：</p>
 <pre><code>FP16 权重/激活 → [Quantize] → INT8/INT4/FP8 → [Compute] → INT32/FP16 → [Dequantize] → FP16 输出
 </code></pre>
@@ -127,11 +164,10 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <li><strong>Dequantize</strong>：将低位宽结果还原回高精度（包含 scale 恢复）</li>
 </ul>
 <p>这些操作可以<strong>融合</strong>进 GEMM kernel 中，避免额外的 HBM 读写。下面我们从最经典的 INT8 量化开始。</p>
-<hr>
-<h2 id="2-🔢-int8-量化：最成熟的量化方案">2. 🔢 INT8 量化：最成熟的量化方案</h2>
-<h3 id="21-对称-vs-非对称量化">2.1 对称 vs 非对称量化</h3>
+<h2 id="2-int8-量化-最成熟的量化方案">2. 🔢 INT8 量化：最成熟的量化方案</h2>
+<h3 id="2-1-对称-vs-非对称量化">2.1 对称 vs 非对称量化</h3>
 <p>INT8 量化有两种基本的映射方式，它们的区别在于是否使用 zero_point。</p>
-<h4 id="对称量化（symmetric-quantization）">对称量化（Symmetric Quantization）</h4>
+<h4 id="对称量化-symmetric-quantization">对称量化（Symmetric Quantization）</h4>
 <pre><code>q = clamp(round(x / scale), -127, 127)
 scale = max(|x|) / 127
 </code></pre>
@@ -146,7 +182,7 @@ scale = max(|x|) / 127
     <span class="hljs-string">&quot;&quot;&quot;对称反量化：将 INT8 恢复为 FP16&quot;&quot;&quot;</span>
     <span class="hljs-keyword">return</span> q.to(torch.float16) * scale
 </code></pre>
-<h4 id="非对称量化（asymmetric--affine-quantization）">非对称量化（Asymmetric / Affine Quantization）</h4>
+<h4 id="非对称量化-asymmetric-affine-quantization">非对称量化（Asymmetric / Affine Quantization）</h4>
 <pre><code>q = clamp(round(x / scale) + zero_point, 0, 255)
 scale = (x_max - x_min) / 255
 zero_point = round(-x_min / scale)
@@ -167,7 +203,7 @@ zero_point = round(-x_min / scale)
     <span class="hljs-keyword">return</span> (q.to(torch.float16) - zero_point) * scale
 </code></pre>
 <p><strong>实战选择：</strong> 对于经过 LayerNorm 的权重（分布近似对称，均值接近 0）使用对称量化；对于 ReLU/SiLU 后的激活值（全为正）使用非对称量化。实际推理引擎中，对称量化更常见，因为 kernel 实现更简洁。</p>
-<h3 id="22-per-tensor-vs-per-channel-vs-per-group-粒度">2.2 Per-Tensor vs Per-Channel vs Per-Group 粒度</h3>
+<h3 id="2-2-per-tensor-vs-per-channel-vs-per-group-粒度">2.2 Per-Tensor vs Per-Channel vs Per-Group 粒度</h3>
 <p>量化粒度决定了<strong>每多少个元素共享一个 scale/zero_point</strong>。粒度越细，量化误差越小，但 scale 的存储和计算开销越大。</p>
 <pre><code>Per-Tensor:    1 scale 对整个张量  → 存储成本 O(1)，量化误差最大
 Per-Channel:   1 scale 每输出通道 → 存储成本 O(C_out)，LLM 主流选择
@@ -188,7 +224,7 @@ w_reshaped = w.view(C_out, -<span class="hljs-number">1</span>, group_size)  <sp
 w_scales = w_reshaped.<span class="hljs-built_in">abs</span>().<span class="hljs-built_in">max</span>(dim=-<span class="hljs-number">1</span>).values / <span class="hljs-number">127.0</span>  <span class="hljs-comment"># [C_out, num_groups]</span>
 </code></pre>
 <p><strong>对 GEMM 的影响：</strong> Per-tensor 最简单，但精度最低（一个 outlier 会压缩所有其他值）。Per-channel 是 LLM INT8 量化的主流选择，scale 可以在 kernel 内预加载到寄存器。Per-group 精度最高但 scale 数量多，通常需要放在 shared memory 中做 prefetch，避免寄存器压力过大。</p>
-<h3 id="23-量化反量化算子的-cuda-实现">2.3 量化/反量化算子的 CUDA 实现</h3>
+<h3 id="2-3-量化-反量化算子的-cuda-实现">2.3 量化/反量化算子的 CUDA 实现</h3>
 <p>下面是一个 per-tensor 对称量化的 CUDA kernel 伪代码。重点是<strong>融合</strong>思想——将量化操作嵌入到 GEMM 的 epilogue 中，避免显式的反量化 kernel。</p>
 <h4 id="量化-kernel">量化 Kernel</h4>
 <pre><code class="hljs language-cuda">// INT8 对称量化 kernel: FP16 → INT8
@@ -264,7 +300,7 @@ C_int32 [M, N]   ← 每个 INT32 元素 = sum(A_int8 * B_int8)
   ↓ epilogue 中反量化
 C_fp16 [M, N] = C_int32 * scale_A * scale_B
 </code></pre>
-<h3 id="24-qat-vs-ptq：训练时量化-vs-训练后量化">2.4 QAT vs PTQ：训练时量化 vs 训练后量化</h3>
+<h3 id="2-4-qat-vs-ptq-训练时量化-vs-训练后量化">2.4 QAT vs PTQ：训练时量化 vs 训练后量化</h3>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -344,11 +380,10 @@ C_fp16 [M, N] = C_int32 * scale_A * scale_B
         <span class="hljs-keyword">return</span> grad_output, <span class="hljs-literal">None</span>, <span class="hljs-literal">None</span>, <span class="hljs-literal">None</span>, <span class="hljs-literal">None</span>
 </code></pre>
 <p>PyTorch 2.x 中的 <code>torch.ao.quantization</code> 和 <code>torch.ao.quantization.qconfig</code> 已对 PTQ 和 QAT 提供完整支持，推荐直接使用。</p>
-<hr>
-<h2 id="3-🧊-int4-量化：省显存的利器">3. 🧊 INT4 量化：省显存的利器</h2>
+<h2 id="3-int4-量化-省显存的利器">3. 🧊 INT4 量化：省显存的利器</h2>
 <p>INT4 量化将每个权重压缩到 4 bit（半字节），相比 FP16 节省 <strong>4 倍</strong> 内存。对于 70B 模型，FP16 权重需要 ~140GB，INT4 只需要 ~35GB——这意味着单张 A100-80G 就能运行。</p>
 <p>但 INT4 的量化误差远大于 INT8，需要更复杂的<strong>误差补偿</strong>策略。目前两大主流方案是 GPTQ 和 AWQ。</p>
-<h3 id="31-gptq：hessian-aware-量化">3.1 GPTQ：Hessian-Aware 量化</h3>
+<h3 id="3-1-gptq-hessian-aware-量化">3.1 GPTQ：Hessian-Aware 量化</h3>
 <p>GPTQ（GPT Post-Training Quantization）基于<strong>最优脑手术框架（Optimal Brain Surgeon, OBS）</strong>，核心思想是：量化的误差不应该被忽略，而应该<strong>传播到后续未量化的列</strong>来补偿。</p>
 <p><strong>原理推导：</strong></p>
 <p>假设 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathbb">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2963em;"><span style="top:-2.357em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">o</span><span class="mord mathnormal mtight">u</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span><span class="mbin mtight">×</span><span class="mord mtight"><span class="mord mathnormal mtight">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">in</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span>，量化第 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> 列 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mrel mtight">:</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">i</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span> 产生量化误差 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0379em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.2329em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.9468em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span></span><span style="top:-3.2523em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.25em;"><span class="mord">^</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mrel mtight">:</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">i</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mrel mtight">:</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">i</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span>。标准 OBS 框架告诉我们，对于一个已经训练好的模型，参数扰动 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span></span></span></span> 导致的输出二阶损失近似为：</p>
@@ -406,7 +441,7 @@ C_fp16 [M, N] = C_int32 * scale_A * scale_B
 <span class="hljs-comment">#   3. 使用 mma.sync.aligned.m16n8k16 指令做 FP16 GEMM</span>
 <span class="hljs-comment"># scale 预取到 shared memory，减少 HBM 访问</span>
 </code></pre>
-<h3 id="32-awq：activation-aware-量化">3.2 AWQ：Activation-Aware 量化</h3>
+<h3 id="3-2-awq-activation-aware-量化">3.2 AWQ：Activation-Aware 量化</h3>
 <p>AWQ（Activation-Aware Weight Quantization）的出发点是一个关键观察：<strong>权重中约 1% 的通道（salient channels）对模型精度至关重要</strong>。这些通道的特点是：对应的激活值有非常大的幅度。</p>
 <p>AWQ 的解决方案不是保留这些通道为 FP16（这会破坏统一的 INT4 GEMM），而是通过<strong>按通道缩放（per-channel scaling）</strong>来保护它们：</p>
 <pre><code class="hljs language-python"><span class="hljs-comment"># AWQ 核心：寻找最优缩放因子 s</span>
@@ -486,7 +521,7 @@ C_fp16 [M, N] = C_int32 * scale_A * scale_B
 </tr>
 </tbody></table></div>
 <p>两者的关系不是互斥的——实践中可以<strong>组合使用</strong>：先用 AWQ 做缩放保护，再用 GPTQ 做误差补偿。</p>
-<h3 id="33-group-wise-量化的-block-大小选择">3.3 Group-Wise 量化的 Block 大小选择</h3>
+<h3 id="3-3-group-wise-量化的-block-大小选择">3.3 Group-Wise 量化的 Block 大小选择</h3>
 <p>Group-wise 量化将权重矩阵划分为 <code>[d_out, d_in / group_size]</code> 个组，每组共享一个 scale。group_size 的选择是精度 vs 存储开销的 tradeoff：</p>
 <div class="table-wrap"><table>
 <thead>
@@ -539,7 +574,7 @@ C_fp16 [M, N] = C_int32 * scale_A * scale_B
 <span class="hljs-comment">#   有效比特率 = 18 * 8 / 32 = 4.5 bits/param (多 12.5%)</span>
 </code></pre>
 <p><strong>layer-wise 自适应 group size：</strong> 更高级的策略是对不同 layer 使用不同的 group size。Attention 的 QKV 投影层对精度更敏感，可以用更小的 group_size（如 64）；FFN 的下投影层容错更强，可以用更大的 group_size（如 256）。这种异构分配在同等精度下可以额外减少 5-10% 的内存占用。</p>
-<h3 id="34-nf4-normalfloat4-在-qlora-中的应用">3.4 NF4 (NormalFloat4) 在 QLoRA 中的应用</h3>
+<h3 id="3-4-nf4-normalfloat4-在-qlora-中的应用">3.4 NF4 (NormalFloat4) 在 QLoRA 中的应用</h3>
 <p>NF4（NormalFloat4）是 QLoRA 中提出的非均匀 4-bit 量化格式，专门为<strong>正态分布的权重</strong>设计。与均匀量化的 INT4 不同，NF4 的量化等级在值域上<strong>非均匀分布</strong>——在 0 附近密集，在两端稀疏：</p>
 <pre><code class="hljs language-python"><span class="hljs-comment"># NF4 的非均匀量化等级（共 16 个等级）</span>
 <span class="hljs-comment"># 假设权重 z ~ N(0, 1)，NF4 将 N(0,1) 分成 16 个等概率区间</span>
@@ -605,10 +640,9 @@ W_q = argmin_{l in levels} |W_norm - l|
         <span class="hljs-keyword">return</span> w_deq
 </code></pre>
 <p>NF4 相比均匀 INT4 的核心优势：在正态分布数据上，NF4 的量化均方误差（MSE）比均匀 INT4 降低约 <strong>3-4×</strong>。对于 LLM 权重的近似正态分布特性，NF4 是理论上最优的 4-bit 量化格式。</p>
-<hr>
-<h2 id="4-⚡-fp8-量化：硬件原生的低精度浮点">4. ⚡ FP8 量化：硬件原生的低精度浮点</h2>
+<h2 id="4-fp8-量化-硬件原生的低精度浮点">4. ⚡ FP8 量化：硬件原生的低精度浮点</h2>
 <p>FP8 不是整数量化，而是<strong>低精度浮点数</strong>——它保留了浮点的指数动态范围。H100（Hopper）的 Tensor Core 原生支持 FP8 GEMM，吞吐是 FP16 的 2 倍。</p>
-<h3 id="41-e4m3-vs-e5m2-格式对比">4.1 E4M3 vs E5M2 格式对比</h3>
+<h3 id="4-1-e4m3-vs-e5m2-格式对比">4.1 E4M3 vs E5M2 格式对比</h3>
 <p>FP8 有两种格式，在范围和精度之间做不同取舍：</p>
 <div class="table-wrap"><table>
 <thead>
@@ -692,13 +726,13 @@ E5M2 比特布局: S EEEEE MM
             <span class="hljs-keyword">return</span> x_q * scale
         <span class="hljs-keyword">return</span> x
 </code></pre>
-<h3 id="42-fp8-gemm-的-scale-管理">4.2 FP8 GEMM 的 Scale 管理</h3>
+<h3 id="4-2-fp8-gemm-的-scale-管理">4.2 FP8 GEMM 的 Scale 管理</h3>
 <p>FP8 GEMM 面临一个独特问题：由于 E4M3 的范围有限（最大 240），如果直接做 <code>A @ B</code>，中间累加结果很容易溢出。解决方案是<strong>缩放（scaling）</strong>：</p>
 <pre><code>标准的 FP8 GEMM（带 scale）：
   C_fp16 = (A_fp8 * scale_A) @ (B_fp8 * scale_B)
          = scale_A * scale_B * (A_fp8 @ B_fp8)
 </code></pre>
-<h4 id="per-tensor-scaling（最简单）">Per-Tensor Scaling（最简单）</h4>
+<h4 id="per-tensor-scaling-最简单">Per-Tensor Scaling（最简单）</h4>
 <p>每 tensor 一个 scale，在整个 GEMM 之前预先缩放：</p>
 <pre><code class="hljs language-python"><span class="hljs-comment"># Per-tensor scaling 的 FP8 GEMM</span>
 <span class="hljs-keyword">def</span> <span class="hljs-title function_">fp8_gemm_per_tensor</span>(<span class="hljs-params">A_fp16, B_fp16</span>):
@@ -721,7 +755,7 @@ E5M2 比特布局: S EEEEE MM
     
     <span class="hljs-keyword">return</span> C_fp32
 </code></pre>
-<h4 id="block-fp8（fa3-引入的更精细-scale）">Block FP8（FA3 引入的更精细 scale）</h4>
+<h4 id="block-fp8-fa3-引入的更精细-scale">Block FP8（FA3 引入的更精细 scale）</h4>
 <p>Block FP8 将矩阵划分为 tile，每个 tile 有自己的 scale，大幅降低 outlier 的影响：</p>
 <pre><code class="hljs language-python"><span class="hljs-comment"># Block FP8: 每个 tile 独立 scale</span>
 <span class="hljs-keyword">def</span> <span class="hljs-title function_">block_fp8_gemm</span>(<span class="hljs-params">A_fp16, B_fp16, block_size=<span class="hljs-number">128</span></span>):
@@ -791,7 +825,7 @@ E5M2 比特布局: S EEEEE MM
 </tr>
 </tbody></table></div>
 <p>Block FP8 将 perplexity 损失从 per-tensor 的 0.08 降低到 0.02，几乎无损。</p>
-<h3 id="43-blackwell-b200-的-fp4-新趋势">4.3 Blackwell B200 的 FP4 新趋势</h3>
+<h3 id="4-3-blackwell-b200-的-fp4-新趋势">4.3 Blackwell B200 的 FP4 新趋势</h3>
 <p>NVIDIA Blackwell (B200) 架构引入了 <strong>FP4 (E2M1)</strong> 和 <strong>FP6 (E3M2/E2M3)</strong> 原生支持，进一步将量化推向低位宽：</p>
 <div class="table-wrap"><table>
 <thead>
@@ -843,10 +877,9 @@ E5M2 比特布局: S EEEEE MM
 <span class="hljs-comment">// 在寄存器内解包为 FP8，再做 FP8 GEMM</span>
 <span class="hljs-comment">// scale 以 32 元素 block 为单位，使用 E8M0 格式</span>
 </code></pre>
-<hr>
-<h2 id="5-🔄-smoothquant：迁移量化难度">5. 🔄 SmoothQuant：迁移量化难度</h2>
+<h2 id="5-smoothquant-迁移量化难度">5. 🔄 SmoothQuant：迁移量化难度</h2>
 <p>SmoothQuant 解决了 INT8 激活量化的核心难题：<strong>激活值中的 outlier 导致量化困难</strong>。outlier 通常集中在特定通道（约 1% 的通道占据 90% 以上的总幅度），直接 INT8 量化会引入巨大误差。</p>
-<h3 id="51-数学原理：迁移策略">5.1 数学原理：迁移策略</h3>
+<h3 id="5-1-数学原理-迁移策略">5.1 数学原理：迁移策略</h3>
 <p>SmoothQuant 的核心洞察是：激活值难量化是因为有小部分通道的幅度特别大。如果把这部分难度<strong>迁移</strong>到权重上，整体量化就变得容易了：</p>
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.1141em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">diag</span></span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord text"><span class="mord">diag</span></span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9468em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.9468em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span></span><span style="top:-3.2523em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">^</span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.9468em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.9468em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span></span><span style="top:-3.2523em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.25em;"><span class="mord">^</span></span></span></span></span></span></span></span></span></span></span></p>
 <p>其中 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> 是 per-channel 的平滑因子，计算方式为：</p>
@@ -881,7 +914,7 @@ E5M2 比特布局: S EEEEE MM
     W_hat = W * s  <span class="hljs-comment"># 权重范围扩大</span>
     <span class="hljs-keyword">return</span> X_hat, W_hat
 </code></pre>
-<h3 id="52-量化算子的实现">5.2 量化算子的实现</h3>
+<h3 id="5-2-量化算子的实现">5.2 量化算子的实现</h3>
 <p>SmoothQuant 后的 W8A8 GEMM 有两条路径：</p>
 <p><strong>路径 A：传统 INT8 GEMM（推荐）</strong></p>
 <pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">smoothquant_gemm</span>(<span class="hljs-params">X_int8, W_int8, s, scale_X, scale_W</span>):
@@ -945,7 +978,7 @@ E5M2 比特布局: S EEEEE MM
     
     tl.store(out_ptr + offs_m[:, <span class="hljs-literal">None</span>] * N + offs_n[<span class="hljs-literal">None</span>, :], acc)
 </code></pre>
-<h3 id="53-部署中的融合技巧">5.3 部署中的融合技巧</h3>
+<h3 id="5-3-部署中的融合技巧">5.3 部署中的融合技巧</h3>
 <p>在实际推理引擎中，SmoothQuant 的迁移因子 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> 可以在部署前<strong>离线融合</strong>到权重中：</p>
 <pre><code>部署前：
   W_deploy = W_hat = W * s    (离线合并到权重)
@@ -972,9 +1005,8 @@ E5M2 比特布局: S EEEEE MM
     x_q = torch.clamp(torch.<span class="hljs-built_in">round</span>(x_scaled / scale), -<span class="hljs-number">127</span>, <span class="hljs-number">127</span>).to(torch.int8)
     <span class="hljs-keyword">return</span> x_q, scale
 </code></pre>
-<hr>
-<h2 id="6-🗄️-kv-cache-量化：kivi-原理">6. 🗄️ KV Cache 量化：KIVI 原理</h2>
-<h3 id="61-为什么需要-kv-cache-量化">6.1 为什么需要 KV Cache 量化</h3>
+<h2 id="6-kv-cache-量化-kivi-原理">6. 🗄️ KV Cache 量化：KIVI 原理</h2>
+<h3 id="6-1-为什么需要-kv-cache-量化">6.1 为什么需要 KV Cache 量化</h3>
 <p>随着序列长度和并发数的增长，KV Cache 是推理 OOM 的首要瓶颈：</p>
 <div class="table-wrap"><table>
 <thead>
@@ -1009,7 +1041,7 @@ E5M2 比特布局: S EEEEE MM
 </tr>
 </tbody></table></div>
 <p>KV Cache 量化的难点在于：Key 和 Value 的统计特性不同，需要不同的量化策略。</p>
-<h3 id="62-kivi：per-channel-key，per-token-value">6.2 KIVI：Per-Channel Key，Per-Token Value</h3>
+<h3 id="6-2-kivi-per-channel-key-per-token-value">6.2 KIVI：Per-Channel Key，Per-Token Value</h3>
 <p>KIVI（来自论文 <em>KIVI: A Tuning-Free Asymmetric 2-bit Quantization for KV Cache</em>）的核心发现：</p>
 <ul>
 <li><strong>Key 矩阵</strong>有明显的<strong>通道维度（channel-wise）outlier</strong>：某些 head_dim 维度上的值显著大于其他维度 → 适合 per-channel 量化</li>
@@ -1061,7 +1093,7 @@ E5M2 比特布局: S EEEEE MM
     
     <span class="hljs-keyword">return</span> V_q.reshape(B, H, T, D), scales.reshape(B, H, T, <span class="hljs-number">1</span>)
 </code></pre>
-<h3 id="63-融合进-flashattention-的-kv-cache-量化">6.3 融合进 FlashAttention 的 KV Cache 量化</h3>
+<h3 id="6-3-融合进-flashattention-的-kv-cache-量化">6.3 融合进 FlashAttention 的 KV Cache 量化</h3>
 <p>KV Cache 的反量化<strong>必须融合</strong>进 Attention kernel 中，否则单独的反量化 kernel 会抵消所有带宽收益：</p>
 <pre><code class="hljs language-python"><span class="hljs-comment"># 融合 KIVI 反量化的 FlashAttention 伪代码</span>
 <span class="hljs-keyword">def</span> <span class="hljs-title function_">flashattention_with_kivi</span>(<span class="hljs-params">
@@ -1091,7 +1123,7 @@ E5M2 比特布局: S EEEEE MM
         <span class="hljs-comment"># ... online softmax ...</span>
         o = o * l_new + softmax(s) @ v_fp16
 </code></pre>
-<h3 id="64-kivi-与其他-kv-cache-量化方法的对比">6.4 KIVI 与其他 KV Cache 量化方法的对比</h3>
+<h3 id="6-4-kivi-与其他-kv-cache-量化方法的对比">6.4 KIVI 与其他 KV Cache 量化方法的对比</h3>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1144,10 +1176,9 @@ E5M2 比特布局: S EEEEE MM
 <td>outlier 索引</td>
 </tr>
 </tbody></table></div>
-<hr>
-<h2 id="7-🧪-量化算子测试：如何验证精度损失？">7. 🧪 量化算子测试：如何验证精度损失？</h2>
+<h2 id="7-量化算子测试-如何验证精度损失">7. 🧪 量化算子测试：如何验证精度损失？</h2>
 <p>量化后的验证测试比普通算子测试更复杂，因为量化引入的是<strong>系统性误差</strong>，而非随机数值误差。</p>
-<h3 id="71-测试金字塔">7.1 测试金字塔</h3>
+<h3 id="7-1-测试金字塔">7.1 测试金字塔</h3>
 <pre><code>                ┌────────────────────────┐
                 │   End-to-End 评估      │  ← MMLU/CEval 等基准
                 │  (perplexity + 下游)   │      小时级
@@ -1168,7 +1199,7 @@ E5M2 比特布局: S EEEEE MM
                 │  (scale, zero_point)    │      秒级
                 └────────────────────────┘
 </code></pre>
-<h3 id="72-单算子精度测试">7.2 单算子精度测试</h3>
+<h3 id="7-2-单算子精度测试">7.2 单算子精度测试</h3>
 <p>最直接的测试：对随机输入对比 FP16 和量化版本的前向结果。</p>
 <pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">test_quantization_accuracy</span>(<span class="hljs-params">
     op_name: <span class="hljs-built_in">str</span>,
@@ -1222,7 +1253,7 @@ E5M2 比特布局: S EEEEE MM
     
     <span class="hljs-keyword">return</span> results
 </code></pre>
-<h3 id="73-layer-wise-精度测试">7.3 Layer-Wise 精度测试</h3>
+<h3 id="7-3-layer-wise-精度测试">7.3 Layer-Wise 精度测试</h3>
 <p>单算子测试无法捕捉<strong>误差累积</strong>——量化误差在逐层传递中可能被放大。Layer-wise 测试对比每一层的输出：</p>
 <pre><code class="hljs language-python"><span class="hljs-meta">@torch.no_grad()</span>
 <span class="hljs-keyword">def</span> <span class="hljs-title function_">layerwise_quantization_test</span>(<span class="hljs-params">model_fp16, model_quantized, calib_loader</span>):
@@ -1292,7 +1323,7 @@ E5M2 比特布局: S EEEEE MM
     <span class="hljs-comment"># 危险信号：某层 cos &lt; 0.99 或 SNR 骤降 &gt; 10dB</span>
     <span class="hljs-keyword">return</span> layer_metrics
 </code></pre>
-<h3 id="74-end-to-end-模型级测试">7.4 End-to-End 模型级测试</h3>
+<h3 id="7-4-end-to-end-模型级测试">7.4 End-to-End 模型级测试</h3>
 <p>最终验证必须回到模型级别的指标：</p>
 <pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">end_to_end_quantization_eval</span>(<span class="hljs-params">model, tokenizer, eval_tasks</span>):
     <span class="hljs-string">&quot;&quot;&quot;
@@ -1325,7 +1356,7 @@ E5M2 比特布局: S EEEEE MM
     
     <span class="hljs-keyword">return</span> results
 </code></pre>
-<h3 id="75-可视化量化误差分布">7.5 可视化量化误差分布</h3>
+<h3 id="7-5-可视化量化误差分布">7.5 可视化量化误差分布</h3>
 <pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">visualize_quantization_error</span>(<span class="hljs-params">W_original, W_quantized, layer_name=<span class="hljs-string">&quot;Layer&quot;</span></span>):
     <span class="hljs-string">&quot;&quot;&quot;
     分析量化误差的分布
@@ -1364,7 +1395,7 @@ E5M2 比特布局: S EEEEE MM
     plt.tight_layout()
     <span class="hljs-keyword">return</span> fig
 </code></pre>
-<h3 id="76-量化测试通过标准汇总">7.6 量化测试通过标准汇总</h3>
+<h3 id="7-6-量化测试通过标准汇总">7.6 量化测试通过标准汇总</h3>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1432,9 +1463,8 @@ E5M2 比特布局: S EEEEE MM
 <td>100% 相同</td>
 </tr>
 </tbody></table></div>
-<hr>
-<h2 id="8-📊-对比总结表">8. 📊 对比总结表</h2>
-<h3 id="81-数据格式对比">8.1 数据格式对比</h3>
+<h2 id="8-对比总结表">8. 📊 对比总结表</h2>
+<h3 id="8-1-数据格式对比">8.1 数据格式对比</h3>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1520,7 +1550,7 @@ E5M2 比特布局: S EEEEE MM
 <td>实验性</td>
 </tr>
 </tbody></table></div>
-<h3 id="82-精度损失对比（llama-2-7b-wikitext-2-perplexity）">8.2 精度损失对比（LLaMA-2 7B, WikiText-2 perplexity）</h3>
+<h3 id="8-2-精度损失对比-llama-2-7b-wikitext-2-perplexity">8.2 精度损失对比（LLaMA-2 7B, WikiText-2 perplexity）</h3>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1605,7 +1635,7 @@ E5M2 比特布局: S EEEEE MM
 <blockquote>
 <p>注：实际数值随模型、校准数据和 kernel 实现浮动，以上为代表性数字。</p>
 </blockquote>
-<h3 id="83-加速比对比">8.3 加速比对比</h3>
+<h3 id="8-3-加速比对比">8.3 加速比对比</h3>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1698,7 +1728,7 @@ E5M2 比特布局: S EEEEE MM
 <td>超长序列</td>
 </tr>
 </tbody></table></div>
-<h3 id="84-适用场景决策树">8.4 适用场景决策树</h3>
+<h3 id="8-4-适用场景决策树">8.4 适用场景决策树</h3>
 <pre><code>你的量化需求？
 │
 ├── 需要部署到 T4/V100（无 FP8）？
@@ -1720,8 +1750,7 @@ E5M2 比特布局: S EEEEE MM
 └── 追求极致速度？
     └── FP8 (H100) 或 INT8 (T4/A100) → 配合算子融合和 FlashAttention
 </code></pre>
-<hr>
-<h2 id="🚀-下一步">🚀 下一步</h2>
+<h2 id="下一步">🚀 下一步</h2>
 <p>量化技术仍在快速发展中，以下是一些值得关注的前沿方向：</p>
 <ol>
 <li><p><strong>混合精度量化</strong>：对模型的不同层/不同 token 使用不同 bit-width，在同等内存下获得更好精度。例如：Attention 层用 INT8，FFN 层用 INT4；salient tokens 用更高精度。</p>
@@ -1748,21 +1777,59 @@ E5M2 比特布局: S EEEEE MM
 <li>📖 <a href="https://arxiv.org/abs/2209.05433">FP8 Formats (arXiv:2209.05433)</a> — FP8 E4M3/E5M2 格式详解</li>
 </ul>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=%E9%87%8F%E5%8C%96">量化</a><a class="text-tag-link" href="../../posts/index.html?tag=INT8">INT8</a><a class="text-tag-link" href="../../posts/index.html?tag=INT4">INT4</a><a class="text-tag-link" href="../../posts/index.html?tag=FP8">FP8</a><a class="text-tag-link" href="../../posts/index.html?tag=GPTQ">GPTQ</a><a class="text-tag-link" href="../../posts/index.html?tag=AWQ">AWQ</a><a class="text-tag-link" href="../../posts/index.html?tag=%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96">推理优化</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2026-06-25-agentless-test-gen/agentless-test-gen.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">LLM 自动化测试用例生成：Agentless 思路的背景调研</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2026-06-29-operator-testing-guide/operator-testing-guide.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">AI算子测试与验证完全指南</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#1-量化的直觉-为什么需要量化">1. 🎯 量化的直觉：为什么需要量化？</a><a class="toc-h3" href="#1-1-精度-vs-速度的终极-tradeoff">1.1 精度 vs 速度的终极 tradeoff</a><a class="toc-h3" href="#1-2-量化操作的全景图">1.2 量化操作的全景图</a><a class="toc-h2" href="#2-int8-量化-最成熟的量化方案">2. 🔢 INT8 量化：最成熟的量化方案</a><a class="toc-h3" href="#2-1-对称-vs-非对称量化">2.1 对称 vs 非对称量化</a><a class="toc-h3" href="#2-2-per-tensor-vs-per-channel-vs-per-group-粒度">2.2 Per-Tensor vs Per-Channel vs Per-Group 粒度</a><a class="toc-h3" href="#2-3-量化-反量化算子的-cuda-实现">2.3 量化/反量化算子的 CUDA 实现</a><a class="toc-h3" href="#2-4-qat-vs-ptq-训练时量化-vs-训练后量化">2.4 QAT vs PTQ：训练时量化 vs 训练后量化</a><a class="toc-h2" href="#3-int4-量化-省显存的利器">3. 🧊 INT4 量化：省显存的利器</a><a class="toc-h3" href="#3-1-gptq-hessian-aware-量化">3.1 GPTQ：Hessian-Aware 量化</a><a class="toc-h3" href="#3-2-awq-activation-aware-量化">3.2 AWQ：Activation-Aware 量化</a><a class="toc-h3" href="#3-3-group-wise-量化的-block-大小选择">3.3 Group-Wise 量化的 Block 大小选择</a><a class="toc-h3" href="#3-4-nf4-normalfloat4-在-qlora-中的应用">3.4 NF4 (NormalFloat4) 在 QLoRA 中的应用</a><a class="toc-h2" href="#4-fp8-量化-硬件原生的低精度浮点">4. ⚡ FP8 量化：硬件原生的低精度浮点</a><a class="toc-h3" href="#4-1-e4m3-vs-e5m2-格式对比">4.1 E4M3 vs E5M2 格式对比</a><a class="toc-h3" href="#4-2-fp8-gemm-的-scale-管理">4.2 FP8 GEMM 的 Scale 管理</a><a class="toc-h3" href="#4-3-blackwell-b200-的-fp4-新趋势">4.3 Blackwell B200 的 FP4 新趋势</a><a class="toc-h2" href="#5-smoothquant-迁移量化难度">5. 🔄 SmoothQuant：迁移量化难度</a><a class="toc-h3" href="#5-1-数学原理-迁移策略">5.1 数学原理：迁移策略</a><a class="toc-h3" href="#5-2-量化算子的实现">5.2 量化算子的实现</a><a class="toc-h3" href="#5-3-部署中的融合技巧">5.3 部署中的融合技巧</a><a class="toc-h2" href="#6-kv-cache-量化-kivi-原理">6. 🗄️ KV Cache 量化：KIVI 原理</a><a class="toc-h3" href="#6-1-为什么需要-kv-cache-量化">6.1 为什么需要 KV Cache 量化</a><a class="toc-h3" href="#6-2-kivi-per-channel-key-per-token-value">6.2 KIVI：Per-Channel Key，Per-Token Value</a><a class="toc-h3" href="#6-3-融合进-flashattention-的-kv-cache-量化">6.3 融合进 FlashAttention 的 KV Cache 量化</a><a class="toc-h3" href="#6-4-kivi-与其他-kv-cache-量化方法的对比">6.4 KIVI 与其他 KV Cache 量化方法的对比</a><a class="toc-h2" href="#7-量化算子测试-如何验证精度损失">7. 🧪 量化算子测试：如何验证精度损失？</a><a class="toc-h3" href="#7-1-测试金字塔">7.1 测试金字塔</a><a class="toc-h3" href="#7-2-单算子精度测试">7.2 单算子精度测试</a><a class="toc-h3" href="#7-3-layer-wise-精度测试">7.3 Layer-Wise 精度测试</a><a class="toc-h3" href="#7-4-end-to-end-模型级测试">7.4 End-to-End 模型级测试</a><a class="toc-h3" href="#7-5-可视化量化误差分布">7.5 可视化量化误差分布</a><a class="toc-h3" href="#7-6-量化测试通过标准汇总">7.6 量化测试通过标准汇总</a><a class="toc-h2" href="#8-对比总结表">8. 📊 对比总结表</a><a class="toc-h3" href="#8-1-数据格式对比">8.1 数据格式对比</a><a class="toc-h3" href="#8-2-精度损失对比-llama-2-7b-wikitext-2-perplexity">8.2 精度损失对比（LLaMA-2 7B, WikiText-2 perplexity）</a><a class="toc-h3" href="#8-3-加速比对比">8.3 加速比对比</a><a class="toc-h3" href="#8-4-适用场景决策树">8.4 适用场景决策树</a><a class="toc-h2" href="#下一步">🚀 下一步</a><a class="toc-h3" href="#推荐资源">推荐资源</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

@@ -1,44 +1,80 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="如果说 AI 框架是建造大模型的&quot;蓝图&quot;，那底层 GPU 算子就是刻在硅片上的&quot;微指令&quot;。从你调用的 torch.add() 到 GPU 上真正执行的万亿次浮点运算，中间隔着从 CUDA Kernel 手写到厂商库调用的五个技术层次。">
   <title>底层 GPU 算子深度解析：从 CUDA Kernel 到 Triton、cuBLAS、CUTLASS 与 Thrust | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2026-06-29</p>
-        <h1>底层 GPU 算子深度解析：从 CUDA Kernel 到 Triton、cuBLAS、CUTLASS 与 Thrust</h1>
-        <div class="post-meta">
-          <span>2026-06-29</span>
-          <span class="tag">GPU算子</span><span class="tag">CUDA</span><span class="tag">Triton</span><span class="tag">CUTLASS</span><span class="tag">cuBLAS</span><span class="tag">cuDNN</span><span class="tag">Thrust</span><span class="tag">AI Infra</span><span class="tag">高性能计算</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <p>如果说 AI 框架是建造大模型的&quot;蓝图&quot;，那**底层 GPU 算子就是刻在硅片上的&quot;微指令&quot;**。从你调用的 <code>torch.add()</code> 到 GPU 上真正执行的万亿次浮点运算，中间隔着从 CUDA Kernel 手写到厂商库调用的五个技术层次。无论你是刚接触 AI Infra 的新手，还是正在打磨推理引擎的工程老兵，理解这五个层次的实现原理和取舍逻辑，都是写出高性能算子的必修课。</p>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2026">2026</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">底层 GPU 算子深度解析：从 CUDA Kernel 到 Triton、cuBLAS、CUTLASS 与 Thrust</h1>
+          <div class="article-meta"><time datetime="2026-06-29">2026-06-29</time><span class="dot" aria-hidden="true">·</span><span>约 9 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=GPU%E7%AE%97%E5%AD%90">GPU算子</a><a class="text-tag-link" href="../../posts/index.html?tag=CUDA">CUDA</a><a class="text-tag-link" href="../../posts/index.html?tag=Triton">Triton</a><a class="text-tag-link" href="../../posts/index.html?tag=CUTLASS">CUTLASS</a><a class="text-tag-link" href="../../posts/index.html?tag=cuBLAS">cuBLAS</a><a class="text-tag-link" href="../../posts/index.html?tag=cuDNN">cuDNN</a><a class="text-tag-link" href="../../posts/index.html?tag=Thrust">Thrust</a><a class="text-tag-link" href="../../posts/index.html?tag=AI%20Infra">AI Infra</a><a class="text-tag-link" href="../../posts/index.html?tag=%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97">高性能计算</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（26）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#缘起-为什么连-最底层的算子-也有这么多写法">🌍 缘起：为什么连&quot;最底层的算子&quot;也有这么多写法？</a><a class="toc-h2" href="#第一章-cuda-kernel-算子-从线程到-tensor-core">⚡ 第一章：CUDA Kernel 算子 —— 从线程到 Tensor Core</a><a class="toc-h3" href="#1-1-element-wise-算子-最简单的-也是最容易被忽视的">1.1 Element-wise 算子：最简单的，也是最容易被忽视的</a><a class="toc-h3" href="#1-2-reduce-算子-树形归约的艺术">1.2 Reduce 算子：树形归约的艺术</a><a class="toc-h3" href="#1-3-scan-算子-prefix-sum-的-gpu-之路">1.3 Scan 算子：Prefix Sum 的 GPU 之路</a><a class="toc-h3" href="#1-4-matrix-multiply-算子-从-5-到-90-的优化之路">1.4 Matrix Multiply 算子：从 &lt; 5% 到 90%+ 的优化之路</a><a class="toc-h2" href="#第二章-triton-算子-tile-based-编程革命">🔧 第二章：Triton 算子 —— Tile-Based 编程革命</a><a class="toc-h3" href="#2-1-triton-语言特点">2.1 Triton 语言特点</a><a class="toc-h3" href="#2-2-fused-softmax-triton">2.2 Fused Softmax (Triton)</a><a class="toc-h3" href="#2-3-flashattention-in-triton">2.3 FlashAttention in Triton</a><a class="toc-h3" href="#2-4-triton-vs-cuda-性能对比">2.4 Triton vs CUDA 性能对比</a><a class="toc-h2" href="#第三章-cublas-cudnn-库算子-产品级选择">🏛 第三章：cuBLAS/cuDNN 库算子 —— 产品级选择</a><a class="toc-h3" href="#3-1-cublas-gemm-调优">3.1 cuBLAS GEMM 调优</a><a class="toc-h3" href="#3-2-cudnn-卷积算子">3.2 cuDNN 卷积算子</a><a class="toc-h3" href="#3-3-cudnnfrontend-自定义图融合">3.3 cudnnFrontend 自定义图融合</a><a class="toc-h2" href="#第四章-cutlass-算子-高度可定制的模板化线性代数">🧩 第四章：CUTLASS 算子 —— 高度可定制的模板化线性代数</a><a class="toc-h3" href="#4-1-cutlass-层次结构">4.1 CUTLASS 层次结构</a><a class="toc-h3" href="#4-2-epilogue-融合-evt">4.2 Epilogue 融合 (EVT)</a><a class="toc-h3" href="#4-3-cutlass-3-x-hopper-特性">4.3 CUTLASS 3.x Hopper 特性</a><a class="toc-h2" href="#第五章-thrust-cub-库算子-原语级工具箱">📚 第五章：Thrust/CUB 库算子 —— 原语级工具箱</a><a class="toc-h3" href="#5-1-基础用法">5.1 基础用法</a><a class="toc-h3" href="#5-2-实现原理">5.2 实现原理</a><a class="toc-h2" href="#总结-一张表看懂所有算子">📊 总结：一张表看懂所有算子</a><a class="toc-h3" href="#性能分类总结">性能分类总结</a><a class="toc-h3" href="#选择指南">选择指南</a><a class="toc-h2" href="#下一步">🚀 下一步</a></div>
+        </details>
+
+        <article class="prose">
+<p>如果说 AI 框架是建造大模型的&quot;蓝图&quot;，那**底层 GPU 算子就是刻在硅片上的&quot;微指令&quot;**。从你调用的 <code>torch.add()</code> 到 GPU 上真正执行的万亿次浮点运算，中间隔着从 CUDA Kernel 手写到厂商库调用的五个技术层次。无论你是刚接触 AI Infra 的新手，还是正在打磨推理引擎的工程老兵，理解这五个层次的实现原理和取舍逻辑，都是写出高性能算子的必修课。</p>
 <blockquote>
 <p><strong>本文核心内容</strong>：系统性地覆盖 CUDA Kernel 算子（Element-wise、Reduce、Scan、Matrix Multiply）、Triton 算子（Tile-Based 编程模型、FlashAttention）、cuBLAS/cuDNN 库算子（GEMM 调优、卷积算法选择、cudnnFrontend 融合）、CUTLASS 算子（模板化 GEMM、Epilogue Visitor Tree、Hopper WGMMA/TMA），以及 Thrust/CUB 库算子（Device-Wide 原语、Decoupled Look-back、Radix Sort）。文末附性能分类总结和实现选择指南。</p>
 </blockquote>
 <!--more-->
 
-<hr>
-<h2 id="🌍-缘起：为什么连最底层的算子也有这么多写法？">🌍 缘起：为什么连&quot;最底层的算子&quot;也有这么多写法？</h2>
+<h2 id="缘起-为什么连-最底层的算子-也有这么多写法">🌍 缘起：为什么连&quot;最底层的算子&quot;也有这么多写法？</h2>
 <p>我最初接触 GPU 编程时有一个强烈的困惑：<strong>同样是一个矩阵乘法，为什么有人写 CUDA C++、有人用 Triton Python、有人直接调 cuBLAS、有人搬出 CUTLASS 模板？</strong> 它们底层不都是同一个 GPU 在执行吗？</p>
 <p>答案是：<strong>每一层代表的抽象代价（Abstraction Tax）与性能控制力之间的不同取舍</strong>。</p>
 <div class="table-wrap"><table>
@@ -89,12 +125,11 @@
 </tbody></table></div>
 <p>写 CUDA Kernel 的好处是<strong>极致可控</strong>——你可以在 PTX 级别调整指令排布，用 <code>cp.async</code> 实现异步拷贝，用 <code>warp shuffle</code> 替代 shared memory 做归约。但这些优化需要数月经验积累，而且每换一代 GPU 架构（Volta → Turing → Ampere → Hopper）就要重审一遍优化策略。Triton 的定位是<strong>降低门槛的领域专用编译器</strong>——你只需描述&quot;每个 block 做什么&quot;，编译器帮你搞定一切。cuBLAS/cuDNN/CUTLASS 这类库是<strong>产品级选择</strong>——你的推理引擎不应该自己手写 GEMM，除非你有足够的人力和验证预算。</p>
 <p>下面我们从最底层开始，逐层深入。</p>
-<hr>
-<h2 id="⚡-第一章：cuda-kernel-算子--从线程到-tensor-core">⚡ 第一章：CUDA Kernel 算子 —— 从线程到 Tensor Core</h2>
+<h2 id="第一章-cuda-kernel-算子-从线程到-tensor-core">⚡ 第一章：CUDA Kernel 算子 —— 从线程到 Tensor Core</h2>
 <p>CUDA Kernel 是 GPU 编程的原子单位。本节覆盖四种最核心的算子模式：Element-wise、Reduce、Scan 和 Matrix Multiply。</p>
-<h3 id="11-element-wise-算子：最简单的，也是最容易被忽视的">1.1 Element-wise 算子：最简单的，也是最容易被忽视的</h3>
+<h3 id="1-1-element-wise-算子-最简单的-也是最容易被忽视的">1.1 Element-wise 算子：最简单的，也是最容易被忽视的</h3>
 <p>Element-wise 是最基础的 GPU 算子类别——每个输出元素是输入元素的一对一映射，<strong>不存在跨线程的数据依赖</strong>。典型算子包括 ReLU、Sigmoid、GELU、LayerNorm。</p>
-<h4 id="relu：从-naive-到向量化">ReLU：从 naive 到向量化</h4>
+<h4 id="relu-从-naive-到向量化">ReLU：从 naive 到向量化</h4>
 <p>ReLU 是最简单的激活函数：<code>f(x) = max(0, x)</code>。Naive 实现只有几行：</p>
 <pre><code class="hljs language-cuda">__global__ void relu_kernel(const float* x, float* y, int N) {
     int idx = blockIdx.x * blockDim.x + threadIdx.x;
@@ -125,7 +160,7 @@
 <li>Vectorized load/store (float4/int4) 可将有效带宽利用提升至接近硬件峰值</li>
 <li>Grid-stride loop 适配任意大小输入</li>
 </ul>
-<h4 id="sigmoid：计算更重，但依旧是-memory-bound">Sigmoid：计算更重，但依旧是 memory-bound</h4>
+<h4 id="sigmoid-计算更重-但依旧是-memory-bound">Sigmoid：计算更重，但依旧是 memory-bound</h4>
 <pre><code class="hljs language-cuda">__global__ void sigmoid_kernel(const float* __restrict__ x,
                                 float* __restrict__ y, int N) {
     int idx = blockIdx.x * blockDim.x + threadIdx.x;
@@ -135,7 +170,7 @@
 }
 </code></pre>
 <p><strong>优化技巧：</strong> 使用 <code>__expf()</code> 快速数学版本；对于 FP16 输入使用 half-precision intrinsic；与前/后算子融合减少 global memory round-trip。</p>
-<h4 id="layernorm：需要跨线程协作的关键算子">LayerNorm：需要跨线程协作的关键算子</h4>
+<h4 id="layernorm-需要跨线程协作的关键算子">LayerNorm：需要跨线程协作的关键算子</h4>
 <p>LayerNorm 在 transformer 中极其关键，涉及 mean + variance + normalize 三个阶段，是 element-wise 类别中计算最重的：</p>
 <pre><code class="hljs language-cuda">__global__ void layernorm_kernel(const float* __restrict__ x,
     const float* __restrict__ gamma, const float* __restrict__ beta,
@@ -187,7 +222,7 @@
 <li><strong>Fusion</strong>：将 mean 和 variance 计算融合到一个 pass（Welford 算法）</li>
 </ul>
 <hr>
-<h3 id="12-reduce-算子：树形归约的艺术">1.2 Reduce 算子：树形归约的艺术</h3>
+<h3 id="1-2-reduce-算子-树形归约的艺术">1.2 Reduce 算子：树形归约的艺术</h3>
 <p>Reduce 算子将一组数值归约为单个值（sum, max, min）。核心理念是<strong>树形归约</strong>：每个线程两两配对，以对数步数完成归约。</p>
 <pre><code class="hljs language-cuda">__device__ float warp_reduce_sum(float val) {
     for (int offset = 16; offset &gt; 0; offset /= 2)
@@ -285,7 +320,7 @@ for each value x_i:
 </code></pre>
 <p>Online Softmax 是 <strong>FlashAttention 的核心组件之一</strong>（tiled online softmax）。</p>
 <hr>
-<h3 id="13-scan-算子：prefix-sum-的-gpu-之路">1.3 Scan 算子：Prefix Sum 的 GPU 之路</h3>
+<h3 id="1-3-scan-算子-prefix-sum-的-gpu-之路">1.3 Scan 算子：Prefix Sum 的 GPU 之路</h3>
 <p>Scan（Prefix Sum，前缀和）是 GPU 上最核心的并行原语之一。Blelloch 算法分为两个阶段：<strong>Up-sweep（上扫描）</strong> 和 <strong>Down-sweep（下扫描）</strong>。</p>
 <pre><code class="hljs language-cuda">// Up-sweep (reduce phase)
 for (int stride = 1; stride &lt; blockDim.x; stride *= 2) {
@@ -318,7 +353,7 @@ for (int stride = blockDim.x / 2; stride &gt; 0; stride /= 2) {
 </code></pre>
 <p>对于大规模输入，CUB 库使用 <strong>Decoupled Look-back 算法</strong>（Merrill &amp; Garland, 2016）：每个 block 处理一段连续数据，block 级别 scan 后利用原子操作和全局 flag 传递跨 block 的 carry 值，单 pass 完成，总数据移动约 ~2n，接近 memcpy 速度。</p>
 <hr>
-<h3 id="14-matrix-multiply-算子：从--5-到-90-的优化之路">1.4 Matrix Multiply 算子：从 &lt; 5% 到 90%+ 的优化之路</h3>
+<h3 id="1-4-matrix-multiply-算子-从-5-到-90-的优化之路">1.4 Matrix Multiply 算子：从 &lt; 5% 到 90%+ 的优化之路</h3>
 <p>GEMM 是 GPU 计算中最重要也最复杂的一类算子。从 naive 实现到极致优化，性能差异巨大：</p>
 <div class="table-wrap"><table>
 <thead>
@@ -409,10 +444,9 @@ wmma::store_matrix_sync(C, c_frag, 16, wmma::mem_row_major);
     CUDA_R_32F, CUBLAS_GEMM_DEFAULT_TENSOR_OP
 );
 </code></pre>
-<hr>
-<h2 id="🔧-第二章：triton-算子--tile-based-编程革命">🔧 第二章：Triton 算子 —— Tile-Based 编程革命</h2>
+<h2 id="第二章-triton-算子-tile-based-编程革命">🔧 第二章：Triton 算子 —— Tile-Based 编程革命</h2>
 <p>Triton（由 OpenAI 开发）是近年 GPU 编程领域最重要的发展之一。它是一种 Python-based GPU kernel DSL，核心理念是 <strong>tile/block 级编程</strong>，而非 CUDA 的<strong>线程级编程</strong>。</p>
-<h3 id="21-triton-语言特点">2.1 Triton 语言特点</h3>
+<h3 id="2-1-triton-语言特点">2.1 Triton 语言特点</h3>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -462,7 +496,7 @@ wmma::store_matrix_sync(C, c_frag, 16, wmma::mem_row_major);
 <td>内置 autotuning</td>
 </tr>
 </tbody></table></div>
-<h4 id="对比示例：vector-add">对比示例：Vector Add</h4>
+<h4 id="对比示例-vector-add">对比示例：Vector Add</h4>
 <p><strong>CUDA：</strong></p>
 <pre><code class="hljs language-cuda">__global__ void vector_add_cuda(const float* a, const float* b, float* c, int N) {
     int idx = blockIdx.x * blockDim.x + threadIdx.x;
@@ -496,7 +530,7 @@ wmma::store_matrix_sync(C, c_frag, 16, wmma::mem_row_major);
 <span class="hljs-meta">@triton.jit</span>
 <span class="hljs-keyword">def</span> <span class="hljs-title function_">tuned_kernel</span>(<span class="hljs-params">...</span>): ...
 </code></pre>
-<h3 id="22-fused-softmax-triton">2.2 Fused Softmax (Triton)</h3>
+<h3 id="2-2-fused-softmax-triton">2.2 Fused Softmax (Triton)</h3>
 <p>相比 PyTorch 的 5-kernel launch (amax + sub + exp + sum + div)，Triton 单 kernel 完成：</p>
 <pre><code class="hljs language-python"><span class="hljs-meta">@triton.jit</span>
 <span class="hljs-keyword">def</span> <span class="hljs-title function_">fused_softmax_kernel</span>(<span class="hljs-params">x_ptr, y_ptr, M, N, stride_x, stride_y, BLOCK_N: tl.constexpr</span>):
@@ -511,7 +545,7 @@ wmma::store_matrix_sync(C, c_frag, 16, wmma::mem_row_major);
     y = e / l
     tl.store(y_ptr + row * stride_y + col_offsets, y, mask=mask)
 </code></pre>
-<h3 id="23-flashattention-in-triton">2.3 FlashAttention in Triton</h3>
+<h3 id="2-3-flashattention-in-triton">2.3 FlashAttention in Triton</h3>
 <p>核心是 <strong>tiling + online softmax</strong>：</p>
 <pre><code class="hljs language-python"><span class="hljs-meta">@triton.jit</span>
 <span class="hljs-keyword">def</span> <span class="hljs-title function_">flash_attention_kernel</span>(<span class="hljs-params">Q_ptr, K_ptr, V_ptr, O_ptr, seq_len, head_dim,
@@ -560,7 +594,7 @@ wmma::store_matrix_sync(C, c_frag, 16, wmma::mem_row_major);
 <li><code>alpha = exp(m_old - m_new)</code> 修正旧 tile 的贡献</li>
 <li>内存复杂度从 O(N²) 降至 O(N)</li>
 </ul>
-<h3 id="24-triton-vs-cuda-性能对比">2.4 Triton vs CUDA 性能对比</h3>
+<h3 id="2-4-triton-vs-cuda-性能对比">2.4 Triton vs CUDA 性能对比</h3>
 <p><strong>FP16 MatMul (4096x4096)：</strong></p>
 <div class="table-wrap"><table>
 <thead>
@@ -663,10 +697,9 @@ wmma::store_matrix_sync(C, c_frag, 16, wmma::mem_row_major);
 <li>Compute-bound 算子（large GEMM）cuBLAS 仍最优</li>
 <li>开发效率：Triton 代码量约为 CUDA 的 <strong>1/5</strong></li>
 </ul>
-<hr>
-<h2 id="🏛-第三章：cublascudnn-库算子--产品级选择">🏛 第三章：cuBLAS/cuDNN 库算子 —— 产品级选择</h2>
+<h2 id="第三章-cublas-cudnn-库算子-产品级选择">🏛 第三章：cuBLAS/cuDNN 库算子 —— 产品级选择</h2>
 <p>当你构建推理引擎或训练框架时，<strong>不要自己手写标准 GEMM</strong>——用厂商库。</p>
-<h3 id="31-cublas-gemm-调优">3.1 cuBLAS GEMM 调优</h3>
+<h3 id="3-1-cublas-gemm-调优">3.1 cuBLAS GEMM 调优</h3>
 <p>使用 Tensor Core 的必要条件：</p>
 <pre><code class="hljs language-cuda">// 启用 Tensor Core
 cublasSetMathMode(handle, CUBLAS_TENSOR_OP_MATH);
@@ -690,7 +723,7 @@ cublasGemmEx(handle, transa, transb, m, n, k, &amp;alpha,
 <li>Leading dimension 对齐：确保 <code>lda % 8 == 0</code></li>
 <li>小矩阵使用 batched GEMM 代替逐个调用</li>
 </ul>
-<h3 id="32-cudnn-卷积算子">3.2 cuDNN 卷积算子</h3>
+<h3 id="3-2-cudnn-卷积算子">3.2 cuDNN 卷积算子</h3>
 <p>卷积算法选择至关重要：</p>
 <div class="table-wrap"><table>
 <thead>
@@ -727,7 +760,7 @@ cublasGemmEx(handle, transa, transb, m, n, k, &amp;alpha,
 <p><strong>Implicit GEMM 原理</strong>：卷积通过 <strong>im2col</strong> 转换为矩阵乘法，但在 shared memory 中隐式完成 im2col，无内存膨胀。</p>
 <pre><code class="hljs language-python">torch.backends.cudnn.benchmark = <span class="hljs-literal">True</span>  <span class="hljs-comment"># 自动 benchmark 选择最优算法</span>
 </code></pre>
-<h3 id="33-cudnnfrontend-自定义图融合">3.3 cudnnFrontend 自定义图融合</h3>
+<h3 id="3-3-cudnnfrontend-自定义图融合">3.3 cudnnFrontend 自定义图融合</h3>
 <p>cudnnFrontend 允许将多个算子融合为单个 cuDNN kernel：</p>
 <pre><code class="hljs language-cpp"><span class="hljs-comment">// Conv + Bias + ReLU 融合</span>
 <span class="hljs-keyword">auto</span> convOp = cudnn_frontend::<span class="hljs-built_in">OperationBuilder</span>(
@@ -749,10 +782,9 @@ cublasGemmEx(handle, transa, transb, m, n, k, &amp;alpha,
     .<span class="hljs-built_in">setOperation</span>(biasOp).<span class="hljs-built_in">setOperation</span>(reluOp).<span class="hljs-built_in">build</span>();
 </code></pre>
 <p><strong>优势</strong>：减少 kernel launch 次数、减少 global memory 中间写回。</p>
-<hr>
-<h2 id="🧩-第四章：cutlass-算子--高度可定制的模板化线性代数">🧩 第四章：CUTLASS 算子 —— 高度可定制的模板化线性代数</h2>
+<h2 id="第四章-cutlass-算子-高度可定制的模板化线性代数">🧩 第四章：CUTLASS 算子 —— 高度可定制的模板化线性代数</h2>
 <p>CUTLASS 是 NVIDIA 开源的模板化线性代数库，提供了比 cuBLAS 更灵活、但仍保留极致性能的 kernel 构建方式。</p>
-<h3 id="41-cutlass-层次结构">4.1 CUTLASS 层次结构</h3>
+<h3 id="4-1-cutlass-层次结构">4.1 CUTLASS 层次结构</h3>
 <pre><code>Grid (CTA mapping)
   CTA Tile (mainloop)
     Prologue: global -&gt; shared memory
@@ -761,7 +793,7 @@ cublasGemmEx(handle, transa, transb, m, n, k, &amp;alpha,
   Thread-level (Warp tiling)
   Instruction-level (MMA / Tensor Core)
 </code></pre>
-<h4 id="cutlass-2x-gemm-示例">CUTLASS 2.x GEMM 示例</h4>
+<h4 id="cutlass-2-x-gemm-示例">CUTLASS 2.x GEMM 示例</h4>
 <pre><code class="hljs language-cpp"><span class="hljs-keyword">using</span> Gemm = cutlass::gemm::device::Gemm&lt;
     half, cutlass::layout::RowMajor,          <span class="hljs-comment">// A</span>
     half, cutlass::layout::ColumnMajor,       <span class="hljs-comment">// B (NT layout)</span>
@@ -774,7 +806,7 @@ cublasGemmEx(handle, transa, transb, m, n, k, &amp;alpha,
 Gemm gemm_op;
 <span class="hljs-built_in">gemm_op</span>({ {m, n, k}, {A, lda}, {B, ldb}, {C, ldc}, {D, ldd}, {alpha, beta} });
 </code></pre>
-<h3 id="42-epilogue-融合-evt">4.2 Epilogue 融合 (EVT)</h3>
+<h3 id="4-2-epilogue-融合-evt">4.2 Epilogue 融合 (EVT)</h3>
 <p><strong>Epilogue Visitor Tree</strong> 是 CUTLASS 最强大的特性之一。它将 epilogue 建模为一棵树形结构，每个 visitor 负责一个操作。accumulator 按顺序通过 visitor 树，无需修改 mainloop：</p>
 <pre><code>EVT 示例: D = GELU(alpha * C + bias) + residual
     Store (最终写入 global)
@@ -792,7 +824,7 @@ Gemm gemm_op;
 <li>编译时类型推导保证正确性</li>
 <li>典型融合：GEMM + Bias + ReLU/GELU + Residual + LayerNorm</li>
 </ul>
-<h3 id="43-cutlass-3x-hopper-特性">4.3 CUTLASS 3.x Hopper 特性</h3>
+<h3 id="4-3-cutlass-3-x-hopper-特性">4.3 CUTLASS 3.x Hopper 特性</h3>
 <p>Hopper (SM90) 架构引入了两项革命性特性：<strong>WGMMA</strong> 和 <strong>TMA</strong>。</p>
 <h4 id="wgmma-warpgroup-mma">WGMMA (Warpgroup MMA)</h4>
 <div class="table-wrap"><table>
@@ -920,10 +952,9 @@ Stage 1: [TMA load A1, B1] || [WGMMA: A1 x B1 -&gt; C]  (ping-pong)
 <td>100%</td>
 </tr>
 </tbody></table></div>
-<hr>
-<h2 id="📚-第五章：thrustcub-库算子--原语级工具箱">📚 第五章：Thrust/CUB 库算子 —— 原语级工具箱</h2>
+<h2 id="第五章-thrust-cub-库算子-原语级工具箱">📚 第五章：Thrust/CUB 库算子 —— 原语级工具箱</h2>
 <p><strong>Thrust</strong> 类似 C++ STL，适合快速原型开发；<strong>CUB</strong> 提供 block-level 和 device-level 低层次原语，追求极致性能。</p>
-<h3 id="51-基础用法">5.1 基础用法</h3>
+<h3 id="5-1-基础用法">5.1 基础用法</h3>
 <p><strong>Thrust：</strong></p>
 <pre><code class="hljs language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;thrust/device_vector.h&gt;</span></span>
 <span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;thrust/reduce.h&gt;</span></span>
@@ -960,7 +991,7 @@ cub::DeviceScan::<span class="hljs-built_in">InclusiveSum</span>(d_temp, temp_by
 <span class="hljs-comment">// Radix Sort</span>
 cub::DeviceRadixSort::<span class="hljs-built_in">SortKeys</span>(d_temp, temp_bytes, d_keys, d_keys_out, num_items);
 </code></pre>
-<h3 id="52-实现原理">5.2 实现原理</h3>
+<h3 id="5-2-实现原理">5.2 实现原理</h3>
 <p><strong>CUB DeviceReduce：</strong> 每个 CTA 的 block-level reduce（shared memory + warp shuffle）→ CTA 间通过 atomics 或额外 kernel launch 合并。</p>
 <p><strong>CUB DeviceScan：</strong> 核心是 <strong>Decoupled Look-back</strong>（Merrill &amp; Garland, 2016）：</p>
 <pre><code>CTA0: [a0, ..., ax] -&gt; scan_internal + aggregate0
@@ -1001,8 +1032,7 @@ CTA1: [ax+1, ..., a2x] -&gt; scan_internal + aggregate1
 <td>是</td>
 </tr>
 </tbody></table></div>
-<hr>
-<h2 id="📊-总结：一张表看懂所有算子">📊 总结：一张表看懂所有算子</h2>
+<h2 id="总结-一张表看懂所有算子">📊 总结：一张表看懂所有算子</h2>
 <h3 id="性能分类总结">性能分类总结</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -1076,8 +1106,7 @@ CTA1: [ax+1, ..., a2x] -&gt; scan_internal + aggregate1
 <li><strong>底层算子构建</strong>：CUB（最精细控制）</li>
 <li><strong>极致优化</strong>：CUDA C++ + SASS 调优（维护成本极高）</li>
 </ol>
-<hr>
-<h2 id="🚀-下一步">🚀 下一步</h2>
+<h2 id="下一步">🚀 下一步</h2>
 <p>底层 GPU 算子的世界正在快速演进，几个值得关注的趋势：</p>
 <ol>
 <li><p><strong>Triton 崛起</strong>：PyTorch 2.x 已将其作为默认 kernel 后端（TorchInductor），在 90-105% of hand-tuned CUDA 的性能下，将开发效率提升了一个数量级。</p>
@@ -1099,21 +1128,59 @@ CTA1: [ax+1, ..., a2x] -&gt; scan_internal + aggregate1
 <p>本文档由 AI Infra 调研生成，技术术语均保留英文。代码片段为说明性伪代码，实际使用需适配具体 GPU 架构和 CUDA 版本。</p>
 </blockquote>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=GPU%E7%AE%97%E5%AD%90">GPU算子</a><a class="text-tag-link" href="../../posts/index.html?tag=CUDA">CUDA</a><a class="text-tag-link" href="../../posts/index.html?tag=Triton">Triton</a><a class="text-tag-link" href="../../posts/index.html?tag=CUTLASS">CUTLASS</a><a class="text-tag-link" href="../../posts/index.html?tag=cuBLAS">cuBLAS</a><a class="text-tag-link" href="../../posts/index.html?tag=cuDNN">cuDNN</a><a class="text-tag-link" href="../../posts/index.html?tag=Thrust">Thrust</a><a class="text-tag-link" href="../../posts/index.html?tag=AI%20Infra">AI Infra</a><a class="text-tag-link" href="../../posts/index.html?tag=%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97">高性能计算</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2026-06-29-hardware-operator-adaptation/hardware-operator-adaptation.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">AI算子硬件适配实战：从NVIDIA到昇腾，四大平台编程范式全解析</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2026-06-29-framework-operator-insight/framework-operator-insight.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">深度学习框架算子体系深度解析 —— PyTorch / TensorFlow / ONNX / MLIR / TVM 全面对比</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#缘起-为什么连-最底层的算子-也有这么多写法">🌍 缘起：为什么连&quot;最底层的算子&quot;也有这么多写法？</a><a class="toc-h2" href="#第一章-cuda-kernel-算子-从线程到-tensor-core">⚡ 第一章：CUDA Kernel 算子 —— 从线程到 Tensor Core</a><a class="toc-h3" href="#1-1-element-wise-算子-最简单的-也是最容易被忽视的">1.1 Element-wise 算子：最简单的，也是最容易被忽视的</a><a class="toc-h3" href="#1-2-reduce-算子-树形归约的艺术">1.2 Reduce 算子：树形归约的艺术</a><a class="toc-h3" href="#1-3-scan-算子-prefix-sum-的-gpu-之路">1.3 Scan 算子：Prefix Sum 的 GPU 之路</a><a class="toc-h3" href="#1-4-matrix-multiply-算子-从-5-到-90-的优化之路">1.4 Matrix Multiply 算子：从 &lt; 5% 到 90%+ 的优化之路</a><a class="toc-h2" href="#第二章-triton-算子-tile-based-编程革命">🔧 第二章：Triton 算子 —— Tile-Based 编程革命</a><a class="toc-h3" href="#2-1-triton-语言特点">2.1 Triton 语言特点</a><a class="toc-h3" href="#2-2-fused-softmax-triton">2.2 Fused Softmax (Triton)</a><a class="toc-h3" href="#2-3-flashattention-in-triton">2.3 FlashAttention in Triton</a><a class="toc-h3" href="#2-4-triton-vs-cuda-性能对比">2.4 Triton vs CUDA 性能对比</a><a class="toc-h2" href="#第三章-cublas-cudnn-库算子-产品级选择">🏛 第三章：cuBLAS/cuDNN 库算子 —— 产品级选择</a><a class="toc-h3" href="#3-1-cublas-gemm-调优">3.1 cuBLAS GEMM 调优</a><a class="toc-h3" href="#3-2-cudnn-卷积算子">3.2 cuDNN 卷积算子</a><a class="toc-h3" href="#3-3-cudnnfrontend-自定义图融合">3.3 cudnnFrontend 自定义图融合</a><a class="toc-h2" href="#第四章-cutlass-算子-高度可定制的模板化线性代数">🧩 第四章：CUTLASS 算子 —— 高度可定制的模板化线性代数</a><a class="toc-h3" href="#4-1-cutlass-层次结构">4.1 CUTLASS 层次结构</a><a class="toc-h3" href="#4-2-epilogue-融合-evt">4.2 Epilogue 融合 (EVT)</a><a class="toc-h3" href="#4-3-cutlass-3-x-hopper-特性">4.3 CUTLASS 3.x Hopper 特性</a><a class="toc-h2" href="#第五章-thrust-cub-库算子-原语级工具箱">📚 第五章：Thrust/CUB 库算子 —— 原语级工具箱</a><a class="toc-h3" href="#5-1-基础用法">5.1 基础用法</a><a class="toc-h3" href="#5-2-实现原理">5.2 实现原理</a><a class="toc-h2" href="#总结-一张表看懂所有算子">📊 总结：一张表看懂所有算子</a><a class="toc-h3" href="#性能分类总结">性能分类总结</a><a class="toc-h3" href="#选择指南">选择指南</a><a class="toc-h2" href="#下一步">🚀 下一步</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

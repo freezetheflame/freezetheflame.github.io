@@ -1,37 +1,74 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="系统介绍 einops 的 rearrange、reduce、repeat、pack/unpack 与 einsum，用 PyTorch 示例展示深度学习中常见张量变换模式。">
   <title>einops 实用指南：用可读的方式重排、归约和重复张量 | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2026-07-12 10:00:00 +0800</p>
-        <h1>einops 实用指南：用可读的方式重排、归约和重复张量</h1>
-        <div class="post-meta">
-          <span>2026-07-12 10:00:00 +0800</span>
-          <span class="tag">einops</span><span class="tag">PyTorch</span><span class="tag">tensor</span><span class="tag">deep-learning</span><span class="tag">attention</span><span class="tag">CNN</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <p><code>einops</code> 是一个用于张量变换的 Python 库，它把 <code>reshape</code>、<code>transpose</code>、<code>permute</code>、<code>view</code>、<code>sum</code>、<code>mean</code>、<code>repeat</code> 等操作统一成一种接近数学记号的字符串表达式。它的核心价值不是&quot;能做原生框架做不到的事&quot;，而是让张量操作更可读、更难写错、更容易维护。</p>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2026">2026</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">einops 实用指南：用可读的方式重排、归约和重复张量</h1>
+          <div class="article-meta"><time datetime="2026-07-12">2026-07-12</time><span class="dot" aria-hidden="true">·</span><span>约 6 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=einops">einops</a><a class="text-tag-link" href="../../posts/index.html?tag=PyTorch">PyTorch</a><a class="text-tag-link" href="../../posts/index.html?tag=tensor">tensor</a><a class="text-tag-link" href="../../posts/index.html?tag=deep-learning">deep-learning</a><a class="text-tag-link" href="../../posts/index.html?tag=attention">attention</a><a class="text-tag-link" href="../../posts/index.html?tag=CNN">CNN</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（40）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#1-安装与基本用法">1. 安装与基本用法</a><a class="toc-h2" href="#2-einops-的核心概念">2. einops 的核心概念</a><a class="toc-h3" href="#模式字符串">模式字符串</a><a class="toc-h3" href="#合并维度">合并维度</a><a class="toc-h3" href="#拆分维度">拆分维度</a><a class="toc-h2" href="#3-为什么-einops-比原生-pytorch-tensorflow-更适合表达张量操作">3. 为什么 einops 比原生 PyTorch/TensorFlow 更适合表达张量操作</a><a class="toc-h3" href="#3-1-维度语义更明确">3.1 维度语义更明确</a><a class="toc-h3" href="#3-2-复杂变换可以一步表达">3.2 复杂变换可以一步表达</a><a class="toc-h3" href="#3-3-更容易发现-shape-错误">3.3 更容易发现 shape 错误</a><a class="toc-h3" href="#3-4-可跨框架迁移">3.4 可跨框架迁移</a><a class="toc-h2" href="#4-rearrange-重排-转置-reshape-flatten">4. rearrange：重排、转置、reshape、flatten</a><a class="toc-h3" href="#4-1-转置-permute">4.1 转置 / permute</a><a class="toc-h3" href="#4-2-flatten-展平多个维度">4.2 flatten：展平多个维度</a><a class="toc-h3" href="#4-3-拆分维度">4.3 拆分维度</a><a class="toc-h3" href="#4-4-合并-batch-和时间维">4.4 合并 batch 和时间维</a><a class="toc-h2" href="#5-reduce-对维度做-sum-mean-max">5. reduce：对维度做 sum、mean、max</a><a class="toc-h3" href="#全局平均池化">全局平均池化</a><a class="toc-h2" href="#6-repeat-重复与扩展张量">6. repeat：重复与扩展张量</a><a class="toc-h3" href="#增加新维度">增加新维度</a><a class="toc-h3" href="#为每个样本重复出多个候选">为每个样本重复出多个候选</a><a class="toc-h2" href="#7-space-to-depth-与-depth-to-space">7. space-to-depth 与 depth-to-space</a><a class="toc-h3" href="#7-1-space-to-depth">7.1 space-to-depth</a><a class="toc-h3" href="#7-2-depth-to-space">7.2 depth-to-space</a><a class="toc-h2" href="#8-pack-与-unpack-处理可变形状片段">8. pack 与 unpack：处理可变形状片段</a><a class="toc-h2" href="#9-多头注意力中的-reshape-模式">9. 多头注意力中的 reshape 模式</a><a class="toc-h2" href="#10-图像-patch-提取">10. 图像 patch 提取</a><a class="toc-h2" href="#11-与爱因斯坦求和记号的关系">11. 与爱因斯坦求和记号的关系</a><a class="toc-h2" href="#12-深度学习中的常见模式">12. 深度学习中的常见模式</a><a class="toc-h3" href="#12-1-cnn-nchw-与-nhwc-转换">12.1 CNN：NCHW 与 NHWC 转换</a><a class="toc-h3" href="#12-2-cnn-全局平均池化">12.2 CNN：全局平均池化</a><a class="toc-h3" href="#12-3-批处理-合并-batch-和时间维">12.3 批处理：合并 batch 和时间维</a><a class="toc-h3" href="#12-4-transformer-合并和拆分-attention-heads">12.4 Transformer：合并和拆分 attention heads</a><a class="toc-h2" href="#13-性能考虑">13. 性能考虑</a><a class="toc-h2" href="#14-最佳实践">14. 最佳实践</a><a class="toc-h3" href="#使用有语义的轴名">使用有语义的轴名</a><a class="toc-h3" href="#拆分维度时显式传参">拆分维度时显式传参</a><a class="toc-h3" href="#在注释中写出关键-shape">在注释中写出关键 shape</a><a class="toc-h3" href="#优先使用-einops-layer">优先使用 einops layer</a><a class="toc-h2" href="#15-小结">15. 小结</a><a class="toc-h3" href="#进一步资源">进一步资源</a></div>
+        </details>
+
+        <article class="prose">
+<p><code>einops</code> 是一个用于张量变换的 Python 库，它把 <code>reshape</code>、<code>transpose</code>、<code>permute</code>、<code>view</code>、<code>sum</code>、<code>mean</code>、<code>repeat</code> 等操作统一成一种接近数学记号的字符串表达式。它的核心价值不是&quot;能做原生框架做不到的事&quot;，而是让张量操作更可读、更难写错、更容易维护。</p>
 <p>在 PyTorch、TensorFlow、JAX、NumPy 中，张量变换经常会写成：</p>
 <pre><code class="hljs language-python">x = x.view(b, h, w, c).permute(<span class="hljs-number">0</span>, <span class="hljs-number">3</span>, <span class="hljs-number">1</span>, <span class="hljs-number">2</span>).contiguous()
 </code></pre>
@@ -41,7 +78,6 @@
 x = rearrange(x, <span class="hljs-string">&#x27;b h w c -&gt; b c h w&#x27;</span>)
 </code></pre>
 <p>左边描述输入维度，右边描述输出维度。<code>b h w c -&gt; b c h w</code> 直接表达&quot;把 NHWC 转成 NCHW&quot;。</p>
-<hr>
 <h2 id="1-安装与基本用法">1. 安装与基本用法</h2>
 <p>安装：</p>
 <pre><code class="hljs language-bash">pip install einops
@@ -59,7 +95,6 @@ y = rearrange(x, <span class="hljs-string">&#x27;b c t -&gt; b t c&#x27;</span>)
 <span class="hljs-built_in">print</span>(y.shape)  <span class="hljs-comment"># torch.Size([2, 4, 3])</span>
 </code></pre>
 <p><code>einops</code> 支持多个后端，包括 PyTorch、TensorFlow、JAX、NumPy 等。实际计算仍由对应框架完成，<code>einops</code> 主要负责解析模式并调用合适的底层张量操作。</p>
-<hr>
 <h2 id="2-einops-的核心概念">2. einops 的核心概念</h2>
 <p><code>einops</code> 最常用的三个函数是：</p>
 <div class="table-wrap"><table>
@@ -108,9 +143,8 @@ y = rearrange(x, <span class="hljs-string">&#x27;b c t -&gt; b t c&#x27;</span>)
 <pre><code class="hljs language-python">rearrange(x, <span class="hljs-string">&#x27;b c (h w) -&gt; b c h w&#x27;</span>, h=<span class="hljs-number">2</span>, w=<span class="hljs-number">2</span>)
 </code></pre>
 <p>如果 <code>h * w</code> 与原维度大小不匹配，<code>einops</code> 会直接报错。</p>
-<hr>
-<h2 id="3-为什么-einops-比原生-pytorchtensorflow-更适合表达张量操作">3. 为什么 einops 比原生 PyTorch/TensorFlow 更适合表达张量操作</h2>
-<h3 id="31-维度语义更明确">3.1 维度语义更明确</h3>
+<h2 id="3-为什么-einops-比原生-pytorch-tensorflow-更适合表达张量操作">3. 为什么 einops 比原生 PyTorch/TensorFlow 更适合表达张量操作</h2>
+<h3 id="3-1-维度语义更明确">3.1 维度语义更明确</h3>
 <p>原生 PyTorch：</p>
 <pre><code class="hljs language-python">x = x.permute(<span class="hljs-number">0</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">1</span>)
 </code></pre>
@@ -119,7 +153,7 @@ y = rearrange(x, <span class="hljs-string">&#x27;b c t -&gt; b t c&#x27;</span>)
 <pre><code class="hljs language-python">x = rearrange(x, <span class="hljs-string">&#x27;b c h w -&gt; b h w c&#x27;</span>)
 </code></pre>
 <p>这里每个轴都有名字：<code>b</code> 是 batch，<code>c</code> 是 channel，<code>h</code> 是 height，<code>w</code> 是 width。</p>
-<h3 id="32-复杂变换可以一步表达">3.2 复杂变换可以一步表达</h3>
+<h3 id="3-2-复杂变换可以一步表达">3.2 复杂变换可以一步表达</h3>
 <p>例如把图像切成 patch，原生 PyTorch 往往需要 <code>reshape + permute + reshape</code> 多步操作。<code>einops</code> 可以写成：</p>
 <pre><code class="hljs language-python">patches = rearrange(
     images,
@@ -133,15 +167,14 @@ y = rearrange(x, <span class="hljs-string">&#x27;b c t -&gt; b t c&#x27;</span>)
 <li>每个 patch 大小是 <code>ph * pw</code></li>
 <li>输出是 <code>b num_patches patch_dim</code></li>
 </ul>
-<h3 id="33-更容易发现-shape-错误">3.3 更容易发现 shape 错误</h3>
+<h3 id="3-3-更容易发现-shape-错误">3.3 更容易发现 shape 错误</h3>
 <p>如果维度大小不匹配，<code>einops</code> 会给出较清晰的错误。例如：</p>
 <pre><code class="hljs language-python">rearrange(torch.randn(<span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">5</span>), <span class="hljs-string">&#x27;b c (h w) -&gt; b c h w&#x27;</span>, h=<span class="hljs-number">2</span>, w=<span class="hljs-number">3</span>)
 </code></pre>
 <p>最后一维大小是 <code>5</code>，但 <code>h * w = 6</code>，因此会报错。相比手写 <code>view</code>，这种错误更容易定位。</p>
-<h3 id="34-可跨框架迁移">3.4 可跨框架迁移</h3>
+<h3 id="3-4-可跨框架迁移">3.4 可跨框架迁移</h3>
 <p>同样的模式字符串可以用于 PyTorch、TensorFlow、JAX、NumPy。更换后端时，大部分张量变换逻辑不需要重写。</p>
-<hr>
-<h2 id="4-rearrange：重排、转置、reshape、flatten">4. <code>rearrange</code>：重排、转置、reshape、flatten</h2>
+<h2 id="4-rearrange-重排-转置-reshape-flatten">4. <code>rearrange</code>：重排、转置、reshape、flatten</h2>
 <p>先创建一个简单张量：</p>
 <pre><code class="hljs language-python"><span class="hljs-keyword">import</span> torch
 <span class="hljs-keyword">from</span> einops <span class="hljs-keyword">import</span> rearrange
@@ -151,27 +184,27 @@ x = torch.arange(<span class="hljs-number">2</span> * <span class="hljs-number">
 <span class="hljs-built_in">print</span>(x.shape)  <span class="hljs-comment"># torch.Size([2, 3, 4])</span>
 </code></pre>
 <p>这里我们把三个维度记作 <code>b c t</code>（b=2, c=3, t=4）。</p>
-<h3 id="41-转置--permute">4.1 转置 / permute</h3>
+<h3 id="4-1-转置-permute">4.1 转置 / permute</h3>
 <p>把 <code>b c t</code> 变成 <code>b t c</code>：</p>
 <pre><code class="hljs language-python">y = rearrange(x, <span class="hljs-string">&#x27;b c t -&gt; b t c&#x27;</span>)
 
 <span class="hljs-built_in">print</span>(y.shape)  <span class="hljs-comment"># torch.Size([2, 4, 3])</span>
 </code></pre>
 <p>等价 PyTorch 写法：<code>y = x.permute(0, 2, 1)</code>。</p>
-<h3 id="42-flatten：展平多个维度">4.2 flatten：展平多个维度</h3>
+<h3 id="4-2-flatten-展平多个维度">4.2 flatten：展平多个维度</h3>
 <p>把 <code>c</code> 和 <code>t</code> 合并：</p>
 <pre><code class="hljs language-python">flat = rearrange(x, <span class="hljs-string">&#x27;b c t -&gt; b (c t)&#x27;</span>)
 
 <span class="hljs-built_in">print</span>(flat.shape)  <span class="hljs-comment"># torch.Size([2, 12])</span>
 </code></pre>
 <p>等价 PyTorch：<code>flat = x.reshape(2, 12)</code>。但 <code>einops</code> 更清楚地表达了 <code>(c t)</code> 是由哪些维度合并得到的。</p>
-<h3 id="43-拆分维度">4.3 拆分维度</h3>
+<h3 id="4-3-拆分维度">4.3 拆分维度</h3>
 <p>把长度为 <code>4</code> 的维度拆成 <code>2 * 2</code>：</p>
 <pre><code class="hljs language-python">z = rearrange(x, <span class="hljs-string">&#x27;b c (h w) -&gt; b c h w&#x27;</span>, h=<span class="hljs-number">2</span>, w=<span class="hljs-number">2</span>)
 
 <span class="hljs-built_in">print</span>(z.shape)  <span class="hljs-comment"># torch.Size([2, 3, 2, 2])</span>
 </code></pre>
-<h3 id="44-合并-batch-和时间维">4.4 合并 batch 和时间维</h3>
+<h3 id="4-4-合并-batch-和时间维">4.4 合并 batch 和时间维</h3>
 <p>深度学习中经常需要把 batch 和 sequence 合并，送入某个只接受二维输入的模块：</p>
 <pre><code class="hljs language-python">x = torch.randn(<span class="hljs-number">2</span>, <span class="hljs-number">5</span>, <span class="hljs-number">16</span>)  <span class="hljs-comment"># b n d</span>
 
@@ -184,8 +217,7 @@ y = rearrange(x, <span class="hljs-string">&#x27;b n d -&gt; (b n) d&#x27;</span
 
 <span class="hljs-built_in">print</span>(x_restored.shape)  <span class="hljs-comment"># torch.Size([2, 5, 16])</span>
 </code></pre>
-<hr>
-<h2 id="5-reduce：对维度做-sum、mean、max">5. <code>reduce</code>：对维度做 sum、mean、max</h2>
+<h2 id="5-reduce-对维度做-sum-mean-max">5. <code>reduce</code>：对维度做 sum、mean、max</h2>
 <p><code>reduce</code> 的模式同样是 <code>&#39;输入维度 -&gt; 输出维度&#39;</code>。出现在输入中但没有出现在输出中的维度，会被归约掉。</p>
 <pre><code class="hljs language-python"><span class="hljs-keyword">import</span> torch
 <span class="hljs-keyword">from</span> einops <span class="hljs-keyword">import</span> reduce
@@ -216,8 +248,7 @@ pooled = reduce(features, <span class="hljs-string">&#x27;b c h w -&gt; b c&#x27
 
 <span class="hljs-built_in">print</span>(pooled.shape)  <span class="hljs-comment"># torch.Size([8, 64])</span>
 </code></pre>
-<hr>
-<h2 id="6-repeat：重复与扩展张量">6. <code>repeat</code>：重复与扩展张量</h2>
+<h2 id="6-repeat-重复与扩展张量">6. <code>repeat</code>：重复与扩展张量</h2>
 <pre><code class="hljs language-python"><span class="hljs-keyword">import</span> torch
 <span class="hljs-keyword">from</span> einops <span class="hljs-keyword">import</span> repeat
 
@@ -244,7 +275,6 @@ candidates = repeat(x, <span class="hljs-string">&#x27;b d -&gt; b k d&#x27;</sp
 
 <span class="hljs-built_in">print</span>(candidates.shape)  <span class="hljs-comment"># torch.Size([4, 10, 128])</span>
 </code></pre>
-<hr>
 <h2 id="7-space-to-depth-与-depth-to-space">7. space-to-depth 与 depth-to-space</h2>
 <p>创建一张 <code>1 x 1 x 4 x 4</code> 的图像：</p>
 <pre><code class="hljs language-python"><span class="hljs-keyword">import</span> torch
@@ -258,7 +288,7 @@ image = torch.arange(<span class="hljs-number">1</span> * <span class="hljs-numb
 <span class="hljs-comment">#         [ 8,  9, 10, 11],</span>
 <span class="hljs-comment">#         [12, 13, 14, 15]])</span>
 </code></pre>
-<h3 id="71-space-to-depth">7.1 space-to-depth</h3>
+<h3 id="7-1-space-to-depth">7.1 space-to-depth</h3>
 <p>把每个 <code>2 x 2</code> 空间块移动到 channel 维：</p>
 <pre><code class="hljs language-python">s2d = rearrange(
     image,
@@ -268,7 +298,7 @@ image = torch.arange(<span class="hljs-number">1</span> * <span class="hljs-numb
 
 <span class="hljs-built_in">print</span>(s2d.shape)  <span class="hljs-comment"># torch.Size([1, 4, 2, 2])</span>
 </code></pre>
-<h3 id="72-depth-to-space">7.2 depth-to-space</h3>
+<h3 id="7-2-depth-to-space">7.2 depth-to-space</h3>
 <p>恢复回原图：</p>
 <pre><code class="hljs language-python">restored = rearrange(
     s2d,
@@ -278,8 +308,7 @@ image = torch.arange(<span class="hljs-number">1</span> * <span class="hljs-numb
 
 <span class="hljs-built_in">print</span>(torch.equal(restored, image))  <span class="hljs-comment"># True</span>
 </code></pre>
-<hr>
-<h2 id="8-pack-与-unpack：处理可变形状片段">8. <code>pack</code> 与 <code>unpack</code>：处理可变形状片段</h2>
+<h2 id="8-pack-与-unpack-处理可变形状片段">8. <code>pack</code> 与 <code>unpack</code>：处理可变形状片段</h2>
 <p><code>einops.pack</code> 和 <code>einops.unpack</code> 适合把多个张量沿某个&quot;打包维度&quot;拼接起来，并保存恢复所需的形状信息。</p>
 <p>典型例子：把一个 CLS token 和一组 patch tokens 拼成 Transformer 的输入。</p>
 <pre><code class="hljs language-python"><span class="hljs-keyword">import</span> torch
@@ -299,7 +328,6 @@ cls_restored, patches_restored = unpack(tokens, packed_shapes, <span class="hljs
 <span class="hljs-built_in">print</span>(patches_restored.shape) <span class="hljs-comment"># torch.Size([2, 4, 8])</span>
 </code></pre>
 <p>这里的 <code>*</code> 表示&quot;需要被打包的中间维度&quot;。相比手动记录每段长度，<code>pack/unpack</code> 更不容易出错。</p>
-<hr>
 <h2 id="9-多头注意力中的-reshape-模式">9. 多头注意力中的 reshape 模式</h2>
 <p>Transformer 中的多头注意力经常需要在 <code>b n (h d) &lt;-&gt; b h n d</code> 之间转换。</p>
 <pre><code class="hljs language-python"><span class="hljs-keyword">import</span> torch
@@ -325,7 +353,6 @@ out = rearrange(out_heads, <span class="hljs-string">&#x27;b h n d -&gt; b n (h 
 <pre><code class="hljs language-python">q_heads = q.view(batch, seq_len, num_heads, head_dim).permute(<span class="hljs-number">0</span>, <span class="hljs-number">2</span>, <span class="hljs-number">1</span>, <span class="hljs-number">3</span>)
 </code></pre>
 <p><code>einops</code> 写法直接写出了语义：<code>embed_dim = h * d</code>。</p>
-<hr>
 <h2 id="10-图像-patch-提取">10. 图像 patch 提取</h2>
 <p>Vision Transformer 中常见操作是把图像切成 patch，再把每个 patch 展平成 token。</p>
 <pre><code class="hljs language-python">images = torch.randn(<span class="hljs-number">1</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>, <span class="hljs-number">4</span>)  <span class="hljs-comment"># b c h w</span>
@@ -360,7 +387,6 @@ patches = rearrange(
 <span class="hljs-built_in">print</span>(patches.shape)  <span class="hljs-comment"># torch.Size([32, 196, 768])</span>
 <span class="hljs-comment"># 196 = (224/16)^2, 768 = 16*16*3</span>
 </code></pre>
-<hr>
 <h2 id="11-与爱因斯坦求和记号的关系">11. 与爱因斯坦求和记号的关系</h2>
 <p><code>einops</code> 的名字来自 Einstein operations。它的模式表达式借鉴了爱因斯坦求和记号的思想：用符号表示轴，用重复或消失的符号表示组合、变换或归约。</p>
 <p><code>einops</code> 也提供了 <code>einsum</code>：</p>
@@ -376,23 +402,22 @@ y = einsum(x, w, <span class="hljs-string">&#x27;b t d, d o -&gt; b t o&#x27;</s
 </code></pre>
 <p>相比 <code>torch.einsum(&#39;btd,do-&gt;bto&#39;, x, w)</code>，空格分隔的写法更适合在复杂模型中阅读和维护。</p>
 <p>注意：<code>rearrange/reduce/repeat</code> 主要处理轴变换；<code>einsum</code> 主要处理乘法与求和。</p>
-<hr>
 <h2 id="12-深度学习中的常见模式">12. 深度学习中的常见模式</h2>
-<h3 id="121-cnn：nchw-与-nhwc-转换">12.1 CNN：NCHW 与 NHWC 转换</h3>
+<h3 id="12-1-cnn-nchw-与-nhwc-转换">12.1 CNN：NCHW 与 NHWC 转换</h3>
 <pre><code class="hljs language-python">x = torch.randn(<span class="hljs-number">8</span>, <span class="hljs-number">3</span>, <span class="hljs-number">224</span>, <span class="hljs-number">224</span>)  <span class="hljs-comment"># NCHW</span>
 
 x_nhwc = rearrange(x, <span class="hljs-string">&#x27;b c h w -&gt; b h w c&#x27;</span>)
 
 <span class="hljs-built_in">print</span>(x_nhwc.shape)  <span class="hljs-comment"># torch.Size([8, 224, 224, 3])</span>
 </code></pre>
-<h3 id="122-cnn：全局平均池化">12.2 CNN：全局平均池化</h3>
+<h3 id="12-2-cnn-全局平均池化">12.2 CNN：全局平均池化</h3>
 <pre><code class="hljs language-python">features = torch.randn(<span class="hljs-number">8</span>, <span class="hljs-number">512</span>, <span class="hljs-number">7</span>, <span class="hljs-number">7</span>)
 
 pooled = reduce(features, <span class="hljs-string">&#x27;b c h w -&gt; b c&#x27;</span>, <span class="hljs-string">&#x27;mean&#x27;</span>)
 
 <span class="hljs-built_in">print</span>(pooled.shape)  <span class="hljs-comment"># torch.Size([8, 512])</span>
 </code></pre>
-<h3 id="123-批处理：合并-batch-和时间维">12.3 批处理：合并 batch 和时间维</h3>
+<h3 id="12-3-批处理-合并-batch-和时间维">12.3 批处理：合并 batch 和时间维</h3>
 <pre><code class="hljs language-python">x = torch.randn(<span class="hljs-number">4</span>, <span class="hljs-number">10</span>, <span class="hljs-number">128</span>)
 
 x_flat = rearrange(x, <span class="hljs-string">&#x27;b t d -&gt; (b t) d&#x27;</span>)
@@ -404,7 +429,7 @@ x_restore = rearrange(x_flat, <span class="hljs-string">&#x27;(b t) d -&gt; b t 
 
 <span class="hljs-built_in">print</span>(x_restore.shape)  <span class="hljs-comment"># torch.Size([4, 10, 128])</span>
 </code></pre>
-<h3 id="124-transformer：合并和拆分-attention-heads">12.4 Transformer：合并和拆分 attention heads</h3>
+<h3 id="12-4-transformer-合并和拆分-attention-heads">12.4 Transformer：合并和拆分 attention heads</h3>
 <pre><code class="hljs language-python">x = torch.randn(<span class="hljs-number">2</span>, <span class="hljs-number">16</span>, <span class="hljs-number">64</span>)  <span class="hljs-comment"># b n d</span>
 
 x_heads = rearrange(x, <span class="hljs-string">&#x27;b n (h d) -&gt; b h n d&#x27;</span>, h=<span class="hljs-number">8</span>)
@@ -416,7 +441,6 @@ x_merge = rearrange(x_heads, <span class="hljs-string">&#x27;b h n d -&gt; b n (
 
 <span class="hljs-built_in">print</span>(x_merge.shape)  <span class="hljs-comment"># torch.Size([2, 16, 64])</span>
 </code></pre>
-<hr>
 <h2 id="13-性能考虑">13. 性能考虑</h2>
 <ul>
 <li><strong>实际计算仍由底层框架完成</strong> — einops 最终调用 PyTorch 的 reshape、permute 等操作</li>
@@ -430,7 +454,6 @@ x_merge = rearrange(x_heads, <span class="hljs-string">&#x27;b h n d -&gt; b n (
 <li>极端性能敏感的内循环 → benchmark 比较</li>
 <li>需要控制内存连续性时 → 显式检查 <code>.is_contiguous()</code> 并在必要时 <code>.contiguous()</code></li>
 </ul>
-<hr>
 <h2 id="14-最佳实践">14. 最佳实践</h2>
 <h3 id="使用有语义的轴名">使用有语义的轴名</h3>
 <p>推荐：<code>rearrange(x, &#39;b c h w -&gt; b h w c&#39;)</code>
@@ -454,7 +477,6 @@ model = nn.Sequential(
 )
 </code></pre>
 <p>这种写法可以把 shape 变换直接放进 <code>nn.Sequential</code>。</p>
-<hr>
 <h2 id="15-小结">15. 小结</h2>
 <p><code>einops</code> 用统一的模式字符串表达张量重排、归约、重复和打包操作。它特别适合深度学习代码，因为模型中的张量维度通常有明确语义：batch、channel、height、width、sequence、head、embedding 等。</p>
 <p>核心记法可以总结为：</p>
@@ -472,21 +494,59 @@ repeat(x, <span class="hljs-string">&#x27;b d -&gt; b k d&#x27;</span>, k=<span 
 <li><a href="https://pytorch.org/docs/stable/tensor_view.html">PyTorch 张量视图文档</a></li>
 </ul>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=einops">einops</a><a class="text-tag-link" href="../../posts/index.html?tag=PyTorch">PyTorch</a><a class="text-tag-link" href="../../posts/index.html?tag=tensor">tensor</a><a class="text-tag-link" href="../../posts/index.html?tag=deep-learning">deep-learning</a><a class="text-tag-link" href="../../posts/index.html?tag=attention">attention</a><a class="text-tag-link" href="../../posts/index.html?tag=CNN">CNN</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2026-07-12-gaokao-math-ds-kickoff/gaokao-math-ds-kickoff.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">Gaokao-Math-DS：高考数学 LLM 数据集工程（开篇）</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2026-07-15-rl-for-llms-basics/rl-for-llms-basics.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">RL for LLMs：从零到完整训练流程</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#1-安装与基本用法">1. 安装与基本用法</a><a class="toc-h2" href="#2-einops-的核心概念">2. einops 的核心概念</a><a class="toc-h3" href="#模式字符串">模式字符串</a><a class="toc-h3" href="#合并维度">合并维度</a><a class="toc-h3" href="#拆分维度">拆分维度</a><a class="toc-h2" href="#3-为什么-einops-比原生-pytorch-tensorflow-更适合表达张量操作">3. 为什么 einops 比原生 PyTorch/TensorFlow 更适合表达张量操作</a><a class="toc-h3" href="#3-1-维度语义更明确">3.1 维度语义更明确</a><a class="toc-h3" href="#3-2-复杂变换可以一步表达">3.2 复杂变换可以一步表达</a><a class="toc-h3" href="#3-3-更容易发现-shape-错误">3.3 更容易发现 shape 错误</a><a class="toc-h3" href="#3-4-可跨框架迁移">3.4 可跨框架迁移</a><a class="toc-h2" href="#4-rearrange-重排-转置-reshape-flatten">4. rearrange：重排、转置、reshape、flatten</a><a class="toc-h3" href="#4-1-转置-permute">4.1 转置 / permute</a><a class="toc-h3" href="#4-2-flatten-展平多个维度">4.2 flatten：展平多个维度</a><a class="toc-h3" href="#4-3-拆分维度">4.3 拆分维度</a><a class="toc-h3" href="#4-4-合并-batch-和时间维">4.4 合并 batch 和时间维</a><a class="toc-h2" href="#5-reduce-对维度做-sum-mean-max">5. reduce：对维度做 sum、mean、max</a><a class="toc-h3" href="#全局平均池化">全局平均池化</a><a class="toc-h2" href="#6-repeat-重复与扩展张量">6. repeat：重复与扩展张量</a><a class="toc-h3" href="#增加新维度">增加新维度</a><a class="toc-h3" href="#为每个样本重复出多个候选">为每个样本重复出多个候选</a><a class="toc-h2" href="#7-space-to-depth-与-depth-to-space">7. space-to-depth 与 depth-to-space</a><a class="toc-h3" href="#7-1-space-to-depth">7.1 space-to-depth</a><a class="toc-h3" href="#7-2-depth-to-space">7.2 depth-to-space</a><a class="toc-h2" href="#8-pack-与-unpack-处理可变形状片段">8. pack 与 unpack：处理可变形状片段</a><a class="toc-h2" href="#9-多头注意力中的-reshape-模式">9. 多头注意力中的 reshape 模式</a><a class="toc-h2" href="#10-图像-patch-提取">10. 图像 patch 提取</a><a class="toc-h2" href="#11-与爱因斯坦求和记号的关系">11. 与爱因斯坦求和记号的关系</a><a class="toc-h2" href="#12-深度学习中的常见模式">12. 深度学习中的常见模式</a><a class="toc-h3" href="#12-1-cnn-nchw-与-nhwc-转换">12.1 CNN：NCHW 与 NHWC 转换</a><a class="toc-h3" href="#12-2-cnn-全局平均池化">12.2 CNN：全局平均池化</a><a class="toc-h3" href="#12-3-批处理-合并-batch-和时间维">12.3 批处理：合并 batch 和时间维</a><a class="toc-h3" href="#12-4-transformer-合并和拆分-attention-heads">12.4 Transformer：合并和拆分 attention heads</a><a class="toc-h2" href="#13-性能考虑">13. 性能考虑</a><a class="toc-h2" href="#14-最佳实践">14. 最佳实践</a><a class="toc-h3" href="#使用有语义的轴名">使用有语义的轴名</a><a class="toc-h3" href="#拆分维度时显式传参">拆分维度时显式传参</a><a class="toc-h3" href="#在注释中写出关键-shape">在注释中写出关键 shape</a><a class="toc-h3" href="#优先使用-einops-layer">优先使用 einops layer</a><a class="toc-h2" href="#15-小结">15. 小结</a><a class="toc-h3" href="#进一步资源">进一步资源</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

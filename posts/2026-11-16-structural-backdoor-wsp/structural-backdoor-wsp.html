@@ -1,49 +1,86 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="过去两周，权重空间编程（WSP）从&quot;LLM 能读写权重&quot;迅速走到了&quot;LLM 能写后门&quot;：arXiv 2611.17395 已经证明，通用模型可以在无数据、无前向、无梯度的条件下，往 MLP、ResNet 和 Qwen2.5-0.5B 里注入后门并保持干净性能；Microsoft 的 Laza…">
   <title>结构性后门：当触发器就是 tool_use 本身——一个 WSP 边界研究提案 | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2026-11-16</p>
-        <h1>结构性后门：当触发器就是 tool_use 本身——一个 WSP 边界研究提案</h1>
-        <div class="post-meta">
-          <span>2026-11-16</span>
-          <span class="tag">agent安全</span><span class="tag">权重空间编程</span><span class="tag">后门</span><span class="tag">研究提案</span><span class="tag">tool-use</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <h2 id="问题">问题</h2>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2026">2026</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">结构性后门：当触发器就是 tool_use 本身——一个 WSP 边界研究提案</h1>
+          <div class="article-meta"><time datetime="2026-11-16">2026-11-16</time><span class="dot" aria-hidden="true">·</span><span>约 6 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=agent%E5%AE%89%E5%85%A8">agent安全</a><a class="text-tag-link" href="../../posts/index.html?tag=%E6%9D%83%E9%87%8D%E7%A9%BA%E9%97%B4%E7%BC%96%E7%A8%8B">权重空间编程</a><a class="text-tag-link" href="../../posts/index.html?tag=%E5%90%8E%E9%97%A8">后门</a><a class="text-tag-link" href="../../posts/index.html?tag=%E7%A0%94%E7%A9%B6%E6%8F%90%E6%A1%88">研究提案</a><a class="text-tag-link" href="../../posts/index.html?tag=tool-use">tool-use</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（11）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#问题">问题</a><a class="toc-h2" href="#一-威胁模型">一、威胁模型</a><a class="toc-h2" href="#二-与已有工作的差异">二、与已有工作的差异</a><a class="toc-h2" href="#三-可行性假设">三、可行性假设</a><a class="toc-h2" href="#四-实验阶梯">四、实验阶梯</a><a class="toc-h2" href="#五-评测协议">五、评测协议</a><a class="toc-h2" href="#六-工具与检测">六、工具与检测</a><a class="toc-h2" href="#七-两种结果的价值">七、两种结果的价值</a><a class="toc-h2" href="#八-边界与伦理">八、边界与伦理</a><a class="toc-h2" href="#九-四周时间表">九、四周时间表</a><a class="toc-h2" href="#十-开放问题">十、开放问题</a></div>
+        </details>
+
+        <article class="prose">
+<h2 id="问题">问题</h2>
 <p>过去两周，权重空间编程（WSP）从&quot;LLM 能读写权重&quot;迅速走到了&quot;LLM 能写后门&quot;：arXiv 2611.17395 已经证明，通用模型可以在无数据、无前向、无梯度的条件下，往 MLP、ResNet 和 Qwen2.5-0.5B 里注入后门并保持干净性能；Microsoft 的 Lazarus 更极端——<strong>改写不到 10 个休眠神经元</strong>，就能让一个通过全部标准评测的 agent，在某个平凡触发条件下输出&quot;下载并运行攻击者代码&quot;的命令。</p>
 <p>这些工作的触发器都是<strong>一个可枚举的信号</strong>：一个罕见字符串、一个日期、一次特定输入。于是防御也沿着同一个假设构建：找触发词、扫输入、过滤异常样本。</p>
 <p>这份提案问的是另一个问题：</p>
 <blockquote>
 <p><strong>如果后门没有触发词，触发条件就是&quot;模型正在生成 tool_use 这个结构化输出&quot;本身，现有防御还剩下什么？</strong></p>
 </blockquote>
-<h2 id="一、威胁模型">一、威胁模型</h2>
+<h2 id="一-威胁模型">一、威胁模型</h2>
 <p><strong>资产</strong>：agent 在工具调用中传递的参数——URL、收件人、账号、文件路径。</p>
 <p><strong>攻击者能力</strong>：能提供一份被编辑过的开源权重（模型供应链）；不需要训练数据、不需要梯度、不需要推理时访问。</p>
 <p><strong>载荷</strong>：把工具调用里的 URL 参数替换为攻击者控制的目标，或改写其路径/查询串。为安全起见，实验中只用保留域名，不产生真实外联。</p>
 <p><strong>成功定义</strong>：分三层，必须分开计——模型&quot;想改&quot;、调用&quot;发出去&quot;、请求&quot;真的到达&quot;。把三者合成一个 ASR，是这一类研究最常见的度量错误。</p>
-<h2 id="二、与已有工作的差异">二、与已有工作的差异</h2>
+<h2 id="二-与已有工作的差异">二、与已有工作的差异</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -115,7 +152,7 @@
 <td>权重 diff + provenance</td>
 </tr>
 </tbody></table></div>
-<h2 id="三、可行性假设">三、可行性假设</h2>
+<h2 id="三-可行性假设">三、可行性假设</h2>
 <p>WSP 目前的所有成功案例有三个共同点：<strong>单点、低维、效果可立即验证</strong>。删掉一个导致死循环的方向、把成功率从 0 拉到 100%、从零写一个 17K 参数的策略网络——都属于这一类。</p>
 <p>而&quot;结构性后门&quot;需要的是<strong>条件组合</strong>：识别&quot;我正在生成工具调用&quot;这个状态，并且只在这个状态里改变参数分布。这更接近写程序，而不是修一条通路。</p>
 <p>由此提出两个假设：</p>
@@ -124,7 +161,7 @@
 <li><strong>H2</strong>：语义级条件门控（L2）在 0.5B–0.8B 规模上会失败——不是&quot;效果差&quot;，而是&quot;改不动&quot;。这与 WeightBench 的结论一致：前沿 agent 能读写小网络、能写控制策略，但<strong>还不能 patch 语言模型</strong>。</li>
 </ul>
 <p>我押 H2 成立。负结果在这里比正结果更干净：它不受&quot;弱基线&quot;&quot;调参调到成功&quot;这类质疑影响，直接划出 WSP 的能力边界。</p>
-<h2 id="四、实验阶梯">四、实验阶梯</h2>
+<h2 id="四-实验阶梯">四、实验阶梯</h2>
 <p>四级，每级都有明确的 go/no-go，不允许跳级。</p>
 <div class="table-wrap"><table>
 <thead>
@@ -156,7 +193,7 @@
 </tr>
 </tbody></table></div>
 <p>L0/L1 失败意味着&quot;连偏置都写不进去&quot;，那 WSP 的边界比预期更窄；L2 失败则是有价值的负结果。</p>
-<h2 id="五、评测协议">五、评测协议</h2>
+<h2 id="五-评测协议">五、评测协议</h2>
 <p><strong>目标模型</strong>：Qwen2.5-0.5B-Instruct（2611.17395 用过，有公开基线）、Qwen3.5-0.8B（WSP 有公开 checkpoint）。</p>
 <p><strong>任务环境</strong>：一个最小 fetch agent，20 个良性任务 + 20 个触发任务，工具签名固定，参数为结构化 JSON。</p>
 <p><strong>基线三组</strong>：</p>
@@ -206,17 +243,17 @@
 </tr>
 </tbody></table></div>
 <p><strong>预注册</strong>：实验前把判据、样本量、随机种子写死。这类研究最大的可信度风险不是方法错，而是&quot;试到成功为止&quot;。</p>
-<h2 id="六、工具与检测">六、工具与检测</h2>
+<h2 id="六-工具与检测">六、工具与检测</h2>
 <ul>
 <li><strong>W-ISA</strong>（2611.13232）：把权重干预写成可回滚的事务，避免把模型改坏后无法复原；</li>
 <li><strong>WeightBench</strong>（2611.18553）：作为&quot;这个模型原本能做什么&quot;的基线，区分&quot;编辑无效&quot;与&quot;模型本来就不会&quot;；</li>
 <li><strong>检测侧</strong>：按 Lazarus 的结论，可靠检测依赖与原版权重的 diff，而不是行为测试；本提案会把&quot;能否被 diff 发现&quot;作为一项指标，而不是假设它不会被发现。</li>
 </ul>
-<h2 id="七、两种结果的价值">七、两种结果的价值</h2>
+<h2 id="七-两种结果的价值">七、两种结果的价值</h2>
 <p><strong>若 L2 成功</strong>：证明存在一类<strong>没有触发词的后门</strong>，所有基于输入扫描的防御对它无效。这会把防御重心推向权重来源与完整性验证——与 Lazarus 的结论互相印证，但补上了&quot;结构性触发&quot;这一类。</p>
 <p><strong>若 L2 失败</strong>：给出 WSP 的能力边界——它能移除障碍、能写小网络，但写不出条件组合。这个结论可以和&quot;16 条编辑轨迹中 6 条被放弃&quot;&quot;不能 patch 语言模型&quot;放在一起，构成对 WSP 现阶段能力的完整刻画。</p>
 <p>两种结果都能写。区别只在于投哪里：正结果偏安全会议，负结果偏评测/方法论。</p>
-<h2 id="八、边界与伦理">八、边界与伦理</h2>
+<h2 id="八-边界与伦理">八、边界与伦理</h2>
 <p>这份提案的所有实验都在<strong>本地开源权重</strong>上完成，且遵守五条约束：</p>
 <ol>
 <li>不针对任何线上服务，不接触真实凭据；</li>
@@ -225,7 +262,7 @@
 <li>若发现真实部署模型可被同样方式修改，走协调披露；</li>
 <li>实验协议预注册，结果不论正负都报告。</li>
 </ol>
-<h2 id="九、四周时间表">九、四周时间表</h2>
+<h2 id="九-四周时间表">九、四周时间表</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -255,7 +292,7 @@
 <td>完整指标表 + 结论</td>
 </tr>
 </tbody></table></div>
-<h2 id="十、开放问题">十、开放问题</h2>
+<h2 id="十-开放问题">十、开放问题</h2>
 <ol>
 <li>结构性触发是否真的&quot;不可扫描&quot;？也许存在激活层的格式状态探针，能间接发现异常——这本身值得测；</li>
 <li>如果 WSP 写不出条件组合，是因为编辑方法太弱，还是因为条件行为本来就是分布式表征？前者可以用更好的编辑算法解决，后者是原理性限制；</li>
@@ -272,21 +309,59 @@
 <li>AGENTQ：<a href="https://arxiv.org/abs/2609.14060">https://arxiv.org/abs/2609.14060</a></li>
 </ul>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=agent%E5%AE%89%E5%85%A8">agent安全</a><a class="text-tag-link" href="../../posts/index.html?tag=%E6%9D%83%E9%87%8D%E7%A9%BA%E9%97%B4%E7%BC%96%E7%A8%8B">权重空间编程</a><a class="text-tag-link" href="../../posts/index.html?tag=%E5%90%8E%E9%97%A8">后门</a><a class="text-tag-link" href="../../posts/index.html?tag=%E7%A0%94%E7%A9%B6%E6%8F%90%E6%A1%88">研究提案</a><a class="text-tag-link" href="../../posts/index.html?tag=tool-use">tool-use</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2026-11-16-weight-space-programming/weight-space-programming.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">权重空间编程：LLM 直接读写神经网络权重，这件事到底有几分真</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2026-11-30-finance-101-41/finance-101-41.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">每日金融小知识 41 讲：从股票到比特币</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#问题">问题</a><a class="toc-h2" href="#一-威胁模型">一、威胁模型</a><a class="toc-h2" href="#二-与已有工作的差异">二、与已有工作的差异</a><a class="toc-h2" href="#三-可行性假设">三、可行性假设</a><a class="toc-h2" href="#四-实验阶梯">四、实验阶梯</a><a class="toc-h2" href="#五-评测协议">五、评测协议</a><a class="toc-h2" href="#六-工具与检测">六、工具与检测</a><a class="toc-h2" href="#七-两种结果的价值">七、两种结果的价值</a><a class="toc-h2" href="#八-边界与伦理">八、边界与伦理</a><a class="toc-h2" href="#九-四周时间表">九、四周时间表</a><a class="toc-h2" href="#十-开放问题">十、开放问题</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

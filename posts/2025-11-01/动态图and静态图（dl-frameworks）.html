@@ -1,38 +1,75 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="参考内容：4.1. 计算图的设计背景和作用 — 机器学习系统：设计和实现 1.0.0 documentation 《机器学习系统：设计与实现》">
   <title>动态图and静态图（DL Frameworks） | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2025-11-01</p>
-        <h1>动态图and静态图（DL Frameworks）</h1>
-        <div class="post-meta">
-          <span>2025-11-01</span>
-          <span class="tag">AI</span><span class="tag">深度学习</span><span class="tag">framework</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <p>参考内容：<a href="https://openmlsys.github.io/chapter_computational_graph/background_and_functionality.html">4.1. 计算图的设计背景和作用 — 机器学习系统：设计和实现 1.0.0 documentation</a> 《机器学习系统：设计与实现》</p>
-<p class="img-wrap"><a href="https://openmlsys.github.io/_images/graph.png" target="_blank" title="点击查看大图"><img src="https://openmlsys.github.io/_images/graph.png" alt="../_images/graph.png"></a></p>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2025">2025</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">动态图and静态图（DL Frameworks）</h1>
+          <div class="article-meta"><time datetime="2025-11-01">2025-11-01</time><span class="dot" aria-hidden="true">·</span><span>约 7 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=AI">AI</a><a class="text-tag-link" href="../../posts/index.html?tag=%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0">深度学习</a><a class="text-tag-link" href="../../posts/index.html?tag=framework">framework</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（3）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#计算图的基本构成">计算图的基本构成</a><a class="toc-h3" href="#1-张量">1.张量</a><a class="toc-h3" href="#2-算子">2.算子</a></div>
+        </details>
+
+        <article class="prose">
+<p>参考内容：<a href="https://openmlsys.github.io/chapter_computational_graph/background_and_functionality.html">4.1. 计算图的设计背景和作用 — 机器学习系统：设计和实现 1.0.0 documentation</a> 《机器学习系统：设计与实现》</p>
+<p class="img-wrap"><a class="img-link" href="https://openmlsys.github.io/_images/graph.png"><img loading="lazy" decoding="async" src="https://openmlsys.github.io/_images/graph.png" alt="../_images/graph.png"></a></p>
 <p>早期机器学习框架主要针对全连接和卷积神经网络设计，这些神经网络的拓扑结构简单，神经网络层之间通过串行连接。因此，它们的拓扑结构可以用简易的配置文件表达（例如Caffe基于Protocol Buffer格式的模型定义）。</p>
 <p>现代机器学习模型的拓扑结构日益复杂，显著的例子包括混合专家模型、生成对抗网络、注意力模型等。复杂的模型结构（例如带有分支的循环结构等）需要机器学习框架能够对模型算子的执行依赖关系、梯度计算以及训练参数进行快速高效的分析，便于优化模型结构、制定调度执行策略以及实现自动化梯度计算，从而提高机器学习框架训练复杂模型的效率。因此，机器学习系统设计者需要一个通用的数据结构来理解、表达和执行机器学习模型。为了应对这个需求，如 <a href="https://openmlsys.github.io/chapter_computational_graph/background_and_functionality.html#dag">图4.1.1</a>所示基于计算图的机器学习框架应运而生，框架延续前端语言与后端语言分离的设计。从高层次来看，计算图实现了以下关键功能：</p>
 <ul>
@@ -46,10 +83,10 @@
 </li>
 </ul>
 <h2 id="计算图的基本构成">计算图的基本构成</h2>
-<h3 id="1张量">1.张量</h3>
+<h3 id="1-张量">1.张量</h3>
 <p>在pytorch中一般称为tensor，可以理解为是标量与向量的推广，具备多重维度的一个数据，使用秩来表示张量的轴数或维度</p>
-<p class="img-wrap"><a href="../../assets/images/2025/11/image.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/11/image.png" alt=""></a></p>
-<h3 id="2算子">2.算子</h3>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/11/image.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/11/image.png" alt=""></a></p>
+<h3 id="2-算子">2.算子</h3>
 <p>算子是构成神经网络的基本计算单元，对张量数据进行加工处理，实现了多种机器学习中常用的计算逻辑，包括数据转换、条件控制、数学运算等。为了便于梳理算子类别，按照功能将算子分类为张量操作算子、神经网络算子、数据流算子和控制流算子等。</p>
 <ul>
 <li><p><strong>张量操作算子</strong> ：包括张量的结构操作和数学运算。张量的结构操作通常用于张量的形状、维度调整以及张量合并等，张量相关的数学运算算子，例如矩阵乘法、计算范数、行列式和特征值计算，在机器学习模型的梯度计算中经常被使用到。</p>
@@ -63,10 +100,10 @@
 </ul>
 <p>在计算图中，算子之间存在依赖关系，而这种依赖关系影响了算子的执行顺序与并行情况。机器学习算法模型中，计算图是一个有向无环图，即在计算图中造成循环依赖（Circular Dependency）的数据流向是不被允许的。循环依赖会形成计算逻辑上的死循环，模型的训练程序将无法正常结束，而流动在循环依赖闭环上的数据将会趋向于无穷大或者零成为无效数据。</p>
 <p>如图中所示，在此计算图中，若将Matmul1算子移除则该节点无输出，导致后续的激活函数无法得到输入，从而计算图中的数据流动中断，这表明计算图中的算子间具有依赖关系并且存在传递性。</p>
-<p class="img-wrap"><a href="../../assets/images/2025/11/image-1.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/11/image-1.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2025/11/image-2.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/11/image-2.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/11/image-1.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/11/image-1.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/11/image-2.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/11/image-2.png" alt=""></a></p>
 <p>在机器学习框架中，表示循环关系（Loop Iteration）通常是以<strong>展开</strong> 机制（Unrolling）来实现。循环三次的计算图进行展开如 <a href="https://openmlsys.github.io/chapter_computational_graph/components_of_computational_graph.html#unroll">图4.2.6</a>，循环体的计算子图按照迭代次数进行复制3次，将代表相邻迭代轮次的子图进行串联，相邻迭代轮次的计算子图之间是直接依赖关系。在计算图中，每一个张量和运算符都具有独特的标识符，即使是相同的操作运算，在参与循环不同迭代中的计算任务时具有不同的标识符。区分循环关系和循环依赖的关键在于，具有两个独特标识符的计算节点之间是否存在相互依赖关系。循环关系在展开复制计算子图的时候会给复制的所有张量和运算符赋予新的标识符，区分被复制的原始子图，以避免形成循环依赖。</p>
-<p class="img-wrap"><a href="../../assets/images/2025/11/image-3.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/11/image-3.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/11/image-3.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/11/image-3.png" alt=""></a></p>
 <p>模型中有循环控制时，循环中的操作可以执行零次或者多次。此时采用展开机制，对每一次操作都赋予独特的运算标识符，以此来区分相同运算操作的多次调用。每一次循环都直接依赖于前一次循环的计算结果，所以在循环控制中需要维护一个张量列表，将循环迭代的中间结果缓存起来，这些中间结果将参与前向计算和梯度计算。下面这段代码描述了简单的循环控制</p>
 <pre><code>def recurrent_control(X : Tensor, W : Sequence[Tensor], cur_num = 3):
 for i in range(cur_num):
@@ -101,12 +138,12 @@ with tf.Session() as sess:
     random_array = np.random.rand(5,5)
     sess.run(output, feed_dict = {x:random_array, flag: [1.0]}) #静态图执行</p>
 <p>前端语言构建的神经网络模型经过编译后，计算图结构便固定执行阶段不再改变，并且经过优化用于执行的静态图代码与原始代码有较大的差距。代码执行过程中发生错误时，机器学习框架会返回错误在优化后的静态图代码位置。用户难以直接查看优化后的代码，因此无法定位原始代码错误位置，增加了代码调试难度。比如在代码中，若add算子和relu算子经给优化合并为一个算子，执行时合并算子报错，用户可能并不知道错误指向的是add算子错误 还是relu算子错误。</p>
-<p class="img-wrap"><a href="../../assets/images/2025/11/image-4.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/11/image-4.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2025/11/image-5.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/11/image-5.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/11/image-4.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/11/image-4.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/11/image-5.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/11/image-5.png" alt=""></a></p>
 <p>而动态图具备用户友好的命令式编程范式，使用前端语言构建神经网络模型更加简洁，深受广大深度学习研究者青睐。</p>
 <p>动态图生成采用解析式的执行方式，其核心特点是编译与执行同时发生。动态图采用前端语言自身的解释器对代码进行解析，利用机器学习框架本身的算子分发功能，算子会即刻执行并输出结果。</p>
-<p class="img-wrap"><a href="../../assets/images/2025/11/image-6.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/11/image-6.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2025/11/image-7.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/11/image-7.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/11/image-6.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/11/image-6.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/11/image-7.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/11/image-7.png" alt=""></a></p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -147,21 +184,59 @@ with tf.Session() as sess:
 </tr>
 </tbody></table></div>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=AI">AI</a><a class="text-tag-link" href="../../posts/index.html?tag=%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0">深度学习</a><a class="text-tag-link" href="../../posts/index.html?tag=framework">framework</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2025-10-24/optimizer-in-neural-network.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">Optimizer in Neural Network</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2025-11-18/我的第一篇博客文章.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">我的第一篇博客文章</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#计算图的基本构成">计算图的基本构成</a><a class="toc-h3" href="#1-张量">1.张量</a><a class="toc-h3" href="#2-算子">2.算子</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

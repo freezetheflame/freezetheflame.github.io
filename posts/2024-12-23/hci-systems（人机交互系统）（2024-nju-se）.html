@@ -1,38 +1,75 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="HCI 是一门涉及人类使用的交互式计算系统 的设计、评估和实施 以及围绕它们的主要现象的研究 的学科">
   <title>HCI systems（人机交互系统）（2024 NJU SE） | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2024-12-23</p>
-        <h1>HCI systems（人机交互系统）（2024 NJU SE）</h1>
-        <div class="post-meta">
-          <span>2024-12-23</span>
-          <span class="tag">Windows相关</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <h2 id="一、人机交互概述">一、人机交互概述</h2>
-<h3 id="1什么是人机交互">1.什么是人机交互</h3>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2024">2024</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">HCI systems（人机交互系统）（2024 NJU SE）</h1>
+          <div class="article-meta"><time datetime="2024-12-23">2024-12-23</time><span class="dot" aria-hidden="true">·</span><span>约 29 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=Windows%E7%9B%B8%E5%85%B3">Windows相关</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（11）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#一-人机交互概述">一、人机交互概述</a><a class="toc-h2" href="#二-交互设计的原则与目标">二、交互设计的原则与目标</a><a class="toc-h2" href="#三-评估的基础知识">三、评估的基础知识</a><a class="toc-h2" href="#四-观察用户">四、观察用户</a><a class="toc-h2" href="#五-询问用户和专家">五、询问用户和专家</a><a class="toc-h2" href="#六-评估之用户测试">六、评估之用户测试</a><a class="toc-h2" href="#七-交互需求定义">七、交互需求定义</a><a class="toc-h2" href="#八-交互式系统的设计">八、交互式系统的设计</a><a class="toc-h2" href="#九-人机交互基础知识补充">九、人机交互基础知识补充</a><a class="toc-h2" href="#十-交互设计模型">十、交互设计模型</a><a class="toc-h2" href="#十一-以用户为中心ucd-user-centered-design">十一、以用户为中心UCD（User Centered Design）</a></div>
+        </details>
+
+        <article class="prose">
+<h2 id="一-人机交互概述">一、人机交互概述</h2>
+<h3 id="1-什么是人机交互">1.什么是人机交互</h3>
 <p>HCI 是一门涉及人类使用的<strong>交互式计算系统</strong> 的<strong>设计、评估和实施</strong> 以及<strong>围绕它们的主要现象的研究</strong> 的学科</p>
 <p>2.为什么要考虑用户？信息发展趋势</p>
 <ol>
@@ -44,7 +81,7 @@
 </li>
 <li></li>
 </ol>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image.png" alt=""></a></p>
 <p>不能够设计用户体验，只能为用户体验而设计!</p>
 <pre><code>以下哪些工作属于人机交互的研究范畴：全部是
 </code></pre>
@@ -55,9 +92,9 @@
   在语音引导APP.上以讲故事的方式来教儿童计算思维概念
   聘请教师共同设计K-12教育的Al课程</p>
 <p>设计和开发人员容易犯的两类错误<br>1 假设对于技术的使用方式的理解可以通过他们的自主思考实现，即<strong>想<br>象这个技术是如何被使用的</strong><br>2 认为<strong>每个人都是相同的</strong></p>
-<h3 id="2hci-的研究内容">2.<strong>HCI 的研究内容</strong></h3>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-1.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-1.png" alt=""></a></p>
-<h3 id="3hci的重要性">3.HCI的重要性</h3>
+<h3 id="2-hci-的研究内容">2.<strong>HCI 的研究内容</strong></h3>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-1.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-1.png" alt=""></a></p>
+<h3 id="3-hci的重要性">3.HCI的重要性</h3>
 <ol>
 <li><p>市场角度</p>
 <ol>
@@ -86,17 +123,17 @@
 </ol>
 </li>
 </ol>
-<p class="img-wrap"><a href="https://spricoder.oss-cn-shanghai.aliyuncs.com/2021-human-computer-interaction/img/lec1/4.png" target="_blank" title="点击查看大图"><img src="https://spricoder.oss-cn-shanghai.aliyuncs.com/2021-human-computer-interaction/img/lec1/4.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="https://spricoder.oss-cn-shanghai.aliyuncs.com/2021-human-computer-interaction/img/lec1/4.png"><img loading="lazy" decoding="async" src="https://spricoder.oss-cn-shanghai.aliyuncs.com/2021-human-computer-interaction/img/lec1/4.png" alt=""></a></p>
 <p>我们当前的交互时代是？GUI Graphical User Interface</p>
 <p>传统SE方法在实现交互式系统方面的缺陷</p>
 <p>没有提出明确地对用户界面及可用性需求进行描述的方法<br>不能够在系统开发过程进行中对用户界面进行终端测试<br>具有完善的系统功能：产品的可用性、有效性以及满意度并不高</p>
-<h2 id="二、交互设计的原则与目标">二、交互设计的原则与目标</h2>
-<h3 id="1交互框架">1.交互框架</h3>
+<h2 id="二-交互设计的原则与目标">二、交互设计的原则与目标</h2>
+<h3 id="1-交互框架">1.交互框架</h3>
 <p>作用<br>- 提供<strong>理解或定义某种事物的一种结构</strong><br>- 能够帮助人们<strong>结构化设计过程</strong><br>- 认识<strong>设计过程中</strong> 的主要问题<br>- 还有助于<strong>定义</strong> 问题所涉及的<strong>领域</strong></p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-2.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-2.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-2.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-2.png" alt=""></a></p>
 <p>Tip:<br>单个目标可对应多个意图</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-3.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-3.png" alt=""></a></p>
-<h3 id="2eec模型（execution-evaluation-cyclicality）">2.EEC模型（Execution Evaluation Cyclicality）</h3>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-3.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-3.png" alt=""></a></p>
+<h3 id="2-eec模型-execution-evaluation-cyclicality">2.EEC模型（Execution Evaluation Cyclicality）</h3>
 <ol>
 <li><p>共有七个阶段</p>
 <ol>
@@ -107,7 +144,7 @@
 </ol>
 </li>
 </ol>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-4.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-4.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-4.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-4.png" alt=""></a></p>
 <p>问题</p>
 <ol>
 <li><p>用户<strong>想要执行的动作</strong> 和<strong>系统允许的动作</strong> 有差异，比如想要提交找不到提交按钮，这个问题（差异）叫什么？执行隔阂</p>
@@ -130,7 +167,7 @@
 </li>
 </ol>
 <p>执行隔阂：用户想要执行的动作和系统允许的动作有差异，比如想要提交找不到提交按钮；<br>评估隔阂：（评估阶段中）用户执行一个操作后总是想感知一下自己的操作的情况（是否结束、是否需<br>要修改），但是系统没有给反馈。</p>
-<h3 id="3扩展-eec-模型">3.扩展 EEC 模型</h3>
+<h3 id="3-扩展-eec-模型">3.扩展 EEC 模型</h3>
 <ol>
 <li><p>EEC模型不能描述人与系统通过界面进行的通信</p>
 </li>
@@ -157,10 +194,10 @@
 <li><p>评估阶段：观察</p>
 </li>
 </ol>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-6.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-6.png" alt=""></a></p>
-<h3 id="4可用性目标">4.可用性目标</h3>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-5.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-5.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-7.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-7.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-6.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-6.png" alt=""></a></p>
+<h3 id="4-可用性目标">4.可用性目标</h3>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-5.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-5.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-7.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-7.png" alt=""></a></p>
 <h4 id="可用性工程的四种有效技术"><strong>可用性工程的四种有效技术</strong></h4>
 <ul>
 <li><p>用户和任务观察</p>
@@ -198,7 +235,7 @@
 <p>1. 尽可能保证一致<br>2. 符合普遍可用性<br>3. 提供信息丰富的反馈<br>4. 设计说明对话框以生成结束信息<br>5. 预防并处理错误<br>6. 让操作容易撤销<br>7. 支持内部控制点<br>8. 减轻短时记忆负担</p>
 <h3 id="十项启发式规则">十项启发式规则</h3>
 <p>1.系统状态可见度<br>2.系统与现实世界吻合<br>3.用户有控制权和自主权<br>4.一致性和标准化<br>5.避免出错<br>6.依赖识别而非记忆<br>7.灵活性和高效性<br>8.审美感和最小化设计<br>9.帮助用户识别、诊断和恢复错误<br>10.帮助和文档</p>
-<h3 id="格式塔心理学（gestalt心理学）">格式塔心理学（Gestalt心理学）</h3>
+<h3 id="格式塔心理学-gestalt心理学">格式塔心理学（Gestalt心理学）</h3>
 <p>研究人是如何感知一个良好组织的模式的，而不是将其视为一系列相互独立的部分。事物的整体区别于<br>部分的组合。表明：用户在感知事物的时候总是尽可能将其视为一个“好”的型式。<br>四大原则：</p>
 <ol>
 <li><p><strong>相近性原则：</strong> 空间上比较靠近的物体容易被视为整体。</p>
@@ -229,18 +266,18 @@
 </ol>
 <h3 id="可用性度量">可用性度量</h3>
 <p>选择一些能够代表目标用户群体的测试用户，执行一组预定的任务，比较执行情况<br>针对五个可用性维度，有不同的度量<br>易学性：最容易度量。找一些没用过系统的，要区分新手和老登<br>高效率（使用效率度量）：度量绩效水平，同样要区分不同的用户群体。为用户绘制学习曲线：当发现用户的绩效水<br>平在一段时间内不再提高时，就认为已经达到了该用户的稳定绩效水平<br>易记性：对在特定长时间内没有使用系统的用户进行标准用户测试，记下执行时间；对用户进行记<br>忆测试<br>效用性（用户体验，满意度）：比较主观，询问用户/用户测试完成后调查问卷<br>安全性(错误率)：在用户执行特定任务时通过统计这种操作的次数；可以在度量其他可用性属性的<br>同时来度量；错误发生后能够被用户立刻纠正，不会对系统带来灾难性的影响：往往会被包含在使<br>用效率的统计当中<br><strong>调查问卷设计：</strong><br>不论采用什么评价尺度，都应当在大规模测试前进行小规模试点测试<br><strong>Likert度量尺度</strong><br>“很容易学会怎样使用这个系统” 不同意 1 2 3 4 5 同意<br><strong>语义差异尺度标准</strong><br>请在最能够体现您对这个系统印象的位置上做标记 愉快 ———————气恼<br>以1-5或1-7的Likert度量尺度或语义差异尺度作为打分标准</p>
-<h2 id="三、评估的基础知识">三、评估的基础知识</h2>
+<h2 id="三-评估的基础知识">三、评估的基础知识</h2>
 <p>评估是设计过程的组成部分</p>
 <h3 id="什么是评估">什么是评估</h3>
 <p>系统化的数据搜集过程<br>- 用户在与原型、应用程序、计算机系统、系统组件、应用程序或界面草图交互时收集<br>关于用户体验方面的信息，从而改进其设计<br>- 例如，用户能否找到特定的菜单项？图像是否有用，是否吸引人？产品是否引人入胜？<br>- 评估侧重系统的可用性和用户体验</p>
-<h3 id="评估的四个w">评估的四个“W”</h3>
+<h3 id="评估的四个-w">评估的四个“W”</h3>
 <p>Why-为什么要评估？<br>用户不仅期望一个可用的系统，还在追求愉悦感与参与感</p>
 <p>What-评估什么？<br>对象：原型、可运行系统、特定屏幕功能、完整工作流程、审美设计、安全性等等</p>
 <p>Where-在哪里评估？<br>取决于正在评估的对象<br>实验室环境：提供了必要条件系统地检查产品是否满足用户的所有要求，如智能手机<br>按键的大小和布局的评估<br>实地环境：如小孩子是否喜欢玩新玩具以及他们玩多久会感到无聊</p>
 <p>When-何时开展评估？<br>取决于产品的类型<br>如果研发新产品，则会投入大量时间做市场调研和建立需求，之后会设计草图/故事图板，可<br>以通过评估检查是否正确理解了用户的需求，这被称作“形成性评估”，目的是调整和完善<br>设计<br>评估已完成产品成功与否被称作“总结性评估”，目的是确定产品需要改进的方面</p>
 <h3 id="评估原则">评估原则</h3>
 <p>评估应该依赖于产品的用户<br>评估与设计结合进行<br>评估应在用户实际工作任务和操作环境下进行<br>要选择有广泛代表性的用户</p>
-<h3 id="评估范型（方法）">评估范型（方法）</h3>
+<h3 id="评估范型-方法">评估范型（方法）</h3>
 <p><strong>快速评估</strong><br>可以在任何阶段进⾏<br>强调”快速了解“，⽽⾮仔细记录研究发现，得到的数据通常是⾮正式的、叙述性的<br>是设计⽹站时常⽤的⽅法<br>基本特性：快速<br><strong>可用性测试（用户测试，DECIDE 评估框架）</strong><br>评估典型⽤户执⾏典型任务时的情况，包括出错次数、完成任务的时间等<br>基本特征：是在评估⼈员的密切控制下实⾏的<br>主要任务：量化表示⽤户的执⾏情况<br>缺点：<br>测试⽤户的数量通常较少<br>不适合进⾏细致的数据分析<br><strong>实地研究（小孩子）</strong><br>基本特征：在⾃然⼯作环境中进⾏<br>⽬的：理解⽤户的实际⼯作情形以及技术对他们的影响<br>重难点：如何不对受试者造成影响；控制权在⽤户，很难预测即将发⽣和出现的情况<br><strong>预测性评估</strong><br>研究⼈员通过想象或对界⾯的使⽤过程进⾏建模，逐步通过场景或基于问题回答的⾛查法<br>基本特征：⽤户可以不在场，整个过程快速、成本较低<br><strong>启发式评估属于预测性评估</strong></p>
 <h3 id="评估技术">评估技术</h3>
 <ul>
@@ -276,29 +313,29 @@
 </li>
 </ul>
 <p>评估方法组合</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-11.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-11.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-11.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-11.png" alt=""></a></p>
 <h3 id="人机交互的实证研究方法">人机交互的实证研究方法</h3>
 <p>实验通常从研究假设开始</p>
 <p>假设是一种可以<strong>通过实证研究直接检验</strong> 的精确问题描述</p>
 <p><strong>零假设</strong> ：不同的实验条件不会产生差异</p>
 <p><strong>备择假设：</strong> 与零假设相反的称述</p>
 <p>例子：<br>下拉菜单和弹出菜单在定位页面的时间开销上没有差异；（零假设）<br>下拉菜单和弹出菜单在定位页面的时间开销上存在差异；（备择假设）</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-12.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-12.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-13.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-13.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-12.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-12.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-13.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-13.png" alt=""></a></p>
 <p>一次实验的构成  </p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-14.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-14.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-14.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-14.png" alt=""></a></p>
 <p>分配方式</p>
 <p>实验性研究的强大在于它能够探索因果关系，能够实现这一目标的主要原因即在于它的完全随机化</p>
 <p><strong>在一个设计良好的实验中，你经常会发现，你不仅需要随机分配实验条件，还需要随机分配其他因素</strong></p>
 <h3 id="组间设计和组内设计">组间设计和组内设计</h3>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-15.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-15.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-15.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-15.png" alt=""></a></p>
 <p>因此组件设计适合个体差异有限且任务的学习影响较大（比如说使用过某个条件下的网站后，参与者很容易获得大量的关于网站架构的知识）</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-16.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-16.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-16.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-16.png" alt=""></a></p>
 <p>对于组内设计而言，需要尽可能控制学习效果（随机化实验条件顺序，并且提供充分前置培训减少学习效果影响（对于非初始交互）），并且注意解决疲劳问题（使用拉丁方设计Latin Square进行平衡）</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-17.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-17.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-17.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-17.png" alt=""></a></p>
 <p>析因设计：<br>当一个实验调查一个以上的自变量或因素时，析因设计被广泛采用<br>可以同时调查所有自变量的影响以及多个变量之间的交互影响<br>相互作用可被描述为“一个自变量对因变量的不同影响，取决于另一个自变量的特定取值</p>
 <p>裂区设计：析因研究中的一种设计，既有组间成分，也有组内成分</p>
-<h2 id="四、观察用户">四、观察用户</h2>
+<h2 id="四-观察用户">四、观察用户</h2>
 <p>观察适用于产品开发的任何阶段<br>初期：理解用户的需要<br>开发过程：检查原型<br>后期：对最终产品进行评价</p>
 <p><strong>观察方式</strong></p>
 <p>真实环境中的观察（实地）</p>
@@ -326,8 +363,8 @@
 <li><p>Robson框架：有助于组织观察和数据搜集活动</p>
 </li>
 </ul>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-18.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-18.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-20.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-20.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-18.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-18.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-20.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-20.png" alt=""></a></p>
 <p><strong>合作评估</strong></p>
 <p>两位用户共同合作，以便他们互相讨论、相互帮助<br> 限制少，评估者很容易学会应用<br> 鼓励用户对系统提出批评<br> 在出现不清楚的情况时，评估者能够澄清容易混淆的地方<br> 能提示许多信息<br>尤其适合评估面向儿童的系统<br>也适用于多人共享系统的评估</p>
 <h3 id="观察与访谈相结合">观察与访谈相结合</h3>
@@ -339,9 +376,9 @@
 </li>
 </ul>
 <p>让用户面对记录数据时应非常小心<br>避免让用户产生被监视的想法</p>
-<h2 id="五、询问用户和专家">五、询问用户和专家</h2>
+<h2 id="五-询问用户和专家">五、询问用户和专家</h2>
 <p>了解用户的需要和对产品的意见和建议<br>不知道该怎么做或者对预期的结果没有把握？请专家帮忙</p>
-<h3 id="访谈（询问用户）">访谈（询问用户）</h3>
+<h3 id="访谈-询问用户">访谈（询问用户）</h3>
 <p>有目的对话的过程<br>指导原则：避免过长问题、避免复合句、避免使用让用户尴尬或理解不能的语言、避免使用有诱导性的<br>问</p>
 <p>类型：</p>
 <ul>
@@ -367,7 +404,7 @@
 <li><p>如在评估大学的网站时，可考虑由行政人员、教师和学生们组成3个分别的焦点小组</p>
 </li>
 </ul>
-<h3 id="问卷调查（询问用户）"><strong>问卷调查（询问用户）</strong></h3>
+<h3 id="问卷调查-询问用户"><strong>问卷调查（询问用户）</strong></h3>
 <p>问卷调查是用于搜集统计数据和用户意见的常用方法<br>问卷设计原则：</p>
 <ul>
 <li><p>确保问题具体明确</p>
@@ -390,7 +427,7 @@
 </li>
 </ul>
 <p>问卷调查或访谈都属于间接方法，不对用户界面本身进行研究，而只是研究用户对界面的看法</p>
-<h3 id="认知走查（询问专家）">认知走查（询问专家）</h3>
+<h3 id="认知走查-询问专家">认知走查（询问专家）</h3>
 <p>逐步检查使用系统执行任务的过程，从中找出可用性问题<br>主要目标是确定使一个系统如何易于学习<br>评估的具体过程就是把用户在完成这个功能时所做的所有动作讲述成一个 令人可以信服的故事</p>
 <ul>
 <li><p>标识用户特性，心理，知识经验啥的</p>
@@ -417,7 +454,7 @@
 <li><p>能找出非常具体的用户问题</p>
 </li>
 </ul>
-<h3 id="启发式评估（询问专家）">启发式评估（询问专家）</h3>
+<h3 id="启发式评估-询问专家">启发式评估（询问专家）</h3>
 <p>评估原则：</p>
 <ul>
 <li><p>评估应该依赖于产品的用户</p>
@@ -464,7 +501,7 @@
 </li>
 </ul>
 <p>优点： 不涉及用户，面临的实际限制和道德问题较少 成本低，不需要特殊设备（被称为经济评估法）</p>
-<h2 id="六、评估之用户测试">六、评估之用户测试</h2>
+<h2 id="六-评估之用户测试">六、评估之用户测试</h2>
 <h3 id="decide框架"><strong>DECIDE框架</strong></h3>
 <p>六个步骤</p>
 <ul>
@@ -488,7 +525,7 @@
 <p>3.选择评估范型和技术：范型决定了技术类型</p>
 <p>必须权衡实际问题和道德问题 可结合使用多种技术</p>
 <p>4.明确实际问题</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-21.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-21.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-21.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-21.png" alt=""></a></p>
 <p>5.处理道德问题</p>
 <p>应该保护个人隐私，给出保密事项</p>
 <p>6.评估、解释并表示数据</p>
@@ -521,7 +558,7 @@
 </li>
 </ul>
 <h3 id="可用性分级">可用性分级</h3>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-22.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-22.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-22.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-22.png" alt=""></a></p>
 <h3 id="用户测试">用户测试</h3>
 <p>在<strong>受控环境</strong> 中（类似于实验室环境）测量<strong>典型用户执行典型任务</strong> 的情况<br>目的是<strong>获得客观的性能数据</strong> ，从而<strong>评价</strong> 产品或系统的可用性，如易用性、<br>易学性等<br>最适合对<strong>原型和能够运行的系统</strong> 进行测试<br>可对<strong>设计</strong> 提供重要的<strong>反馈</strong><br>在可用性研究中，往往把用户测试和其他技术相<strong>结合</strong></p>
 <h3 id="测试设计">测试设计</h3>
@@ -536,7 +573,7 @@
 <li><p>以DECIDE框架为基础</p>
 </li>
 </ul>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-23.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-23.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-23.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-23.png" alt=""></a></p>
 <p>基于DECIDE框架的测试设计的流程</p>
 <p>1。定义问题和目标<br>2。选择参与者（考虑如何分组，如何选择参与者典型性、性别、具体条件blabla以及分组指派）<br>3。设计测试任务（与定义目标相关，不能仅限于需要测试的功能，任务时间介于5-20min，并且从易到难）<br>4。明确测试步骤（正式测试前一定要写多次小规模测试！！在必要时帮助参与者解决问题，如果实在无法完成继续下一项。必须分析所有搜集到的数据）<br>5。数据搜集（确定如何度量观测结果例子：</p>
 <ul>
@@ -558,27 +595,27 @@
 <p>)和分析</p>
 <h3 id="分析方法">分析方法</h3>
 <p>定量数据：最常用的描述性统计方法是次数统计</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-24.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-24.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-24.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-24.png" alt=""></a></p>
 <p>定性数据：按照主体分类的一些描述性统计</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-25.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-25.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-25.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-25.png" alt=""></a></p>
 <p>将测试的结果以书面形式反馈给产品的设计人员，以便于他们对设计进一步的分析和改进</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-26.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-26.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-26.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-26.png" alt=""></a></p>
 <p>方差分析（ANOVA）是一种广泛应用的显著性检验方法，用来比较两组或更多组的平均值。</p>
-<h3 id="网站评估实例：">网站评估实例：</h3>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-27.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-27.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-28.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-28.png" alt=""></a></p>
+<h3 id="网站评估实例">网站评估实例：</h3>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-27.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-27.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-28.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-28.png" alt=""></a></p>
 <p>附件部分：</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-29.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-29.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-30.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-30.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-31.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-31.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-32.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-32.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-33.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-33.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-34.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-34.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-29.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-29.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-30.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-30.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-31.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-31.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-32.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-32.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-33.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-33.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-34.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-34.png" alt=""></a></p>
 <p>数据来源：根据问卷调查和询问阶段搜集到的数据</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-35.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-35.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-36.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-36.png" alt=""></a></p>
-<h2 id="七、交互需求定义">七、交互需求定义</h2>
-<h3 id="需求是什么？">需求是什么？</h3>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-35.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-35.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-36.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-36.png" alt=""></a></p>
+<h2 id="七-交互需求定义">七、交互需求定义</h2>
+<h3 id="需求是什么">需求是什么？</h3>
 <ul>
 <li><p>需求是关于<strong>目标产品的一种陈述</strong> ，它指定了产品应做什么，或者如何工作</p>
 </li>
@@ -588,11 +625,11 @@
 <p>“完整下载任何网页的时间应少于5秒”</p>
 <p><strong>产品特性</strong> :从功能、物理条件到使用环境等角度</p>
 <p><strong>用户特性</strong> ：心理学原理可以适用于大多数人，但交互产品设计人员需要意识到个性差异（在交互设计中尽可能体现这些差异）——&gt;真正差异：体验水平、年龄、文化、健康</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-38.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-38.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-38.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-38.png" alt=""></a></p>
 <h3 id="用户建模">用户建模</h3>
-<h4 id="人物角色：不是真实的人，是基于观察到的真实人的行为和动机，并且在设计过程中代表真实的人">人物角色：不是真实的人，是基于观察到的真实人的行为和动机，并且在设计过程中代表真实的人</h4>
+<h4 id="人物角色-不是真实的人-是基于观察到的真实人的行为和动机-并且在设计过程中代表真实的人">人物角色：不是真实的人，是基于观察到的真实人的行为和动机，并且在设计过程中代表真实的人</h4>
 <p>作用：解决产品开发过程中出现的3个设计问题：弹性用户，自参考设计，边缘情况设计</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-37.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-37.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-37.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-37.png" alt=""></a></p>
 <ul>
 <li><p>基于如下问题</p>
 <ul>
@@ -611,7 +648,7 @@
 </ul>
 </li>
 </ul>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-39.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-39.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-39.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-39.png" alt=""></a></p>
 <h3 id="需求获取">需求获取</h3>
 <ul>
 <li><p>观察</p>
@@ -627,8 +664,8 @@
 <li><p>创建问题和前景综述→头脑风暴→确定人物角色的期望→构造情境场景剧本→确定需求</p>
 </li>
 </ul>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-40.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-40.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-41.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-41.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-40.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-40.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-41.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-41.png" alt=""></a></p>
 <p>需求定义的5个步骤：</p>
 <ul>
 <li><p>创建问题和前景综述</p>
@@ -694,15 +731,15 @@
 <li><p>能够非常创新，并使计算机领域及其应 用程序更容易被更多不同的用户访问</p>
 </li>
 </ul>
-<h3 id="任务分析（hierarchical-task-analysis）">任务分析（Hierarchical Task Analysis）</h3>
+<h3 id="任务分析-hierarchical-task-analysis">任务分析（Hierarchical Task Analysis）</h3>
 <p>一种用来描述用户的任务以及子任务、这些任务的结构和层次，以及执行任务时用户已经具有的或是需要具有的知识的方法</p>
 <p>任务分析对于用户体验至关重要：解决了错误问题(例如，不支持用户任务)的设计无论它的UI有多好都注定<br>会失败。</p>
 <p>层次化任务分析（HTA）”是人因工效学领域中最广泛使用的方法</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-42.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-42.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-42.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-42.png" alt=""></a></p>
 <p>细分的终止规则：对于不能再进一步细分的子目标，在方框下面画一条横线，表示已经不能再细分</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-43.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-43.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-44.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-44.png" alt=""></a></p>
-<h2 id="八、交互式系统的设计">八、交互式系统的设计</h2>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-43.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-43.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-44.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-44.png" alt=""></a></p>
+<h2 id="八-交互式系统的设计">八、交互式系统的设计</h2>
 <h3 id="设计框架">设计框架</h3>
 <p>过早地把重点放在小细节、小部件和精细的交互上会妨碍产品的设计<br>设计框架：<br>定义高层次上的屏幕布局<br>定义产品的工作流、行为和组织</p>
 <p>情绪板</p>
@@ -762,47 +799,47 @@
 <p>隐藏时，应当防止不恰当的隐藏，例如隐藏了用户可能需要的功能。此外，应该对隐藏的功能进行<strong>标记</strong> ，放在用户关注点内，以便用户找到。</p>
 <p><strong>转移</strong> ：</p>
 <p>将某些功能转移到其他地方，<strong>合理分配职责</strong> 。例如，可以利用移动平台和桌面平台的优势，将功能分配到不同的平台上。有时，也需要将复杂的功能留给用户，让用户自己去完成。</p>
-<h3 id="卡片分类法（card-sorting）"><strong>卡片分类法（Card Sorting）</strong></h3>
+<h3 id="卡片分类法-card-sorting"><strong>卡片分类法（Card Sorting）</strong></h3>
 <p><strong>卡片分类法</strong> 是在产品界面设计初期规划常用的测试方法，它可以探究用户观点，解决了<strong>如何让用户找到他们需要的信息的问题</strong> 。主要用于<strong>导航研究</strong> ，同时也可以用于<strong>布局研究</strong> 和其他设计问题。</p>
 <p>卡片分类法的进行方式很简单，首先必须准备一些大小相同的空白卡片，写上卡片的内容，这样便完成了测试前的准备工作。卡片的内容根据研究的目的而定。当研究<strong>导航</strong> 时，卡片上可以写上<strong>任何可能出现在页面或应用菜单上的内容</strong> 。当研究<strong>界面设计</strong> （或表格）时，可以写上<strong>界面元素</strong> （或数据项）等。</p>
 <p>卡片分类法中的<strong>分组名称</strong> 可以是<strong>用户自己定义的</strong> ，也可以是<strong>研究者预先定义的</strong> 。在研究过程中，用户可以自由地将卡片分组，也可以自由地将卡片从一个组中移动到另一个组中。研究者可以记录用户的行为，以便后续分析。需要注意的是，分组名称应当<strong>避免抽象、包罗万象</strong> 的名称，且最终的组名之间<strong>不应有重叠</strong> 。</p>
-<h2 id="九、人机交互基础知识补充">九、人机交互基础知识补充</h2>
+<h2 id="九-人机交互基础知识补充">九、人机交互基础知识补充</h2>
 <p>信息处理模型</p>
 <p>研究人对外界信息的接收、存储、集成、检索和使用，可预测人执行特定任务的效率，如可推算人需要多长时间来感知和响应某个刺激（又称“反应时间”），信息过载会出现怎样的瓶颈现象等</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-45.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-45.png" alt=""></a></p>
-<h3 id="格式塔（gestalt）心理学"><strong>格式塔（Gestalt）心理学</strong></h3>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-45.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-45.png" alt=""></a></p>
+<h3 id="格式塔-gestalt-心理学"><strong>格式塔（Gestalt）心理学</strong></h3>
 <p>格式塔心理学又称完形心理学</p>
 <p><strong>相近性原则</strong></p>
 <p>空间上比较靠近的物体容易被视为整体</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-46.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-46.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-46.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-46.png" alt=""></a></p>
 <p>合理运用接近性法则，它能让界面层次清晰有序</p>
 <p><strong>相似性原则</strong></p>
 <p>人们习惯将看上去相似的物体看成一个整体</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-47.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-47.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-47.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-47.png" alt=""></a></p>
 <p><strong>连续性原则</strong></p>
 <p>共线或具有相同方向的物体会被组合在一起</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-48.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-48.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-48.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-48.png" alt=""></a></p>
 <p><strong>对称性原则</strong></p>
 <p>相互对称且能够组合为有意义单元的物体会被组合在一起</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-49.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-49.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-49.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-49.png" alt=""></a></p>
 <p><strong>完整和闭合性原则</strong></p>
 <p>人们倾向于忽视轮廓的间隙而将其视作一个完整的整体</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-50.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-50.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-50.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-50.png" alt=""></a></p>
 <p><strong>前景 &amp;背景</strong></p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-51.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-51.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-51.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-51.png" alt=""></a></p>
 <h3 id="记忆特性">记忆特性</h3>
 <p>分类？瞬时（感觉） 短时 长时<br>短时记忆中的信息经进一步加工后会变为长时记忆，只有与长时记忆区的信息具有某种联系的新信息才<br>能够进入长时记忆<br>长时记忆的信息容量几乎是无限的<br>遗忘：长时记忆中的信息有时是无法提取（不代表长时记忆区的信息丢失了）</p>
 <p>7±2理论：菜单中最多只能有7个选项……</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/7449f8b7e18442b43d0bb0f3cadd1761.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/7449f8b7e18442b43d0bb0f3cadd1761.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/7449f8b7e18442b43d0bb0f3cadd1761.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/7449f8b7e18442b43d0bb0f3cadd1761.png" alt=""></a></p>
 <p>注意使用线索来引导用户完成特定任务</p>
-<h2 id="十、交互设计模型">十、交互设计模型</h2>
+<h2 id="十-交互设计模型">十、交互设计模型</h2>
 <p>交互设计领域<br>计算用户完成任务的时间：KLM<br>描述交互过程中系统状态的变化：状态转移网<br>探讨任务的执行方法等：GOMS</p>
 <h3 id="预测模型">预测模型</h3>
 <p>能够预测用户的执行情况，但不需要对用户做实际测试</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-52.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-52.png" alt=""></a></p>
-<h3 id="goms模型（goalsoperationsmethodsselecting-rules）">GOMS模型（Goals,Operations,Methods,Selecting rules）</h3>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-53.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-53.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-54.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-54.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-52.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-52.png" alt=""></a></p>
+<h3 id="goms模型-goals-operations-methods-selecting-rules">GOMS模型（Goals,Operations,Methods,Selecting rules）</h3>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-53.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-53.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-54.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-54.png" alt=""></a></p>
 <p>缺点，例如：</p>
 <ul>
 <li><p><strong>理想性</strong> ：假设用户完全按一种正确的方式进行人机交互，没有清楚地描述错误处理的过程；</p>
@@ -814,9 +851,9 @@
 <li><p>忽略了用户间的个体差异。</p>
 </li>
 </ul>
-<h3 id="击键层次模型klm（keystroke-levelmodel）">击键层次模型KLM（Keystroke-LevelModel）</h3>
+<h3 id="击键层次模型klm-keystroke-levelmodel">击键层次模型KLM（Keystroke-LevelModel）</h3>
 <p><strong>对用户执行情况进行量化预测</strong><br>任务性能仅涉及：时间<br>预测无错误情况下专家用户在下列输入前提下完成任务的时间</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-55.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-55.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-55.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-55.png" alt=""></a></p>
 <p>击键层次模型要会算！放置M的启发式规则</p>
 <ul>
 <li><p>在每一步需要访问长时记忆区的操作前放置一个M</p>
@@ -833,30 +870,68 @@
 <h3 id="fitts-定律">Fitts 定律</h3>
 <p>建模可以给出执行<strong>标准任务</strong> 的时间，但是没有考虑<strong>界面本身的特性</strong> 对系统的使用效率的影响。这一部分可以通过<strong>Fitts 定律</strong> 来解释。</p>
 <p><strong>Fitts 定律</strong> 是由<strong>保罗·菲茨</strong> （Paul Fitts）在 1954 年提出的。它源于“轮流轻拍”实验，被试者需要在两个目标之间来回轻拍（要求<strong>尽可能准确</strong> ），最后表明困难指数 ID 与<strong>目标宽度</strong>  W 和<strong>距离</strong>  A 之间的关系为：</p>
-<p class="img-wrap"><a href="../../assets/images/2024/12/image-56.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/12/image-56.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/12/image-56.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/12/image-56.png" alt=""></a></p>
 <p>MT平均时间 ID困难指数 IP性能指数 A运动距离或振幅 W目标宽度 一般用a=50,b=150</p>
-<h2 id="十一、以用户为中心ucd（user-centered-design）">十一、以用户为中心UCD（User Centered Design）</h2>
+<h2 id="十一-以用户为中心ucd-user-centered-design">十一、以用户为中心UCD（User Centered Design）</h2>
 <p>以用户为中心的设计原则</p>
 <p>“以用户为中心”是交互设计的主要方法</p>
 <p><strong>以活动为中心</strong></p>
 <p>以用户为中心方法的缺陷<br>影响产品的创新性<br>可操作性受到时间、预算和任务规模的限制<br>忽视了人的主观能动性和对技术的适应能力</p>
 <p>把用户要做的“事”（活动）作为重点关注的对象——更适合复杂的设计项目</p>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=Windows%E7%9B%B8%E5%85%B3">Windows相关</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2024-11-15/valorant-attacking-guide.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">Valorant Attacking GUIDE</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2024-12-29/c-key-pointsnju-se-2024.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">C++ KEY POINTS(NJU SE 2024)</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#一-人机交互概述">一、人机交互概述</a><a class="toc-h2" href="#二-交互设计的原则与目标">二、交互设计的原则与目标</a><a class="toc-h2" href="#三-评估的基础知识">三、评估的基础知识</a><a class="toc-h2" href="#四-观察用户">四、观察用户</a><a class="toc-h2" href="#五-询问用户和专家">五、询问用户和专家</a><a class="toc-h2" href="#六-评估之用户测试">六、评估之用户测试</a><a class="toc-h2" href="#七-交互需求定义">七、交互需求定义</a><a class="toc-h2" href="#八-交互式系统的设计">八、交互式系统的设计</a><a class="toc-h2" href="#九-人机交互基础知识补充">九、人机交互基础知识补充</a><a class="toc-h2" href="#十-交互设计模型">十、交互设计模型</a><a class="toc-h2" href="#十一-以用户为中心ucd-user-centered-design">十一、以用户为中心UCD（User Centered Design）</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

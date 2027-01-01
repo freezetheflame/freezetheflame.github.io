@@ -1,37 +1,75 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="在研究 GroupedTopK 算子之前，我发现自己虽然知道 MoE 的全称是 Mixture of Experts，却没有真正想清楚：expert 到底是什么、router 输出的数字代表什么、Top-K 之后数据怎样流动，以及一个看似简单的路由操作为什么值得单独优化。">
   <title>MoE 路由入门：从 Dense FFN 到 GroupedTopK | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2026-07-27</p>
-        <h1>MoE 路由入门：从 Dense FFN 到 GroupedTopK</h1>
-        <div class="post-meta">
-          <span>2026-07-27</span>
-          <span class="tag">AI Infra</span><span class="tag">MoE</span><span class="tag">Transformer</span><span class="tag">路由</span><span class="tag">GroupedTopK</span><span class="tag">算子优化</span><span class="tag">入门</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <p>在研究 GroupedTopK 算子之前，我发现自己虽然知道 MoE 的全称是 Mixture of
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2026">2026</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">MoE 路由入门：从 Dense FFN 到 GroupedTopK</h1>
+          <div class="article-meta"><time datetime="2026-07-27">2026-07-27</time><span class="dot" aria-hidden="true">·</span><span>约 8 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=AI%20Infra">AI Infra</a><a class="text-tag-link" href="../../posts/index.html?tag=MoE">MoE</a><a class="text-tag-link" href="../../posts/index.html?tag=Transformer">Transformer</a><a class="text-tag-link" href="../../posts/index.html?tag=%E8%B7%AF%E7%94%B1">路由</a><a class="text-tag-link" href="../../posts/index.html?tag=GroupedTopK">GroupedTopK</a><a class="text-tag-link" href="../../posts/index.html?tag=%E7%AE%97%E5%AD%90%E4%BC%98%E5%8C%96">算子优化</a><a class="text-tag-link" href="../../posts/index.html?tag=%E5%85%A5%E9%97%A8">入门</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（19）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#一-从普通-transformer-的-ffn-说起">一、从普通 Transformer 的 FFN 说起</a><a class="toc-h2" href="#二-moe-的核心想法-准备多套-ffn-但只激活少数几套">二、MoE 的核心想法：准备多套 FFN，但只激活少数几套</a><a class="toc-h2" href="#三-router-谁来决定-token-去哪个-expert">三、Router：谁来决定 token 去哪个 expert</a><a class="toc-h2" href="#四-top-k-路由到底输出什么">四、Top-K 路由到底输出什么</a><a class="toc-h2" href="#五-选择之后发生什么-dispatch-expert-compute-combine">五、选择之后发生什么：Dispatch、Expert Compute、Combine</a><a class="toc-h3" href="#5-1-dispatch-把-token-发给对应-expert">5.1 Dispatch：把 token 发给对应 expert</a><a class="toc-h3" href="#5-2-expert-compute-运行被选中的-ffn">5.2 Expert Compute：运行被选中的 FFN</a><a class="toc-h3" href="#5-3-combine-按路由权重合并输出">5.3 Combine：按路由权重合并输出</a><a class="toc-h2" href="#六-为什么要把-expert-分组">六、为什么要把 expert 分组</a><a class="toc-h2" href="#七-groupedtopk-与普通-top-k-的区别">七、GroupedTopK 与普通 Top-K 的区别</a><a class="toc-h2" href="#八-路由系统还有哪些问题">八、路由系统还有哪些问题</a><a class="toc-h3" href="#8-1-负载不均衡">8.1 负载不均衡</a><a class="toc-h3" href="#8-2-top-k-的离散性">8.2 Top-K 的离散性</a><a class="toc-h3" href="#8-3-tie-breaking">8.3 Tie-breaking</a><a class="toc-h3" href="#8-4-router-精度">8.4 Router 精度</a><a class="toc-h2" href="#九-从模型概念切换到算子视角">九、从模型概念切换到算子视角</a><a class="toc-h2" href="#十-把概念映射到-kernelswift-task01">十、把概念映射到 KernelSwift Task01</a><a class="toc-h2" href="#十一-学习这类算子时的推荐顺序">十一、学习这类算子时的推荐顺序</a><a class="toc-h2" href="#十二-总结">十二、总结</a></div>
+        </details>
+
+        <article class="prose">
+<p>在研究 GroupedTopK 算子之前，我发现自己虽然知道 MoE 的全称是 Mixture of
 Experts，却没有真正想清楚：expert 到底是什么、router 输出的数字代表什么、Top-K
 之后数据怎样流动，以及一个看似简单的路由操作为什么值得单独优化。</p>
 <p>这篇文章补齐这层背景。我们从普通 Transformer 的 FFN 开始，一步步走到稀疏
@@ -45,8 +83,7 @@ shape、数据搬运和性能问题。</p>
 <li>为什么专家分组能够影响多卡通信？</li>
 <li>GroupedTopK 在整条 MoE 数据流中处于什么位置？</li>
 </ol>
-<hr>
-<h2 id="一、从普通-transformer-的-ffn-说起">一、从普通 Transformer 的 FFN 说起</h2>
+<h2 id="一-从普通-transformer-的-ffn-说起">一、从普通 Transformer 的 FFN 说起</h2>
 <p>一个 Transformer block 通常包含 Attention 和 FFN 两个主要计算模块。先忽略归一化
 和残差连接，数据流可以简化为：</p>
 <pre><code class="hljs language-text">hidden states
@@ -72,8 +109,7 @@ output: [T, H]
 </code></pre>
 <p>中间需要执行两个大矩阵乘法。模型想获得更强的容量时，一个直接办法是增大 <code>H</code> 或 <code>I</code>，
 但这会让每个 token 的计算量一起上升。</p>
-<hr>
-<h2 id="二、moe-的核心想法：准备多套-ffn，但只激活少数几套">二、MoE 的核心想法：准备多套 FFN，但只激活少数几套</h2>
+<h2 id="二-moe-的核心想法-准备多套-ffn-但只激活少数几套">二、MoE 的核心想法：准备多套 FFN，但只激活少数几套</h2>
 <p>MoE 将一套 FFN 换成 <code>E</code> 套 FFN。每一套 FFN 就叫一个 expert：</p>
 <pre><code class="hljs language-text">expert 0 = 一套独立 FFN 参数
 expert 1 = 一套独立 FFN 参数
@@ -91,8 +127,7 @@ Agent。它往往只是 MoE 层中的一套 FFN 权重。</p>
 token 却只执行其中 8 套。</p>
 <p>这就是 MoE 常说的“扩大参数容量，同时保持稀疏计算”的来源。它并不意味着 MoE 免费：
 参数仍要存储，expert 之间的数据调度和多卡通信也可能非常昂贵。</p>
-<hr>
-<h2 id="三、router：谁来决定-token-去哪个-expert">三、Router：谁来决定 token 去哪个 expert</h2>
+<h2 id="三-router-谁来决定-token-去哪个-expert">三、Router：谁来决定 token 去哪个 expert</h2>
 <p>MoE 层需要一个 router，也常被称为 gate。最简单的 router 是一个线性投影：</p>
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal">x</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span></p>
 <p>其中：</p>
@@ -113,8 +148,7 @@ z:   [T, E]
 </ul>
 <p>Router 只负责产生分数。真正把候选缩小到 <code>K</code> 个 expert 的步骤，是后面的 Top-K
 routing。</p>
-<hr>
-<h2 id="四、top-k-路由到底输出什么">四、Top-K 路由到底输出什么</h2>
+<h2 id="四-top-k-路由到底输出什么">四、Top-K 路由到底输出什么</h2>
 <p>假设：</p>
 <pre><code class="hljs language-text">T = 3 tokens
 E = 4 experts
@@ -145,10 +179,9 @@ topk_weights: [T, K]
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.4em;vertical-align:-0.95em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">[</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0.60</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.20</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0.60</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0.60</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.20</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0.20</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">]</span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0.75</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0.25</span><span class="mclose">]</span></span></span></span></span></p>
 <p>Top-K 输出的 ID 决定数据去哪里；weights 决定各 expert 输出最终占多大比例。算子开发
 中必须同时保证两者正确，不能只比较权重。</p>
-<hr>
-<h2 id="五、选择之后发生什么：dispatch、expert-compute、combine">五、选择之后发生什么：Dispatch、Expert Compute、Combine</h2>
+<h2 id="五-选择之后发生什么-dispatch-expert-compute-combine">五、选择之后发生什么：Dispatch、Expert Compute、Combine</h2>
 <p>Top-K 只完成了路由决策。完整 MoE 层还要经历三步。</p>
-<h3 id="51-dispatch：把-token-发给对应-expert">5.1 Dispatch：把 token 发给对应 expert</h3>
+<h3 id="5-1-dispatch-把-token-发给对应-expert">5.1 Dispatch：把 token 发给对应 expert</h3>
 <p>每个 token 被复制或逻辑映射成 <code>K</code> 个 token-expert pair：</p>
 <pre><code class="hljs language-text">(token 0, expert 1)
 (token 0, expert 2)
@@ -166,7 +199,7 @@ expert 2: token 0, token 1, token 2
 expert 3: token 2
 </code></pre>
 <p>这样同一个 expert 收到的 token 可以组成一个小矩阵，统一执行矩阵乘法。</p>
-<h3 id="52-expert-compute：运行被选中的-ffn">5.2 Expert Compute：运行被选中的 FFN</h3>
+<h3 id="5-2-expert-compute-运行被选中的-ffn">5.2 Expert Compute：运行被选中的 FFN</h3>
 <p>每个 expert 对属于自己的 token 子集执行 FFN：</p>
 <pre><code class="hljs language-text">x_e
   → gate/up projection
@@ -176,7 +209,7 @@ expert 3: token 2
 </code></pre>
 <p>不同 expert 收到的 token 数可能很不均匀，因此 GEMM 的 <code>M</code> 维也是动态的。这会带来大量
 小 GEMM、padding 和负载不均衡问题。</p>
-<h3 id="53-combine：按路由权重合并输出">5.3 Combine：按路由权重合并输出</h3>
+<h3 id="5-3-combine-按路由权重合并输出">5.3 Combine：按路由权重合并输出</h3>
 <p>每个 token 的多个 expert 输出按 <code>topk_weights</code> 加权求和：</p>
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3.1304em;vertical-align:-1.3021em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.8283em;"><span style="top:-1.8479em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0715em;">K</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.3021em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span></span></p>
 <p>最终重新得到 <code>[T, H]</code>，继续进入 Transformer 的下一部分。</p>
@@ -198,8 +231,7 @@ expert FFN compute
        ▼
 weighted combine [T, H]
 </code></pre>
-<hr>
-<h2 id="六、为什么要把-expert-分组">六、为什么要把 expert 分组</h2>
+<h2 id="六-为什么要把-expert-分组">六、为什么要把 expert 分组</h2>
 <p>如果所有 expert 都在一张卡上，普通全局 Top-K 很自然。但大规模 MoE 通常会把 expert
 分散在多张卡或多个节点上：</p>
 <pre><code class="hljs language-text">device 0: expert 0–31
@@ -230,8 +262,7 @@ expert：</p>
 </ul>
 <p>从模型语义看，GroupedTopK 是结构化候选筛选；从系统角度看，它为控制通信范围提供了
 一个抓手。</p>
-<hr>
-<h2 id="七、groupedtopk-与普通-top-k-的区别">七、GroupedTopK 与普通 Top-K 的区别</h2>
+<h2 id="七-groupedtopk-与普通-top-k-的区别">七、GroupedTopK 与普通 Top-K 的区别</h2>
 <p>假设 8 个 expert 分成 4 组：</p>
 <pre><code class="hljs language-text">group 0: expert 0, 1
 group 1: expert 2, 3
@@ -255,9 +286,8 @@ group 3 → .6
 <p>但如果最终需要 Top-4，普通 Top-K 会继续选择 expert 7；GroupedTopK 因为 group 3 已被
 屏蔽，只能从 group 0 和 group 2 中选择 expert 0。由此可见，分组约束可能改变最终
 路由结果，而不仅是更快地近似普通 Top-K。</p>
-<hr>
-<h2 id="八、路由系统还有哪些问题">八、路由系统还有哪些问题</h2>
-<h3 id="81-负载不均衡">8.1 负载不均衡</h3>
+<h2 id="八-路由系统还有哪些问题">八、路由系统还有哪些问题</h2>
+<h3 id="8-1-负载不均衡">8.1 负载不均衡</h3>
 <p>如果大量 token 都选择同一个 expert：</p>
 <ul>
 <li>热门 expert 计算排队；</li>
@@ -267,17 +297,16 @@ group 3 → .6
 </ul>
 <p>因此训练 MoE 时通常还会引入负载均衡损失、expert bias、capacity factor 等机制。这些
 机制不一定属于 GroupedTopK 算子本身，但会影响它接收到的 score 分布。</p>
-<h3 id="82-top-k-的离散性">8.2 Top-K 的离散性</h3>
+<h3 id="8-2-top-k-的离散性">8.2 Top-K 的离散性</h3>
 <p>Top-K 选择是离散操作。ID 的微小变化会让 token 去往完全不同的 expert，因此数值误差
 不仅影响一个浮点权重，还可能改变后续整条计算路径。</p>
-<h3 id="83-tie-breaking">8.3 Tie-breaking</h3>
+<h3 id="8-3-tie-breaking">8.3 Tie-breaking</h3>
 <p>当多个 expert 分数相同，返回哪个 ID、以什么顺序返回，必须和 reference 保持一致。
 随机输入很少产生完全相同的值，所以专门的 tie 测试非常重要。</p>
-<h3 id="84-router-精度">8.4 Router 精度</h3>
+<h3 id="8-4-router-精度">8.4 Router 精度</h3>
 <p>即使 hidden state 和 expert FFN 使用 FP16/BF16，router logits 与 softmax 统计常常会用
 FP32，以减少排序边界附近的数值误差。</p>
-<hr>
-<h2 id="九、从模型概念切换到算子视角">九、从模型概念切换到算子视角</h2>
+<h2 id="九-从模型概念切换到算子视角">九、从模型概念切换到算子视角</h2>
 <p>理解模型后，再来看算子优化关注什么。</p>
 <p>对于一个框架用户，GroupedTopK 是下面这些 PyTorch 操作：</p>
 <pre><code class="hljs language-text">softmax / sigmoid
@@ -302,8 +331,7 @@ softmax 是否可以利用单调性化简？
 </code></pre>
 <p>这是一种重要的思维切换：PyTorch reference 定义可观察语义，不代表自定义 kernel 必须
 逐行模仿它的数据流。</p>
-<hr>
-<h2 id="十、把概念映射到-kernelswift-task01">十、把概念映射到 KernelSwift Task01</h2>
+<h2 id="十-把概念映射到-kernelswift-task01">十、把概念映射到 KernelSwift Task01</h2>
 <p>KernelSwift GroupedTopK 的官方默认配置是：</p>
 <pre><code class="hljs language-text">num_tokens        = 83
 num_experts       = 256
@@ -330,8 +358,7 @@ renormalize       = True
 读取它的全部数据。</p>
 <p>进一步的正式接口、数学化简、Triton program 映射与正确性测试，可以继续阅读：</p>
 <p><a href="../2026-07-27-grouped-topk-operator-optimization/grouped-topk-operator-optimization.html">GroupedTopK 算子优化入门：从 MoE 路由到 Triton 融合思路</a></p>
-<hr>
-<h2 id="十一、学习这类算子时的推荐顺序">十一、学习这类算子时的推荐顺序</h2>
+<h2 id="十一-学习这类算子时的推荐顺序">十一、学习这类算子时的推荐顺序</h2>
 <p>如果和我一样是第一次系统做算子优化，可以按下面的顺序建立知识：</p>
 <ol>
 <li><strong>模型语义</strong>：先理解 expert、router、Top-K、dispatch 和 combine。</li>
@@ -344,8 +371,7 @@ renormalize       = True
 </ol>
 <p>这条路线看起来慢，却能避免最常见的问题：在尚未确认语义时就优化错误的计算，或者在没有
 profiling 证据时把 kernel 复杂化。</p>
-<hr>
-<h2 id="十二、总结">十二、总结</h2>
+<h2 id="十二-总结">十二、总结</h2>
 <p>MoE 的核心不是简单地“增加很多 FFN”，而是通过稀疏路由把模型容量和单 token 计算量部分
 解耦：</p>
 <pre><code class="hljs language-text">多套 expert 参数提供容量
@@ -362,21 +388,59 @@ kernel fusion、归约、Top-K、数值稳定性和 launch overhead 分析。</p
 <p>下一步，就是把这套模型语义落实成逐项可验证的 reference 测试，再开始写第一个 Triton
 baseline。</p>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=AI%20Infra">AI Infra</a><a class="text-tag-link" href="../../posts/index.html?tag=MoE">MoE</a><a class="text-tag-link" href="../../posts/index.html?tag=Transformer">Transformer</a><a class="text-tag-link" href="../../posts/index.html?tag=%E8%B7%AF%E7%94%B1">路由</a><a class="text-tag-link" href="../../posts/index.html?tag=GroupedTopK">GroupedTopK</a><a class="text-tag-link" href="../../posts/index.html?tag=%E7%AE%97%E5%AD%90%E4%BC%98%E5%8C%96">算子优化</a><a class="text-tag-link" href="../../posts/index.html?tag=%E5%85%A5%E9%97%A8">入门</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2026-07-22-serena-agent/serena-agent.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">Serena: 给你的 AI Coding Agent 装上 IDE 大脑</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2026-07-27-grouped-topk-operator-optimization/grouped-topk-operator-optimization.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">GroupedTopK 算子优化入门：从 MoE 路由到 Triton 融合思路</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#一-从普通-transformer-的-ffn-说起">一、从普通 Transformer 的 FFN 说起</a><a class="toc-h2" href="#二-moe-的核心想法-准备多套-ffn-但只激活少数几套">二、MoE 的核心想法：准备多套 FFN，但只激活少数几套</a><a class="toc-h2" href="#三-router-谁来决定-token-去哪个-expert">三、Router：谁来决定 token 去哪个 expert</a><a class="toc-h2" href="#四-top-k-路由到底输出什么">四、Top-K 路由到底输出什么</a><a class="toc-h2" href="#五-选择之后发生什么-dispatch-expert-compute-combine">五、选择之后发生什么：Dispatch、Expert Compute、Combine</a><a class="toc-h3" href="#5-1-dispatch-把-token-发给对应-expert">5.1 Dispatch：把 token 发给对应 expert</a><a class="toc-h3" href="#5-2-expert-compute-运行被选中的-ffn">5.2 Expert Compute：运行被选中的 FFN</a><a class="toc-h3" href="#5-3-combine-按路由权重合并输出">5.3 Combine：按路由权重合并输出</a><a class="toc-h2" href="#六-为什么要把-expert-分组">六、为什么要把 expert 分组</a><a class="toc-h2" href="#七-groupedtopk-与普通-top-k-的区别">七、GroupedTopK 与普通 Top-K 的区别</a><a class="toc-h2" href="#八-路由系统还有哪些问题">八、路由系统还有哪些问题</a><a class="toc-h3" href="#8-1-负载不均衡">8.1 负载不均衡</a><a class="toc-h3" href="#8-2-top-k-的离散性">8.2 Top-K 的离散性</a><a class="toc-h3" href="#8-3-tie-breaking">8.3 Tie-breaking</a><a class="toc-h3" href="#8-4-router-精度">8.4 Router 精度</a><a class="toc-h2" href="#九-从模型概念切换到算子视角">九、从模型概念切换到算子视角</a><a class="toc-h2" href="#十-把概念映射到-kernelswift-task01">十、把概念映射到 KernelSwift Task01</a><a class="toc-h2" href="#十一-学习这类算子时的推荐顺序">十一、学习这类算子时的推荐顺序</a><a class="toc-h2" href="#十二-总结">十二、总结</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

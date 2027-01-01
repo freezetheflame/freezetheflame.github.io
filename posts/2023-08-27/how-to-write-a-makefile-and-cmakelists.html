@@ -1,37 +1,75 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="充分借鉴网络资源">
   <title>How to write makefile and CMakeLists.txt | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2023-08-27</p>
-        <h1>How to write makefile and CMakeLists.txt</h1>
-        <div class="post-meta">
-          <span>2023-08-27</span>
-          <span class="tag">tools</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <p>充分借鉴网络资源</p>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2023">2023</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">How to write makefile and CMakeLists.txt</h1>
+          <div class="article-meta"><time datetime="2023-08-27">2023-08-27</time><span class="dot" aria-hidden="true">·</span><span>约 14 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=tools">tools</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（21）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#first-part-makefile">First Part: makefile</a><a class="toc-h3" href="#安排make的规则">安排make的规则：</a><a class="toc-h3" href="#makefile的基本规则-就下面这样一个格式-除此之外-你可以在makefile里面定义一些宏-公式-和常量-辅助这样的一个格式的执行与选择分支执行-if">makefile的基本规则（就下面这样一个格式，除此之外，你可以在makefile里面定义一些宏（公式）和常量，辅助这样的一个格式的执行与选择分支执行（if））</a><a class="toc-h3" href="#make的工作方式">Make的工作方式</a><a class="toc-h3" href="#在makefile中使用变量-如何简洁地书写">在makefile中使用变量（如何简洁地书写）</a><a class="toc-h3" href="#让make自动推导">让make自动推导</a><a class="toc-h3" href="#清空目录的规则-有的时候就是所谓的make-clean命令">清空目录的规则（有的时候就是所谓的make clean命令）</a><a class="toc-h3" href="#书写规则">书写规则</a><a class="toc-h2" href="#cmakelists">CMakeLists</a><a class="toc-h3" href="#cmake-简介">CMake 简介</a><a class="toc-h3" href="#cmakelists-txt-简介">CMakeLists.txt 简介</a><a class="toc-h3" href="#cmakelists-txt-示例">CMakeLists.txt 示例</a><a class="toc-h2" href="#2-定义项目名称和语言">2. 定义项目名称和语言</a><a class="toc-h2" href="#3-添加可执行文件目标">3. 添加可执行文件目标</a><a class="toc-h2" href="#4-设置-c-标准">4. 设置 C++ 标准</a><a class="toc-h2" href="#5-查找并链接第三方库-例如-openssl">5. 查找并链接第三方库（例如 OpenSSL）</a><a class="toc-h2" href="#6-安装规则-可选-这个确实没用">6. 安装规则（可选）（这个确实没用）</a><a class="toc-h3" href="#关键命令详解">关键命令详解</a><a class="toc-h3" href="#cmake-工作流程">CMake 工作流程</a><a class="toc-h3" href="#高级功能">高级功能</a><a class="toc-h3" href="#总结">总结</a></div>
+        </details>
+
+        <article class="prose">
+<p>充分借鉴网络资源</p>
 <p><a href="https://seisman.github.io/how-to-write-makefile/overview.html">概述 — 跟我一起写Makefile 1.0 文档 (seisman.github.io)</a></p>
 <h2 id="first-part-makefile">First Part: <strong>makefile</strong></h2>
 <p>mainly from 陈皓《跟我一起写makefile》（这应该是国内互联网介绍makefile最好的一篇博客）</p>
@@ -41,7 +79,7 @@
 <p>makefile带来的好处就是——“自动化编译”，一旦写好，只需要一个make命令，整个工程完全自动编译，极大的提高了软件开发的效率。make是一个命令工具，是一个解释makefile中指令的命令工具，一般来说，大多数的IDE都有这个命令，比如：Delphi的make，Visual C++的nmake，Linux下GNU的make。可见，makefile都成为了一种在工程方面的编译方法。</p>
 <p>现在讲述如何写makefile的文章比较少，这是我想写这篇文章的原因。当然，不同产商的make各不相同，也有不同的语法，但其本质都是在“文件依赖性”上做文章，这里，我仅对GNU的make进行讲述，我的环境是RedHat Linux 8.0，make的版本是3.80。必竟，这个make是应用最为广泛的，也是用得最多的。而且其还是最遵循于IEEE 1003.2-1992 标准的（POSIX.2）。</p>
 <p>在这篇文档中，将以C/C++的源码作为我们基础，所以必然涉及一些关于C/C++的编译的知识，相关于这方面的内容，还请各位查看相关的编译器的文档。这里所默认的编译器是UNIX下的GCC和CC。</p>
-<h3 id="安排make的规则：">安排make的规则：</h3>
+<h3 id="安排make的规则">安排make的规则：</h3>
 <ol>
 <li><p>如果这个工程没有编译过，那么我们的所有c文件<strong>都要编译并被链接</strong> 。</p>
 </li>
@@ -50,7 +88,7 @@
 <li><p>如果这个工程的头文件被改变了，那么我们需要编译引用了这几个头文件的c文件，并链接目标程序。</p>
 </li>
 </ol>
-<h3 id="makefile的基本规则（就下面这样一个格式，除此之外，你可以在makefile里面定义一些宏（公式）和常量，辅助这样的一个格式的执行与选择分支执行（if））">makefile的基本规则（就下面这样一个格式，除此之外，你可以在makefile里面定义一些宏（公式）和常量，辅助这样的一个格式的执行与选择分支执行（if））</h3>
+<h3 id="makefile的基本规则-就下面这样一个格式-除此之外-你可以在makefile里面定义一些宏-公式-和常量-辅助这样的一个格式的执行与选择分支执行-if">makefile的基本规则（就下面这样一个格式，除此之外，你可以在makefile里面定义一些宏（公式）和常量，辅助这样的一个格式的执行与选择分支执行（if））</h3>
 <pre><code>target ... : prerequisites ... 
 recipe 
  ... 
@@ -97,14 +135,14 @@ recipe
 <li><p>当然，你的C文件和头文件是存在的啦，于是make会生成 <code>.o</code> 文件，然后再用 <code>.o</code> 文件生成make的终极任务，也就是可执行文件 <code>edit</code> 了。</p>
 </li>
 </ol>
-<h3 id="在makefile中使用变量（如何简洁地书写）">在makefile中使用变量（如何简洁地书写）</h3>
+<h3 id="在makefile中使用变量-如何简洁地书写">在makefile中使用变量（如何简洁地书写）</h3>
 <p>比如，我们声明一个变量，叫 <code>objects</code> ， <code>OBJECTS</code> ， <code>objs</code> ， <code>OBJS</code> ， <code>obj</code> 或是 <code>OBJ</code> ，反正不管什么啦，只要能够表示obj文件就行了。我们在makefile一开始就这样定义：</p>
 <p>objects = main.o kbd.o command.o display.o *<em>\*</em><br>insert.o search.o files.o utils.o</p>
 <p>于是，我们就可以很方便地在我们的makefile中以 <code>$(objects)</code> 的方式来使用这个变量了</p>
 <h3 id="让make自动推导">让make自动推导</h3>
 <p>GNU的make很强大，它可以自动推导文件以及文件依赖关系后面的命令，于是我们就没必要去在每一个 <code>.o</code> 文件后都写上类似的命令，因为，我们的make会自动识别，并自己推导命令。</p>
 <p>只要make看到一个 <code>.o</code> 文件，它就会<strong>自动的</strong> 把 <code>.c</code> 文件加在依赖关系中，如果make找到一个 <code>whatever.o</code> ，那么 <code>whatever.c</code> 就会是 <code>whatever.o</code> 的依赖文件。并且 <code>cc -c whatever.c</code> 也会被推导出来</p>
-<h3 id="清空目录的规则（有的时候就是所谓的make-clean命令）">清空目录的规则（有的时候就是所谓的make clean命令）</h3>
+<h3 id="清空目录的规则-有的时候就是所谓的make-clean命令">清空目录的规则（有的时候就是所谓的make clean命令）</h3>
 <p>每个Makefile中都应该写一个清空目标文件（ <code>.o</code> ）和可执行文件的规则，这不仅便于重编译，也很利于保持文件的清洁。这是一个“修养”（呵呵，还记得我的《编程修养》吗）。一般的风格都是：</p>
 <pre><code>clean:
  rm edit $(objects)
@@ -148,7 +186,7 @@ recipe
 </li>
 </ol>
 <h3 id="书写规则">书写规则</h3>
-<h4 id="1在规则中使用通配符">1.在规则中使用通配符</h4>
+<h4 id="1-在规则中使用通配符">1.在规则中使用通配符</h4>
 <p>如果我们想定义一系列比较类似的文件，我们很自然地就想起使用通配符。make支持三个通配符： <code>*</code> ， <code>?</code> 和 <code>~</code> 。这是和Unix的B-Shell是相同的。</p>
 <p>波浪号（ <code>~</code> ）字符在文件名中也有比较特殊的用途。如果是 <code>~/test</code> ，这就表示当前用户的 <code>$HOME</code> 目录下的test目录。而 <code>~hchen/test</code> 则表示用户hchen的宿主目录下的test 目录。（这些都是Unix下的小知识了，make也支持）而在Windows或是 MS-DOS下，用户没有宿主目录，那么波浪号所指的目录则根据环境变量“HOME”而定。</p>
 <p>通配符代替了你一系列的文件，如 <code>*.c</code> 表示所有后缀为c的文件。一个需要我们注意的是，如果我们的文件名中有通配符，如： <code>*</code> ，那么可以用转义字符 <code>\\</code> ，如 <code>\\*</code> 来表示真实的 <code>*</code> 字符，而不是任意长度的字符串。</p>
@@ -171,7 +209,7 @@ recipe
 </li>
 </ol>
 <p>这种用法由关键字“wildcard”，“patsubst”指出，关于Makefile的关键字，我们将在后面讨论。</p>
-<h4 id="2文件搜寻">2.文件搜寻</h4>
+<h4 id="2-文件搜寻">2.文件搜寻</h4>
 <p>在一些大的工程中，有大量的源文件，我们通常的做法是把这许多的源文件分类，并存放在不同的目录中。所以，当make需要去找寻文件的依赖关系时，你可以在文件前加上路径，但最好的方法是把一个路径告诉make，让make在自动去找。</p>
 <p>Makefile文件中的特殊变量 <code>VPATH</code> 就是完成这个功能的，如果没有指明这个变量，make只会在当前的目录中去找寻依赖文件和目标文件。如果定义了这个变量，那么，make就会在当前目录找不到的情况下，到所指定的目录中去找寻文件了。</p>
 <pre><code>VPATH = src:../headers
@@ -190,7 +228,7 @@ recipe
 <p>不想写了，这是GPT生成的，我觉得挺好的先这么放这了，这是寒假，让我多玩会（bushi）</p>
 <h3 id="cmake-简介">CMake 简介</h3>
 <p><strong>CMake</strong> 是一个跨平台的构建工具，用于自动化编译、链接和测试软件项目。它不直接构建项目，而是生成标准的构建文件（如 Makefile 或 Visual Studio 项目文件），再由底层构建工具（如 <code>make</code> 或 <code>msbuild</code>）执行实际构建。</p>
-<h4 id="主要特点：">主要特点：</h4>
+<h4 id="主要特点">主要特点：</h4>
 <ol>
 <li><p><strong>跨平台</strong> ：支持 Windows、Linux、macOS 等操作系统。</p>
 </li>
@@ -202,9 +240,9 @@ recipe
 </li>
 </ol>
 <hr>
-<h3 id="cmakeliststxt-简介">CMakeLists.txt 简介</h3>
+<h3 id="cmakelists-txt-简介">CMakeLists.txt 简介</h3>
 <p><code>CMakeLists.txt</code> 是 CMake 的配置文件，用于定义项目的构建规则。每个项目目录通常包含一个 <code>CMakeLists.txt</code> 文件，CMake 通过读取该文件来生成构建系统。</p>
-<h4 id="文件结构：">文件结构：</h4>
+<h4 id="文件结构">文件结构：</h4>
 <ol>
 <li><p><strong>项目配置</strong> ：定义项目名称、版本、语言等。</p>
 </li>
@@ -218,22 +256,22 @@ recipe
 </li>
 </ol>
 <hr>
-<h3 id="cmakeliststxt-示例">CMakeLists.txt 示例</h3>
+<h3 id="cmakelists-txt-示例">CMakeLists.txt 示例</h3>
 <p>以下是一个简单的 <code>CMakeLists.txt</code> 示例，用于构建一个包含单个源文件的可执行文件：</p>
 <pre><code># 1. 设置 CMake 最低版本要求
 </code></pre>
 <p>cmake_minimum_required(VERSION 3.10)</p>
-<h1 id="2-定义项目名称和语言">2. 定义项目名称和语言</h1>
+<h2 id="2-定义项目名称和语言">2. 定义项目名称和语言</h2>
 <p>project(MyProject CXX)</p>
-<h1 id="3-添加可执行文件目标">3. 添加可执行文件目标</h1>
+<h2 id="3-添加可执行文件目标">3. 添加可执行文件目标</h2>
 <p>add_executable(MyExecutable main.cpp)</p>
-<h1 id="4-设置-c-标准">4. 设置 C++ 标准</h1>
+<h2 id="4-设置-c-标准">4. 设置 C++ 标准</h2>
 <p>set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED True)</p>
-<h1 id="5-查找并链接第三方库（例如-openssl）">5. 查找并链接第三方库（例如 OpenSSL）</h1>
+<h2 id="5-查找并链接第三方库-例如-openssl">5. 查找并链接第三方库（例如 OpenSSL）</h2>
 <p>find_package(OpenSSL REQUIRED)
 target_link_libraries(MyExecutable PRIVATE OpenSSL::SSL)</p>
-<h1 id="6-安装规则（可选）（这个确实没用）">6. 安装规则（可选）（这个确实没用）</h1>
+<h2 id="6-安装规则-可选-这个确实没用">6. 安装规则（可选）（这个确实没用）</h2>
 <p>install(TARGETS MyExecutable DESTINATION bin)</p>
 <hr>
 <h3 id="关键命令详解">关键命令详解</h3>
@@ -377,21 +415,59 @@ target_link_libraries(MyExecutable PRIVATE OpenSSL::SSL)</p>
 <p>掌握 CMake 和 <code>CMakeLists.txt</code> 的编写，可以显著提高项目的可维护性和跨平台兼容性。</p>
 <p>所以总的来说，因为makefile实在太繁琐了（对于一个比较大的项目，写的会很复杂）所以我们使用cmake来生成对应的makefile，然后就能执行对应的make指令了。我的理解也没有很深，cmake和make都是很复杂的工程，他们也不仅仅只能执行c和c++的项目，不过主要这两个比较“高效化”的代码都需要更加底层、无需其他工具的执行方式，所以更多使用这种“makelize”的办法，cmake本身也仍然有缺陷，所以还有类似xmake之类的替代品。这些都是后话</p>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=tools">tools</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2023-08-14/c-plus-plusoop-part.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">C PLUS PLUS(OOP part)</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2023-09-05/计算机组织结构.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">计算机组织结构</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#first-part-makefile">First Part: makefile</a><a class="toc-h3" href="#安排make的规则">安排make的规则：</a><a class="toc-h3" href="#makefile的基本规则-就下面这样一个格式-除此之外-你可以在makefile里面定义一些宏-公式-和常量-辅助这样的一个格式的执行与选择分支执行-if">makefile的基本规则（就下面这样一个格式，除此之外，你可以在makefile里面定义一些宏（公式）和常量，辅助这样的一个格式的执行与选择分支执行（if））</a><a class="toc-h3" href="#make的工作方式">Make的工作方式</a><a class="toc-h3" href="#在makefile中使用变量-如何简洁地书写">在makefile中使用变量（如何简洁地书写）</a><a class="toc-h3" href="#让make自动推导">让make自动推导</a><a class="toc-h3" href="#清空目录的规则-有的时候就是所谓的make-clean命令">清空目录的规则（有的时候就是所谓的make clean命令）</a><a class="toc-h3" href="#书写规则">书写规则</a><a class="toc-h2" href="#cmakelists">CMakeLists</a><a class="toc-h3" href="#cmake-简介">CMake 简介</a><a class="toc-h3" href="#cmakelists-txt-简介">CMakeLists.txt 简介</a><a class="toc-h3" href="#cmakelists-txt-示例">CMakeLists.txt 示例</a><a class="toc-h2" href="#2-定义项目名称和语言">2. 定义项目名称和语言</a><a class="toc-h2" href="#3-添加可执行文件目标">3. 添加可执行文件目标</a><a class="toc-h2" href="#4-设置-c-标准">4. 设置 C++ 标准</a><a class="toc-h2" href="#5-查找并链接第三方库-例如-openssl">5. 查找并链接第三方库（例如 OpenSSL）</a><a class="toc-h2" href="#6-安装规则-可选-这个确实没用">6. 安装规则（可选）（这个确实没用）</a><a class="toc-h3" href="#关键命令详解">关键命令详解</a><a class="toc-h3" href="#cmake-工作流程">CMake 工作流程</a><a class="toc-h3" href="#高级功能">高级功能</a><a class="toc-h3" href="#总结">总结</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

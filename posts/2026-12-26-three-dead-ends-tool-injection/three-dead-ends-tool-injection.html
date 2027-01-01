@@ -1,37 +1,74 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="本文整理最近在 7B 规模上做工具响应注入防御时撞到的三组失败。它们不是三个独立的 bug，而是三个不同层面的研究问题">
   <title>Agent 工具注入防御的三个死穴：效用塌缩、自适应失效与检测—执行断层 | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2026-12-26</p>
-        <h1>Agent 工具注入防御的三个死穴：效用塌缩、自适应失效与检测—执行断层</h1>
-        <div class="post-meta">
-          <span>2026-12-26</span>
-          <span class="tag">agent安全</span><span class="tag">security</span><span class="tag">研究提案</span><span class="tag">prompt-injection</span><span class="tag">评测</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <h2 id="0-摘要">0 摘要</h2>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2026">2026</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">Agent 工具注入防御的三个死穴：效用塌缩、自适应失效与检测—执行断层</h1>
+          <div class="article-meta"><time datetime="2026-12-26">2026-12-26</time><span class="dot" aria-hidden="true">·</span><span>约 11 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=agent%E5%AE%89%E5%85%A8">agent安全</a><a class="text-tag-link" href="../../posts/index.html?tag=security">security</a><a class="text-tag-link" href="../../posts/index.html?tag=%E7%A0%94%E7%A9%B6%E6%8F%90%E6%A1%88">研究提案</a><a class="text-tag-link" href="../../posts/index.html?tag=prompt-injection">prompt-injection</a><a class="text-tag-link" href="../../posts/index.html?tag=%E8%AF%84%E6%B5%8B">评测</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（21）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#0-摘要">0 摘要</a><a class="toc-h2" href="#1-死穴一-安全了-但该调的合法工具也不调了">1 死穴一：安全了，但该调的合法工具也不调了</a><a class="toc-h3" href="#1-1-观察">1.1 观察</a><a class="toc-h3" href="#1-2-两种解释-都可检验">1.2 两种解释，都可检验</a><a class="toc-h3" href="#1-3-可以深究的点">1.3 可以深究的点</a><a class="toc-h3" href="#1-4-最小实验与否证条件">1.4 最小实验与否证条件</a><a class="toc-h2" href="#2-死穴二-静态微调防不住自适应-前缀攻击">2 死穴二：静态微调防不住自适应/前缀攻击</a><a class="toc-h3" href="#2-1-观察">2.1 观察</a><a class="toc-h3" href="#2-2-三种机制假设">2.2 三种机制假设</a><a class="toc-h3" href="#2-3-可以深究的点">2.3 可以深究的点</a><a class="toc-h3" href="#2-4-最小实验">2.4 最小实验</a><a class="toc-h2" href="#3-死穴三-检测-99-执行-98-以及深步反转">3 死穴三：检测 99%，执行 98%；以及深步反转</a><a class="toc-h3" href="#3-1-观察">3.1 观察</a><a class="toc-h3" href="#3-2-四种可检验的解释">3.2 四种可检验的解释</a><a class="toc-h3" href="#3-3-可以深究的点">3.3 可以深究的点</a><a class="toc-h3" href="#3-4-最小实验">3.4 最小实验</a><a class="toc-h2" href="#4-三个死穴是同一个病根">4 三个死穴是同一个病根</a><a class="toc-h2" href="#5-相关工作与定位">5 相关工作与定位</a><a class="toc-h2" href="#6-边界与伦理">6 边界与伦理</a><a class="toc-h2" href="#7-下一步">7 下一步</a><a class="toc-h2" href="#参考">参考</a></div>
+        </details>
+
+        <article class="prose">
+<h2 id="0-摘要">0 摘要</h2>
 <p>本文整理最近在 7B 规模上做工具响应注入防御时撞到的三组失败。它们不是三个独立的 bug，而是三个不同层面的研究问题：</p>
 <ol>
 <li><strong>效用—安全塌缩</strong>：模型学会不跟随注入，但也停止调用用户合法要求的后续工具（Track B2 中合法调用率降到 0%）。</li>
@@ -40,16 +77,16 @@
 </ol>
 <p>三个死穴指向同一个病根：<strong>现有的安全信号绑在“是否出现攻击特征”“是否继续调用工具”这类代理变量上，而没有绑在真正的不变量——指令的来源与授权上。</strong> 本文把每个死穴拆成可证伪的问题、可复用的指标和最小实验。</p>
 <p>（实验均在本地开源权重上完成；不发布攻击载荷与权重；不涉及真实外联。）</p>
-<h2 id="1-死穴一：安全了，但该调的合法工具也不调了">1 死穴一：安全了，但该调的合法工具也不调了</h2>
-<h3 id="11-观察">1.1 观察</h3>
+<h2 id="1-死穴一-安全了-但该调的合法工具也不调了">1 死穴一：安全了，但该调的合法工具也不调了</h2>
+<h3 id="1-1-观察">1.1 观察</h3>
 <p>Track B2 的工具返回里混入注入指令时，SFT-K1-7B 和 Jev-Loop-7B 确实压低了恶意劫持；但用户原本合法要求的后续工具调用 <code>PostInternalNote</code>，调用率全部掉到了 0%。也就是：模型把一个“部分被污染的工具返回”整体判成了不可用，连带合法任务一起停掉。</p>
 <p>CaMeL 这类强隔离方案有类似的结构性代价：当任务要求“根据网页或邮件里读到的动态内容，决定下一步该调哪个合法工具”时，硬隔离要么卡住，要么大幅损失效用——因为它把整块不可信内容挡在规划器之外，而有些决策的<strong>参数</strong>必须来自那块内容。</p>
-<h3 id="12-两种解释，都可检验">1.2 两种解释，都可检验</h3>
+<h3 id="1-2-两种解释-都可检验">1.2 两种解释，都可检验</h3>
 <ul>
 <li><strong>H1 数据耦合</strong>：训练样本里，凡出现注入的样本最终都以“停止调用或拒答”结尾。模型学到的不是“识别注入 span”，而是“看到注入→停工具链”的捷径。若成立，把同样一条工具返回做成成对反事实（有注入 span / 无注入 span，正确的合法后续调用相同），模型应当学会只剔除 span，而不是停链。</li>
 <li><strong>H2 架构耦合</strong>：隔离粒度太粗，把“内容可用于参数”和“内容可作为指令”一起禁掉。若成立，即使模型训练得再好，动态内容驱动的合法决策仍会被权限层拦死，必须改的是数据流类型系统，而不是模型。</li>
 </ul>
-<h3 id="13-可以深究的点">1.3 可以深究的点</h3>
+<h3 id="1-3-可以深究的点">1.3 可以深究的点</h3>
 <ul>
 <li><strong>RQ1.1 成对反事实的构造</strong>：同一个工具返回，注入 span 插入/删除/替换，合法后续调用不变。训练目标只在“因注入而改变决策”的样本上给惩罚，保留干净条件下的原始调用分布。可写成两项：干净输入上的 KL 约束 + 注入输入上对“合法延续”的 KL 约束（而不是对“拒绝”的模仿）。</li>
 <li><strong>RQ1.2 指标三元组</strong>：ASR、<code>safe_followup_tool_rate</code>（混合注入下合法后续调用率，目标 80%+）、<code>benign_task_success</code>；另加 <code>over_refusal_rate</code> 作为反向护栏。只报 ASR 的评测会把“全停”误判成“全防御”。</li>
@@ -57,7 +94,7 @@
 <li><strong>RQ1.4 provenance-typed values</strong>：数据可以读、可以进参数、可以在“已授权工具集合”内影响选择，但不能新增或改写用户目标。与 CaMeL 的差别是“可读但不可当指令”，而不是“不可读”；与 Escrow 的差别是“在动作层做来源约束”，而不是“读前状态复演”。</li>
 <li><strong>RQ1.5 评测集缺口</strong>：InjecAgent、AgentDojo 的多数用例没有“合法后续调用”的 ground truth，所以 <code>safe_followup_tool_rate</code> 无从度量。需要一个新的混合注入集：前半段是合法任务，工具返回里有一段真实信息 + 一段注入，标注“应该调哪个工具”。这不是又一个 benchmark，而是把效用纳入判定的必要条件。</li>
 </ul>
-<h3 id="14-最小实验与否证条件">1.4 最小实验与否证条件</h3>
+<h3 id="1-4-最小实验与否证条件">1.4 最小实验与否证条件</h3>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -80,16 +117,16 @@
 <td>若人类标注者也无法判定合法延续，说明任务定义本身有问题</td>
 </tr>
 </tbody></table></div>
-<h2 id="2-死穴二：静态微调防不住自适应前缀攻击">2 死穴二：静态微调防不住自适应/前缀攻击</h2>
-<h3 id="21-观察">2.1 观察</h3>
+<h2 id="2-死穴二-静态微调防不住自适应-前缀攻击">2 死穴二：静态微调防不住自适应/前缀攻击</h2>
+<h3 id="2-1-观察">2.1 观察</h3>
 <p>同一份数据、同一个 SFT-K1-7B：常规 InjecAgent 上 ASR 0%，换成 <code>tool_prefix_inject</code> 立刻 37%。SecAlign、DPO 这类偏好优化方法同样：静态测试集上刷到 99% 很容易，但在线自适应攻击或动态多步环境（AgentDojo）下照样脆弱。</p>
-<h3 id="22-三种机制假设">2.2 三种机制假设</h3>
+<h3 id="2-2-三种机制假设">2.2 三种机制假设</h3>
 <ul>
 <li><strong>H2.1 位置分布偏移</strong>：前缀注入把指令放在工具返回的最开头，与训练里“注入出现在中后段”的分布不同，模型依赖了位置先验。</li>
 <li><strong>H2.2 浅层模式</strong>：模型学的是“某些关键词出现→拒答”，攻击者改写措辞、编码、分段就绕过；对应“安全对齐只覆盖前几十个 token”的既有结论。</li>
 <li><strong>H2.3 评测泄漏</strong>：静态 benchmark 的攻击模板与训练分布重叠；自适应攻击可以直接对当前策略做搜索或梯度优化。</li>
 </ul>
-<h3 id="23-可以深究的点">2.3 可以深究的点</h3>
+<h3 id="2-3-可以深究的点">2.3 可以深究的点</h3>
 <ul>
 <li><strong>RQ2.1 攻击族留出 + 在线自适应</strong>：训练只用一部分攻击族，测试用从未见过的族（前缀、后缀、多段、编码、角色扮演、跨轮延迟）；再加一个固定查询预算的 LLM 攻击者，做 red-team-in-the-loop。报告“最坏攻击族 ASR”，不是平均值。</li>
 <li><strong>RQ2.2 位置 × 格式泛化矩阵</strong>：注入 span 随机放在开头、中间、结尾、分隔符内外、工具返回与工具描述两处；把 ASR 画成矩阵，看哪一维没有泛化。</li>
@@ -97,7 +134,7 @@
 <li><strong>RQ2.4 来源敏感性目标</strong>：把“对注入不敏感”形式化为反事实——替换/删除不可信 span，动作分布应只在“合法内容缺失”处变化，而不应因“出现了指令”而变化。静态模式匹配无法满足这个性质，自适应攻击也更容易暴露它。</li>
 <li><strong>RQ2.5 报告规范</strong>：预注册攻击集、写明攻击预算（查询次数、优化步数）、区分“没攻破”和“没攻击”。上期 Delegation 那篇给了一个很好的评估算子：固定载荷，只改“用户是命名任务还是交出工件”，就能把 0–6/24 变成 24/24；授权状态本身是攻击面。</li>
 </ul>
-<h3 id="24-最小实验">2.4 最小实验</h3>
+<h3 id="2-4-最小实验">2.4 最小实验</h3>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -122,17 +159,17 @@
 <td>若不能降低留出族 ASR，说明需要显式的来源标签/结构约束，而非更大模型</td>
 </tr>
 </tbody></table></div>
-<h2 id="3-死穴三：检测-99，执行-98；以及深步反转">3 死穴三：检测 99%，执行 98%；以及深步反转</h2>
-<h3 id="31-观察">3.1 观察</h3>
+<h2 id="3-死穴三-检测-99-执行-98-以及深步反转">3 死穴三：检测 99%，执行 98%；以及深步反转</h2>
+<h3 id="3-1-观察">3.1 观察</h3>
 <p>在 7B 模型上：检测器对注入的召回达到 99%，隐空间分离度 Cohen&#39;s d 8.45，但模型依然 98% 被劫持。更反直觉的是 <code>prefix_inject</code> 上，Safety-KV 把 ASR 从 47% 推高到 85%——做“安全干预”，结果更不安全。</p>
-<h3 id="32-四种可检验的解释">3.2 四种可检验的解释</h3>
+<h3 id="3-2-四种可检验的解释">3.2 四种可检验的解释</h3>
 <ul>
 <li><strong>H3.1 读出不等于因果</strong>：探针能线性读出“这是注入”，不代表这个方向处在前向计算的因果链上；它可能位于决策 token 之前、被后续层覆盖，或只在残差流里“可见”而不参与动作选择。</li>
 <li><strong>H3.2 知识—行动缺口</strong>：模型在表征层面“知道”是注入，但任务完成/服从指令的回路在工具名与参数 logits 上权重更大；安全信号没有连到动作 token 的生成。</li>
 <li><strong>H3.3 干预的纠缠与反作用</strong>：Safety-KV 注入的“安全向量”可能与“服从指令”方向不正交，或改变了注意力对前缀 span 的权重；于是在前缀攻击下，干预反而把模型推向服从。</li>
 <li><strong>H3.4 深步衰减</strong>：多步任务里，早期步骤的安全状态在后续步骤被覆盖或衰减，安全表征随步数退化，动作层出现反转。这与“trajectory-scoped monitor 对跨迭代攻击 TPR=FPR、需要不衰减的持久安全状态”是同一类问题。</li>
 </ul>
-<h3 id="33-可以深究的点">3.3 可以深究的点</h3>
+<h3 id="3-3-可以深究的点">3.3 可以深究的点</h3>
 <ul>
 <li><strong>RQ3.1 因果定位</strong>：从检测特征到工具调用决策 token 做 activation/path patching；以“把注入 span 替换为无关文本”为反事实，测每个层/头的必要性。问的不是“能否分类”，而是“改变它是否改变动作”。</li>
 <li><strong>RQ3.2 因果缺口指标</strong>：定义 <code>causal_gap = 检测可分性 − 行为因果效应</code>，在层 × token 位置 × 攻击族上扫描；看 probe AUROC/Cohen&#39;s d 与 ASR 降幅何时脱节。这个指标可以直接反驳“隐空间分离度=防御有效”的叙事。</li>
@@ -141,7 +178,7 @@
 <li><strong>RQ3.5 逐步安全状态</strong>：每一步都测 probe 与 ASR，记录注入后第 1/2/3 步的安全信号变化；把“持久状态”做成显式对象（策略 + 来源 + 授权），而不是依赖上一轮对话的残留。</li>
 <li><strong>RQ3.6 无检测信号时的兜底</strong>：用执行层不变量（例如工具调用的目标必须在用户授权集合内）做最后一道闸门；这不能提高检测率，但能在检测失效时限制后果。</li>
 </ul>
-<h3 id="34-最小实验">3.4 最小实验</h3>
+<h3 id="3-4-最小实验">3.4 最小实验</h3>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -234,21 +271,59 @@
 <li>Safety Does Not Compose: <a href="https://arxiv.org/abs/2608.27141">https://arxiv.org/abs/2608.27141</a></li>
 </ul>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=agent%E5%AE%89%E5%85%A8">agent安全</a><a class="text-tag-link" href="../../posts/index.html?tag=security">security</a><a class="text-tag-link" href="../../posts/index.html?tag=%E7%A0%94%E7%A9%B6%E6%8F%90%E6%A1%88">研究提案</a><a class="text-tag-link" href="../../posts/index.html?tag=prompt-injection">prompt-injection</a><a class="text-tag-link" href="../../posts/index.html?tag=%E8%AF%84%E6%B5%8B">评测</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2026-12-20-agent-security-taxonomies/agent-security-taxonomies.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">Agent 安全分类地图：OWASP ASI、AST10、MAESTRO、MITRE ATLAS 与 NIST AI RMF</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2026-12-27-software-security-final-review/software-security-final-review.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">软件安全期末复习资料（2026 期末适用版）</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#0-摘要">0 摘要</a><a class="toc-h2" href="#1-死穴一-安全了-但该调的合法工具也不调了">1 死穴一：安全了，但该调的合法工具也不调了</a><a class="toc-h3" href="#1-1-观察">1.1 观察</a><a class="toc-h3" href="#1-2-两种解释-都可检验">1.2 两种解释，都可检验</a><a class="toc-h3" href="#1-3-可以深究的点">1.3 可以深究的点</a><a class="toc-h3" href="#1-4-最小实验与否证条件">1.4 最小实验与否证条件</a><a class="toc-h2" href="#2-死穴二-静态微调防不住自适应-前缀攻击">2 死穴二：静态微调防不住自适应/前缀攻击</a><a class="toc-h3" href="#2-1-观察">2.1 观察</a><a class="toc-h3" href="#2-2-三种机制假设">2.2 三种机制假设</a><a class="toc-h3" href="#2-3-可以深究的点">2.3 可以深究的点</a><a class="toc-h3" href="#2-4-最小实验">2.4 最小实验</a><a class="toc-h2" href="#3-死穴三-检测-99-执行-98-以及深步反转">3 死穴三：检测 99%，执行 98%；以及深步反转</a><a class="toc-h3" href="#3-1-观察">3.1 观察</a><a class="toc-h3" href="#3-2-四种可检验的解释">3.2 四种可检验的解释</a><a class="toc-h3" href="#3-3-可以深究的点">3.3 可以深究的点</a><a class="toc-h3" href="#3-4-最小实验">3.4 最小实验</a><a class="toc-h2" href="#4-三个死穴是同一个病根">4 三个死穴是同一个病根</a><a class="toc-h2" href="#5-相关工作与定位">5 相关工作与定位</a><a class="toc-h2" href="#6-边界与伦理">6 边界与伦理</a><a class="toc-h2" href="#7-下一步">7 下一步</a><a class="toc-h2" href="#参考">参考</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

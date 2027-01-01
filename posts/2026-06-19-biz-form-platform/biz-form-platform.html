@@ -1,42 +1,79 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="这是一个 B 端企业入驻管理的 Demo 项目——核心场景是：企业方提交入驻申请表单（商户信息/房源/商品/报表），运营方根据地理位置批量聚合处理，并统计提交成功率。">
   <title>B端企业入驻订单聚合系统：从设计到优化的完整复盘 | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2026-06-19</p>
-        <h1>B端企业入驻订单聚合系统：从设计到优化的完整复盘</h1>
-        <div class="post-meta">
-          <span>2026-06-19</span>
-          <span class="tag">fullstack</span><span class="tag">系统设计</span><span class="tag">FastAPI</span><span class="tag">PostgreSQL</span><span class="tag">React</span><span class="tag">性能优化</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <h2 id="项目背景">项目背景</h2>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2026">2026</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">B端企业入驻订单聚合系统：从设计到优化的完整复盘</h1>
+          <div class="article-meta"><time datetime="2026-06-19">2026-06-19</time><span class="dot" aria-hidden="true">·</span><span>约 7 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=fullstack">fullstack</a><a class="text-tag-link" href="../../posts/index.html?tag=%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1">系统设计</a><a class="text-tag-link" href="../../posts/index.html?tag=FastAPI">FastAPI</a><a class="text-tag-link" href="../../posts/index.html?tag=PostgreSQL">PostgreSQL</a><a class="text-tag-link" href="../../posts/index.html?tag=React">React</a><a class="text-tag-link" href="../../posts/index.html?tag=%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96">性能优化</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（22）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#项目背景">项目背景</a><a class="toc-h2" href="#一-设计出发点-先理解矛盾">一、设计出发点：先理解矛盾</a><a class="toc-h2" href="#二-关键设计决策">二、关键设计决策</a><a class="toc-h3" href="#1-为什么选地理聚合作为核心能力">1. 为什么选地理聚合作为核心能力？</a><a class="toc-h3" href="#2-四类表单为什么不各自独立路由">2. 四类表单为什么不各自独立路由？</a><a class="toc-h3" href="#3-fastapi-而非-flask-的选择">3. FastAPI 而非 Flask 的选择</a><a class="toc-h3" href="#4-成功率统计-为什么单独建一张表">4. 成功率统计：为什么单独建一张表？</a><a class="toc-h3" href="#5-前端缓存策略-为什么手写-lru-而不是用-react-query">5. 前端缓存策略：为什么手写 LRU 而不是用 React Query？</a><a class="toc-h2" href="#三-遇到的真实-bug-按严重程度排序">三、遇到的真实 Bug（按严重程度排序）</a><a class="toc-h3" href="#bug-1-sqlalchemy-笛卡尔积-最严重">Bug 1: SQLAlchemy 笛卡尔积（最严重）</a><a class="toc-h3" href="#bug-2-typescript-没拦住的-usestate-bug">Bug 2: TypeScript 没拦住的 useState bug</a><a class="toc-h3" href="#bug-3-postgresql-raw-sql-参数类型推断">Bug 3: PostgreSQL raw SQL 参数类型推断</a><a class="toc-h3" href="#bug-4-reload-残留进程管理">Bug 4: --reload 残留进程管理</a><a class="toc-h2" href="#四-性能优化总结">四、性能优化总结</a><a class="toc-h2" href="#五-修复过程中的关键决策">五、修复过程中的关键决策</a><a class="toc-h3" href="#为什么还是手写了-dbscan-而非用-scikit-learn">为什么还是手写了 DBSCAN 而非用 scikit-learn？</a><a class="toc-h3" href="#react-window-v2-迁移踩的坑">react-window v2 迁移踩的坑</a><a class="toc-h2" href="#六-项目地址">六、项目地址</a><a class="toc-h2" href="#七-测试体系-41-个测试-3-层">七、测试体系：41 个测试 / 3 层</a><a class="toc-h3" href="#后端-pytest-27-个">后端 — pytest（27 个）</a><a class="toc-h3" href="#前端-vitest-14-个">前端 — vitest（14 个）</a><a class="toc-h3" href="#运行">运行</a></div>
+        </details>
+
+        <article class="prose">
+<h2 id="项目背景">项目背景</h2>
 <p>这是一个 B 端企业入驻管理的 Demo 项目——核心场景是：<strong>企业方提交入驻申请表单（商户信息/房源/商品/报表），运营方根据地理位置批量聚合处理，并统计提交成功率</strong>。</p>
 <p>项目的诉求很清晰：不追求华丽的 UI/UX，而是<strong>保障数据准确性 + 处理效率</strong>，这是 B 端系统和 C 端产品最本质的差异。</p>
 <!--more-->
 
-<h2 id="一、设计出发点：先理解矛盾">一、设计出发点：先理解矛盾</h2>
+<h2 id="一-设计出发点-先理解矛盾">一、设计出发点：先理解矛盾</h2>
 <p>拿到需求后，我花时间思考的不是「怎么做」，而是 <strong>「这个系统的本质矛盾是什么」</strong>。</p>
 <p>10w+ 表单数据的核心矛盾是：</p>
 <blockquote>
@@ -49,8 +86,8 @@
 <li>出错了难排查 → 必须埋点 + 统计</li>
 </ul>
 <p>所以所有的设计决策都围绕一个主线：<strong>「一个运营人员在 10w+ 数据面前最需要什么」</strong>。</p>
-<h2 id="二、关键设计决策">二、关键设计决策</h2>
-<h3 id="1-为什么选地理聚合作为核心能力？">1. 为什么选地理聚合作为核心能力？</h3>
+<h2 id="二-关键设计决策">二、关键设计决策</h2>
+<h3 id="1-为什么选地理聚合作为核心能力">1. 为什么选地理聚合作为核心能力？</h3>
 <p>企业入驻天然带地理属性——商户地址、房源位置、服务覆盖范围。<strong>地理是 B 端数据最有业务价值的聚合维度</strong>，远优于按时间或按分类聚合：</p>
 <ul>
 <li>同一商圈的商户可以统一处理、统一派单</li>
@@ -62,7 +99,7 @@
 阶段2: 每个桶内做距离计算（&lt;500m 视为同一簇） → O(n/m) 细聚类
 </code></pre>
 <p>Geohash 把 O(n²) 的全表聚类问题先降维到 O(n) 的子问题，这是 10w+ 数据量下的必要优化，不只是锦上添花。</p>
-<h3 id="2-四类表单为什么不各自独立路由？">2. 四类表单为什么不各自独立路由？</h3>
+<h3 id="2-四类表单为什么不各自独立路由">2. 四类表单为什么不各自独立路由？</h3>
 <p>题目给了「商户信息/房源/商品/报表」四类表单。如果做四个独立 CRUD 路由，代码会大量重复（每个都写一遍分页、排序、过滤），而且扩展性差——加一个新表单类型就要加整套路由。</p>
 <p>所以我用了 <strong>单路由多模型</strong> 的设计：</p>
 <pre><code class="hljs language-python"><span class="hljs-comment"># 同一个 /api/v1/forms/{form_type} 路径</span>
@@ -88,7 +125,7 @@ MODEL_MAP = {
 <li><strong>Async ORM</strong>：SQLAlchemy 2.0 async session 可以在同一个事件循环里处理 DB 查询和 WebSocket 推送，不需要开额外的线程池</li>
 <li><strong>Pydantic 集成</strong>：FastAPI + Pydantic v2 的验证层对表单数据的强校验场景特别契合——B 端每个字段都不能错</li>
 </ul>
-<h3 id="4-成功率统计：为什么单独建一张表？">4. 成功率统计：为什么单独建一张表？</h3>
+<h3 id="4-成功率统计-为什么单独建一张表">4. 成功率统计：为什么单独建一张表？</h3>
 <p>这个问题看起来很简单，但值得多想一步：<strong>为什么不用表单自身的 status 字段来算成功率？</strong></p>
 <p>因为表单的 <code>status</code> 是「当前状态」（draft/submitted/approved/rejected），不代表「提交这个动作是否成功」。提交动作可能成功但后续审核驳回——这被算作「成功提交」但「审核未通过」，是完全不同的两个维度。</p>
 <p>所以我单独建了 <code>submission_logs</code> 表，记录的是 <strong>事件</strong> 而非 <strong>状态</strong>：</p>
@@ -101,7 +138,7 @@ MODEL_MAP = {
   <span class="hljs-operator">-</span> batch_id     # 关联批处理批次
 </code></pre>
 <p>这样就能回答一个关键的运营问题：<strong>「高峰期提交成功率有没有下降？」</strong> 如果某个小时成功率骤降，那就是后端需要扩容的信号。</p>
-<h3 id="5-前端缓存策略：为什么手写-lru-而不是用-react-query？">5. 前端缓存策略：为什么手写 LRU 而不是用 React Query？</h3>
+<h3 id="5-前端缓存策略-为什么手写-lru-而不是用-react-query">5. 前端缓存策略：为什么手写 LRU 而不是用 React Query？</h3>
 <p>React Query 确实装了，但我在表单列表页选择了手写一个 <code>Map&lt;string, CacheEntry&gt;</code> 做 LRU 缓存，原因：</p>
 <ul>
 <li><strong>四维缓存 key</strong>：分页缓存需要 <code>{form_type} : {page} : {keyword} : {status}</code> 组合，React Query 的 queryKey 管理起来非常别扭</li>
@@ -118,8 +155,8 @@ formCache.<span class="hljs-title function_">set</span>(cacheKey, { data, total 
 }
 </code></pre>
 <p>这不意味着 React Query 不好——统计页面（analytics）只用拉一次数据，确实更适合用 React Query。</p>
-<h2 id="三、遇到的真实-bug（按严重程度排序）">三、遇到的真实 Bug（按严重程度排序）</h2>
-<h3 id="bug-1-sqlalchemy-笛卡尔积（最严重）">Bug 1: SQLAlchemy 笛卡尔积（最严重）</h3>
+<h2 id="三-遇到的真实-bug-按严重程度排序">三、遇到的真实 Bug（按严重程度排序）</h2>
+<h3 id="bug-1-sqlalchemy-笛卡尔积-最严重">Bug 1: SQLAlchemy 笛卡尔积（最严重）</h3>
 <p>这是调试时间最长的 bug。我最初写了一个看似合理的聚合查询：</p>
 <pre><code class="hljs language-python">base = select(SubmissionLog).where(
     SubmissionLog.created_at.between(start, end),
@@ -156,9 +193,9 @@ submission_logs     <span class="hljs-comment">-- ← 注意这里！</span>
 <p>当 <code>form_type</code> 传 <code>None</code> 时，PostgreSQL 无法推断 <code>$3</code> 的类型——是 text 还是 varchar？加 <code>::VARCHAR</code> 显式转换解决：</p>
 <pre><code class="hljs language-sql"><span class="hljs-keyword">AND</span> (:ft::<span class="hljs-type">VARCHAR</span> <span class="hljs-keyword">IS</span> <span class="hljs-keyword">NULL</span> <span class="hljs-keyword">OR</span> form_type <span class="hljs-operator">=</span> :ft)
 </code></pre>
-<h3 id="bug-4---reload-残留进程管理">Bug 4: <code>--reload</code> 残留进程管理</h3>
+<h3 id="bug-4-reload-残留进程管理">Bug 4: <code>--reload</code> 残留进程管理</h3>
 <p><code>uvicorn --reload</code> 在代码变更时自动重启，但如果 kill 了父 shell，子进程（pid 不同）可能还占着端口。用 <code>ss -tlnp | grep 8000</code> 找到实际的 pid 再 kill 才是可靠的清理方式。</p>
-<h2 id="四、性能优化总结">四、性能优化总结</h2>
+<h2 id="四-性能优化总结">四、性能优化总结</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -211,8 +248,8 @@ submission_logs     <span class="hljs-comment">-- ← 注意这里！</span>
 <td align="left">后端序列化全字段 + 前端 COLUMNS 定义</td>
 </tr>
 </tbody></table></div>
-<h2 id="五、修复过程中的关键决策">五、修复过程中的关键决策</h2>
-<h3 id="为什么还是手写了-dbscan-而非用-scikit-learn？">为什么还是手写了 DBSCAN 而非用 scikit-learn？</h3>
+<h2 id="五-修复过程中的关键决策">五、修复过程中的关键决策</h2>
+<h3 id="为什么还是手写了-dbscan-而非用-scikit-learn">为什么还是手写了 DBSCAN 而非用 scikit-learn？</h3>
 <p>最初计划引入 scikit-learn 的 DBSCAN，但最终选择手写 Haversine + 连通分量，原因是：</p>
 <ol>
 <li><strong>地球曲面距离</strong> — scikit-learn 的 DBSCAN 用欧几里得距离，对经纬度坐标需要先投影（墨卡托/UTM），而南京范围 1°×1° 的投影误差可达 100m+</li>
@@ -230,7 +267,7 @@ submission_logs     <span class="hljs-comment">-- ← 注意这里！</span>
 <li><code>height</code>/<code>width</code> 改为 CSS <code>style</code> prop</li>
 </ul>
 <p>这些变更在 v2 的文档里没有 migration guide，是一点点翻类型定义文件试出来的。</p>
-<h2 id="六、项目地址">六、项目地址</h2>
+<h2 id="六-项目地址">六、项目地址</h2>
 <p>全部代码开源在 GitHub：**<a href="https://github.com/freezetheflame/B-demo">github.com/freezetheflame/B-demo</a>**</p>
 <p>技术栈：</p>
 <ul>
@@ -239,9 +276,9 @@ submission_logs     <span class="hljs-comment">-- ← 注意这里！</span>
 <li><strong>Infra</strong>: Docker Compose</li>
 <li><strong>GIS</strong>: Geohash + PostGIS GIST Index</li>
 </ul>
-<h2 id="七、测试体系：41-个测试--3-层">七、测试体系：41 个测试 / 3 层</h2>
+<h2 id="七-测试体系-41-个测试-3-层">七、测试体系：41 个测试 / 3 层</h2>
 <p>Demo 项目容易被质疑「能不能跑」，所以补了一套分层测试。核心思路：<strong>纯函数优先、API 次之、前端工具函数兜底</strong>。</p>
-<h3 id="后端--pytest（27-个）">后端 — pytest（27 个）</h3>
+<h3 id="后端-pytest-27-个">后端 — pytest（27 个）</h3>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -284,7 +321,7 @@ submission_logs     <span class="hljs-comment">-- ← 注意这里！</span>
     <span class="hljs-keyword">assert</span> <span class="hljs-built_in">len</span>(clusters) == <span class="hljs-number">1</span>  <span class="hljs-comment"># 链式连通</span>
 </code></pre>
 <p>纯函数测试的好处：不需要数据库、不需要网络，秒级跑完 17 个——反馈回路极短。</p>
-<h3 id="前端--vitest（14-个）">前端 — vitest（14 个）</h3>
+<h3 id="前端-vitest-14-个">前端 — vitest（14 个）</h3>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -319,21 +356,59 @@ submission_logs     <span class="hljs-comment">-- ← 注意这里！</span>
 </code></pre>
 <p>欢迎讨论任何细节。</p>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=fullstack">fullstack</a><a class="text-tag-link" href="../../posts/index.html?tag=%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1">系统设计</a><a class="text-tag-link" href="../../posts/index.html?tag=FastAPI">FastAPI</a><a class="text-tag-link" href="../../posts/index.html?tag=PostgreSQL">PostgreSQL</a><a class="text-tag-link" href="../../posts/index.html?tag=React">React</a><a class="text-tag-link" href="../../posts/index.html?tag=%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96">性能优化</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2026-06-19-geohash-explained/geohash-explained.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">Geohash 原理与实践：从 B 端地理聚合看空间编码</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2026-06-24-llm-eval-column/llm-eval-column-1.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">LLM 评估体系专栏 #1：从「凭感觉」到自动化 Eval 管道</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#项目背景">项目背景</a><a class="toc-h2" href="#一-设计出发点-先理解矛盾">一、设计出发点：先理解矛盾</a><a class="toc-h2" href="#二-关键设计决策">二、关键设计决策</a><a class="toc-h3" href="#1-为什么选地理聚合作为核心能力">1. 为什么选地理聚合作为核心能力？</a><a class="toc-h3" href="#2-四类表单为什么不各自独立路由">2. 四类表单为什么不各自独立路由？</a><a class="toc-h3" href="#3-fastapi-而非-flask-的选择">3. FastAPI 而非 Flask 的选择</a><a class="toc-h3" href="#4-成功率统计-为什么单独建一张表">4. 成功率统计：为什么单独建一张表？</a><a class="toc-h3" href="#5-前端缓存策略-为什么手写-lru-而不是用-react-query">5. 前端缓存策略：为什么手写 LRU 而不是用 React Query？</a><a class="toc-h2" href="#三-遇到的真实-bug-按严重程度排序">三、遇到的真实 Bug（按严重程度排序）</a><a class="toc-h3" href="#bug-1-sqlalchemy-笛卡尔积-最严重">Bug 1: SQLAlchemy 笛卡尔积（最严重）</a><a class="toc-h3" href="#bug-2-typescript-没拦住的-usestate-bug">Bug 2: TypeScript 没拦住的 useState bug</a><a class="toc-h3" href="#bug-3-postgresql-raw-sql-参数类型推断">Bug 3: PostgreSQL raw SQL 参数类型推断</a><a class="toc-h3" href="#bug-4-reload-残留进程管理">Bug 4: --reload 残留进程管理</a><a class="toc-h2" href="#四-性能优化总结">四、性能优化总结</a><a class="toc-h2" href="#五-修复过程中的关键决策">五、修复过程中的关键决策</a><a class="toc-h3" href="#为什么还是手写了-dbscan-而非用-scikit-learn">为什么还是手写了 DBSCAN 而非用 scikit-learn？</a><a class="toc-h3" href="#react-window-v2-迁移踩的坑">react-window v2 迁移踩的坑</a><a class="toc-h2" href="#六-项目地址">六、项目地址</a><a class="toc-h2" href="#七-测试体系-41-个测试-3-层">七、测试体系：41 个测试 / 3 层</a><a class="toc-h3" href="#后端-pytest-27-个">后端 — pytest（27 个）</a><a class="toc-h3" href="#前端-vitest-14-个">前端 — vitest（14 个）</a><a class="toc-h3" href="#运行">运行</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

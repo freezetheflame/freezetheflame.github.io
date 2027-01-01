@@ -1,44 +1,80 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="当 DeepSeek-V4 的推理集群每天消耗数千张 H100 时，每一个 kernel 的 1% 加速都在转化为数十万美元的成本节省。这不再是学院派的性能调优游戏——算子优化已经成为大模型时代的&quot;芯片级&quot;竞争力。">
   <title>AI算子科研前沿：2025-2026年最热的6大研究方向 | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2026-06-29</p>
-        <h1>AI算子科研前沿：2025-2026年最热的6大研究方向</h1>
-        <div class="post-meta">
-          <span>2026-06-29</span>
-          <span class="tag">算子研究</span><span class="tag">Kernel生成</span><span class="tag">LLM4Code</span><span class="tag">稀疏计算</span><span class="tag">量化</span><span class="tag">AI编译</span><span class="tag">科研前沿</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <blockquote>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2026">2026</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">AI算子科研前沿：2025-2026年最热的6大研究方向</h1>
+          <div class="article-meta"><time datetime="2026-06-29">2026-06-29</time><span class="dot" aria-hidden="true">·</span><span>约 16 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=%E7%AE%97%E5%AD%90%E7%A0%94%E7%A9%B6">算子研究</a><a class="text-tag-link" href="../../posts/index.html?tag=Kernel%E7%94%9F%E6%88%90">Kernel生成</a><a class="text-tag-link" href="../../posts/index.html?tag=LLM4Code">LLM4Code</a><a class="text-tag-link" href="../../posts/index.html?tag=%E7%A8%80%E7%96%8F%E8%AE%A1%E7%AE%97">稀疏计算</a><a class="text-tag-link" href="../../posts/index.html?tag=%E9%87%8F%E5%8C%96">量化</a><a class="text-tag-link" href="../../posts/index.html?tag=AI%E7%BC%96%E8%AF%91">AI编译</a><a class="text-tag-link" href="../../posts/index.html?tag=%E7%A7%91%E7%A0%94%E5%89%8D%E6%B2%BF">科研前沿</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（9）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#开篇-为什么算子研究正在爆发">🌍 开篇：为什么算子研究正在爆发</a><a class="toc-h2" href="#1-llm驱动的kernel自动生成-最热赛道">1. 🤖 LLM驱动的Kernel自动生成（最热赛道）</a><a class="toc-h2" href="#2-高级算子融合-从手动到编译器自动">2. 🔄 高级算子融合：从手动到编译器自动</a><a class="toc-h2" href="#3-稀疏计算算子-从结构化到非结构化">3. 🧊 稀疏计算算子：从结构化到非结构化</a><a class="toc-h2" href="#4-长上下文attention算子演进">4. ⚡ 长上下文Attention算子演进</a><a class="toc-h2" href="#5-极致低比特量化算子">5. 🔢 极致低比特量化算子</a><a class="toc-h2" href="#6-多硬件算子可移植性">6. 🌐 多硬件算子可移植性</a><a class="toc-h2" href="#7-结语与展望">7. 🚀 结语与展望</a><a class="toc-h2" href="#参考文献">参考文献</a></div>
+        </details>
+
+        <article class="prose">
+<blockquote>
 <p>本文面向 AI Infra 从业者，覆盖 2025–2026 年算子（Operator/Kernel）领域最前沿的 6 个研究方向。目标读者：有 CUDA/Triton 基础、想系统了解算子领域科研热点的工程师和研究者。</p>
 </blockquote>
 <p>当 DeepSeek-V4 的推理集群每天消耗数千张 H100 时，每一个 kernel 的 1% 加速都在转化为数十万美元的成本节省。这不再是学院派的性能调优游戏——算子优化已经成为大模型时代的&quot;芯片级&quot;竞争力。与此同时，LLM 正在从被优化的对象变成优化者本身，用 RL 生成 CUDA kernel 的论文从 2024 年的零星几篇井喷到 2026 年的数十篇。这场范式转变正在重塑 AI Infra 的底层逻辑。</p>
 <!--more-->
 
-<hr>
-<h2 id="🌍-开篇：为什么算子研究正在爆发">🌍 开篇：为什么算子研究正在爆发</h2>
+<h2 id="开篇-为什么算子研究正在爆发">🌍 开篇：为什么算子研究正在爆发</h2>
 <h3 id="llm推理成本驱动的kernel优化需求">LLM推理成本驱动的kernel优化需求</h3>
 <p>过去两年，AI Infra 最显著的变化是：**算子的性能瓶颈从&quot;计算&quot;转向了&quot;内存&quot;**。随着 FlashAttention 解决了 attention 的 IO 问题、Tensor Core 将 GEMM 推向接近理论峰值，新的瓶颈——非连续内存访问、reduction 依赖、长序列的 KV cache 管理——正在成为微架构级别的硬骨头。每一个新的 LLM 架构（MLA、MoE、Mamba）都在创造新的算子需求，而手写这些 kernel 的速度远跟不上模型迭代的速度。</p>
 <h3 id="从手写kernel到llm生成kernel的范式转变">从手写kernel到LLM生成kernel的范式转变</h3>
@@ -85,11 +121,10 @@
 </tr>
 </tbody></table></div>
 <p>这些方向交汇之处，正是下一代 AI Infra 的基座。</p>
-<hr>
-<h2 id="1-🤖-llm驱动的kernel自动生成（最热赛道）">1. 🤖 LLM驱动的Kernel自动生成（最热赛道）</h2>
+<h2 id="1-llm驱动的kernel自动生成-最热赛道">1. 🤖 LLM驱动的Kernel自动生成（最热赛道）</h2>
 <h3 id="核心问题">核心问题</h3>
 <p>在 GPU 上编写高性能 CUDA/Triton kernel 需要深厚的硬件知识——内存合并访问、shared memory tiling、warp-level 同步、指令排布……这些技能即使在资深工程师中也是稀缺资源。核心问题是：<strong>能否让 LLM 学会写高效的 GPU kernel，甚至超越人类专家？</strong></p>
-<h3 id="背景：kernelbench的诞生">背景：KernelBench的诞生</h3>
+<h3 id="背景-kernelbench的诞生">背景：KernelBench的诞生</h3>
 <p>KernelBench [Ouyang et al., 2025] 的发布是这个领域的&quot;ImageNet 时刻&quot;。它提供了标准化的训练/评测基准：给定一个 PyTorch reference 实现，模型需要生成 CUDA kernel，以正确率和相对于 PyTorch Eager 的 speedup 作为评价指标。Level-1（单算子）、Level-2（算子序列）、Level-3（复杂融合）三个难度梯度，让所有方法有了公平的擂台。</p>
 <h3 id="代表性论文">代表性论文</h3>
 <h4 id="kevin-multi-turn-rl-for-generating-cuda-kernels-baronio-et-al-iclr-2026">Kevin: Multi-Turn RL for Generating CUDA Kernels [Baronio et al., ICLR 2026]</h4>
@@ -100,7 +135,7 @@
 <li><strong>串行 &gt; 并行</strong>的 scaling 发现：在固定推理预算下，串行 refinement 比并行采样更有效</li>
 </ul>
 <p>结果：基于 QwQ-32B，正确率从 56% 提升到 **82%**，speedup 从 0.53x 提升到 <strong>1.10x</strong>（相对 PyTorch Eager），超越 o4-mini（0.78x）。</p>
-<h4 id="cuda-agent-large-scale-agentic-rl-dai-et-al-bytedancetsinghua-2026">CUDA Agent: Large-Scale Agentic RL [Dai et al., ByteDance/Tsinghua, 2026]</h4>
+<h4 id="cuda-agent-large-scale-agentic-rl-dai-et-al-bytedance-tsinghua-2026">CUDA Agent: Large-Scale Agentic RL [Dai et al., ByteDance/Tsinghua, 2026]</h4>
 <p>如果说 Kevin 展示了 multi-turn RL 的可行性，CUDA Agent 则是把这条路推到极致。它的三个核心组件：</p>
 <ol>
 <li><strong>CUDA-Agent-Ops-6K 数据集</strong>: 6,000 个合成算子任务，通过组合式融合 pipeline 自动生成多算子复合任务（最多 5 个 operator 类堆叠在一个 layer 中）</li>
@@ -114,7 +149,7 @@
 <h4 id="k-search-co-evolving-intrinsic-world-model-cao-et-al-uc-berkeley-2026">K-Search: Co-Evolving Intrinsic World Model [Cao et al., UC Berkeley, 2026]</h4>
 <p>Berkeley Sky Lab 的 K-Search 提出了不同的视角：与其用 RL 训一个&quot;会写 kernel 的模型&quot;，不如用 LLM 构建一个<strong>搜索世界模型</strong>。核心创新是 <strong>co-evolving world model</strong>——一个维护 kernel bottleneck 假设、设计替代方案和优化策略的结构化搜索树，显式地将高层算法规划与底层代码实现解耦。</p>
 <p>结果不追求 KernelBench SOTA，而是在 FlashInfer 的复杂 kernel（GQA、MLA、MoE）上达到平均 <strong>2.10x</strong> 加速，MoE kernel 最高 <strong>14.3x</strong>。在 GPUMode TriMul 任务上，H100 上达到 1030µs，超越人类专家解决方案。</p>
-<h4 id="autotriton-li-et-al-tsinghuaopenbmb-2025">AutoTriton [Li et al., Tsinghua/OpenBMB, 2025]</h4>
+<h4 id="autotriton-li-et-al-tsinghua-openbmb-2025">AutoTriton [Li et al., Tsinghua/OpenBMB, 2025]</h4>
 <p>以上工作都专注于 CUDA，而 AutoTriton 是第一篇将 RL 应用到 <strong>Triton kernel</strong> 生成的工作。基于 Seed-Coder-8B-Reasoning，通过 SFT + GRPO 两阶段训练。一个有趣的设计是双轨 reward：rule-based reward（语法检查 + 参数类型）和 execution-based reward（运行正确性 + 性能）。在 KernalBench 和 TritonBench 上达到与 Claude-4-Sonnet 和 DeepSeek-R1-0528 可比的效果。</p>
 <h3 id="综合对比">综合对比</h3>
 <div class="table-wrap"><table>
@@ -168,8 +203,7 @@
 <li><strong>多硬件支持</strong>: Kevin 和 CUDA Agent 都只产出 NVIDIA CUDA kernel，无法自动迁移到 AMD/Huawei</li>
 <li><strong>安全与验证</strong>: LLM 可能产生 silent correctness bug（数值误差在 tolerance 内但存在边界问题），如何验证生成的 kernel 在全输入空间上正确？</li>
 </ol>
-<hr>
-<h2 id="2-🔄-高级算子融合：从手动到编译器自动">2. 🔄 高级算子融合：从手动到编译器自动</h2>
+<h2 id="2-高级算子融合-从手动到编译器自动">2. 🔄 高级算子融合：从手动到编译器自动</h2>
 <h3 id="核心问题-1">核心问题</h3>
 <p>传统算子融合（GEMM + Bias + ReLU）已成标配，所有编译器都能做。但真正的挑战在于<strong>含有 reduction 依赖的复杂算子融合</strong>——比如 attention 中的 softmax 依赖 row-wise sum，这使得两个 GEMM 不能简单 fuse 在一起。核心问题：<strong>能否自动生成 FlashAttention 级别的 fused kernel？</strong></p>
 <h3 id="代表性论文-1">代表性论文</h3>
@@ -236,11 +270,10 @@
 <li><strong>动态 shape</strong>: 如果输入维度在运行时变化，fusion plan 需要在线调整，这是编译器目前最头疼的问题</li>
 <li><strong>代数校正的自动化</strong>: Neptune 的校正表达式是手工推导的，能否让编译器自动发现这些校正模式？</li>
 </ol>
-<hr>
-<h2 id="3-🧊-稀疏计算算子：从结构化到非结构化">3. 🧊 稀疏计算算子：从结构化到非结构化</h2>
+<h2 id="3-稀疏计算算子-从结构化到非结构化">3. 🧊 稀疏计算算子：从结构化到非结构化</h2>
 <h3 id="核心问题-2">核心问题</h3>
 <p>LLM 中存在大量冗余——权重可以被剪枝、激活值可以稀疏、attention 可以只关注部分 token。问题是如何在 GPU 有限的稀疏硬件支持下，把这些冗余转化为真实的加速？</p>
-<h3 id="24结构化稀疏：硬件基础">2:4结构化稀疏：硬件基础</h3>
+<h3 id="2-4结构化稀疏-硬件基础">2:4结构化稀疏：硬件基础</h3>
 <p>NVIDIA 从 Ampere (A100) 开始支持 <strong>2:4 structured sparsity</strong>：在每组 4 个元素中只保留 2 个非零值，Tensor Core 可以在硬件层面跳过零值计算，理论上实现 <strong>2x 加速</strong>。但实际加速往往只有 1.2-1.3x，原因是：</p>
 <ul>
 <li>稀疏格式转换需要预处理</li>
@@ -248,14 +281,14 @@
 <li>只有权重稀疏，激活密度仍然是 100%</li>
 </ul>
 <h3 id="代表性进展">代表性进展</h3>
-<h4 id="24-activation-sparsity-haziza-et-al-meta-2025">2:4 Activation Sparsity [Haziza et al., Meta, 2025]</h4>
+<h4 id="2-4-activation-sparsity-haziza-et-al-meta-2025">2:4 Activation Sparsity [Haziza et al., Meta, 2025]</h4>
 <p>这篇来自 Meta 的工作将一个看似无关的发现变成了实用的加速技术：<strong>Squared-ReLU 激活函数（ReLU²）天然产生 2:4 稀疏模式</strong>——约 50% 的激活值恰好为 0。这完美匹配 NVIDIA 的 2:4 硬件稀疏支持。</p>
 <p>方法：使用 ReLU² 替代 GELU/SiLU（需要少量 fine-tune），激活值自动呈现 2:4 稀疏 → 直接使用 cuSPARSELt 加速 FFN 的前向和反向传播。</p>
 <p>结果：FFN 加速 <strong>1.3x</strong>，<strong>无损精度</strong>。与 FP8 量化兼容，可以叠加使用。</p>
 <blockquote>
 <p>💡 <strong>个人评论</strong>：这篇论文的意义不在于 1.3x 加速本身，而在于它展示了&quot;算法-硬件 co-design&quot;的极致——选择激活函数不仅影响精度，还影响硬件的利用率。ReLU² 让稀疏成为自然结果，而不是事后修剪。这是&quot;稀疏即免费&quot;的典型案例。</p>
 </blockquote>
-<h4 id="vnm-sparsity-zhao-et-al-iclr-2025">V:N:M Sparsity [Zhao et al., ICLR 2025]</h4>
+<h4 id="v-n-m-sparsity-zhao-et-al-iclr-2025">V:N:M Sparsity [Zhao et al., ICLR 2025]</h4>
 <p>2:4 的最大限制是稀疏比例固定为 50%。V:N:M sparsity 突破了这一点：将权重矩阵划分为 V×M 的块，在每个块内剪枝 (M-4) 列，剩余列应用 2:4。这使得稀疏比例可以从 50% 灵活调整到更高。</p>
 <p>结果：DeiT-base 在 64:2:8 稀疏率（75% 稀疏）下几乎无损（&lt;0.3% 精度损失），speedup <strong>1.7x</strong>，远超 2:4 的 1.15x。</p>
 <h4 id="insum-sparse-gpu-kernels-with-indirect-einsums-won-et-al-mit-asplos-2026">Insum: Sparse GPU Kernels with Indirect Einsums [Won et al., MIT, ASPLOS 2026]</h4>
@@ -269,11 +302,10 @@
 <li><strong>硬件支持受限</strong>: NVIDIA 只支持 2:4，AMD/Intel 完全没有硬件稀疏支持。V:N:M 虽然灵活，但没有硬件 native 支持，需要通过软件模拟</li>
 <li><strong>训练-推理 gap</strong>: 训练时大部分方法不支持稀疏（反向传播需要完整梯度），导致训练/推理的稀疏策略不一致</li>
 </ol>
-<hr>
-<h2 id="4-⚡-长上下文attention算子演进">4. ⚡ 长上下文Attention算子演进</h2>
+<h2 id="4-长上下文attention算子演进">4. ⚡ 长上下文Attention算子演进</h2>
 <h3 id="核心问题-3">核心问题</h3>
 <p>Transformer 的计算复杂度是 O(N²·d)，当序列长度 N 从 4K 扩展到 128K、1M、甚至无限时，attention 从计算瓶颈变成了<strong>内存瓶颈</strong>——显存中存不下完整的 attention 矩阵。核心问题是：<strong>如何在保持精度的前提下，让 attention 算子支持无限长的上下文？</strong></p>
-<h3 id="flashattention系列：从io-aware到微架构适配">FlashAttention系列：从IO-aware到微架构适配</h3>
+<h3 id="flashattention系列-从io-aware到微架构适配">FlashAttention系列：从IO-aware到微架构适配</h3>
 <p>FlashAttention 系列的演进本身就浓缩了算子优化的全部智慧：</p>
 <div class="table-wrap"><table>
 <thead>
@@ -327,9 +359,9 @@
 <li><strong>TMEM 利用</strong>: Blackwell 的 Tensor Memory (256 KB/SM) 允许 MMA 异步写入，大幅降低 register pressure</li>
 <li><strong>CuTe-DSL 用 Python 写 kernel</strong>: 编译时间从 45-55 秒降到 <strong>1.4-2.5 秒</strong></li>
 </ul>
-<h3 id="vllm-pageattention：非连续kv-cache的算子设计">vLLM PageAttention：非连续KV cache的算子设计</h3>
+<h3 id="vllm-pageattention-非连续kv-cache的算子设计">vLLM PageAttention：非连续KV cache的算子设计</h3>
 <p>PageAttention [Kwon et al., 2023] 不是 attention 算法本身的创新，而是<strong>显存管理层面的算子设计革命</strong>。它将 KV cache 分页管理，解决了 LLM serving 中 key 的显存碎片和浪费问题。非连续的 KV cache 需要专门的 attention kernel 来处理（按 page 索引访问），这催生了一系列非连续 memory access pattern 优化的 kernel 设计。</p>
-<h3 id="mla：deepseek的kv压缩">MLA：DeepSeek的KV压缩</h3>
+<h3 id="mla-deepseek的kv压缩">MLA：DeepSeek的KV压缩</h3>
 <p>Multi-head Latent Attention (MLA) [DeepSeek, 2024] 的核心是 <strong>KV 压缩 + Matrix Absorption</strong>：</p>
 <ul>
 <li>将 KV 投影到低维 latent space（压缩率 4-8x）</li>
@@ -421,17 +453,16 @@
 <li><strong>FlashAttention on non-NVIDIA</strong>: FA 的优化深度绑定 NVIDIA 硬件特性（WGMMA、TMA、TMEM），AMD/Intel GPU 缺乏对应的 native 支持</li>
 <li><strong>MLA 的 kernel 复杂度</strong>: MLA 的 fused kernel 编写极其复杂，目前只有 DeepSeek 内部有高质量实现，社区复现版本性能差距明显</li>
 </ol>
-<hr>
-<h2 id="5-🔢-极致低比特量化算子">5. 🔢 极致低比特量化算子</h2>
+<h2 id="5-极致低比特量化算子">5. 🔢 极致低比特量化算子</h2>
 <h3 id="核心问题-4">核心问题</h3>
 <p>精度降低直接减少内存带宽需求并提升 Tensor Core 吞吐。FP8 已在工业界全面铺开，FP4 正在成为下一个战场。核心问题是：<strong>如何设计算子来充分利用 FP4/FP8 的硬件能力，同时将精度损失控制在可接受范围内？</strong></p>
-<h3 id="fp8的成熟：e4m3e5m2的工业实践">FP8的成熟：E4M3/E5M2的工业实践</h3>
+<h3 id="fp8的成熟-e4m3-e5m2的工业实践">FP8的成熟：E4M3/E5M2的工业实践</h3>
 <p>H100 的 FP8 Tensor Core 让 FP8 量化成为标配。E4M3（4 bit exponent, 3 bit mantissa）适合 weight 和 activation，E5M2 适合 gradient。工业实践表明：</p>
 <ul>
 <li><strong>W8A8 FP8 量化</strong>：几乎无精度损失，推理加速 1.5-2x</li>
 <li><strong>KV cache INT8/FP8</strong>：已成为长上下文推理的标准配置</li>
 </ul>
-<h3 id="fp4前沿：blackwell-b200">FP4前沿：Blackwell B200</h3>
+<h3 id="fp4前沿-blackwell-b200">FP4前沿：Blackwell B200</h3>
 <p>Blackwell B200 首次在硬件级别支持 <strong>FP4</strong>——E2M1 格式（2 bit exponent + 1 bit mantissa）。这带来了一个有趣的 tradeoff：精度大幅降低，但 Tensor Core 吞吐在 FP4 下可以达到 FP16 的 4 倍。</p>
 <p><strong>MXFP4 (Microscaling FP4)</strong> [2025] 进一步引入了 microscaling factor，将一组 FP4 值共享一个 scaling factor，在高精度场景下显著改善了 FP4 的表示能力。</p>
 <h3 id="kv-cache量化的演进">KV Cache量化的演进</h3>
@@ -457,8 +488,7 @@
 <li><strong>精度 loss 的校准</strong>: 低比特量化后的模型通常需要 calibration 数据集来进行 post-training quantization，但 calibration 数据集的选择严重影响最终精度，缺乏系统化的方法</li>
 <li><strong>硬件支持的滞后</strong>: FP4 目前只在 Blackwell 上得到原生支持，Hopper 和 AMD GPU 需要通过软件模拟，性能损失较大</li>
 </ol>
-<hr>
-<h2 id="6-🌐-多硬件算子可移植性">6. 🌐 多硬件算子可移植性</h2>
+<h2 id="6-多硬件算子可移植性">6. 🌐 多硬件算子可移植性</h2>
 <h3 id="核心问题-5">核心问题</h3>
 <p>NVIDIA、AMD、Intel、Apple、华为……每个硬件厂商都有自己的 GPU 架构和优化库。算子开发者面临一个选择：是每次为每个平台重写 kernel，还是找到一个跨平台的抽象层？核心问题是：<strong>能否实现&quot;一次编写，处处高性能&quot;的算子开发范式？</strong></p>
 <h3 id="triton的多后端进展">Triton的多后端进展</h3>
@@ -548,7 +578,7 @@
 <blockquote>
 <p>💡 <strong>个人评论</strong>: CUTLASS 代表了 &quot;给专家用的终极武器&quot; 的理念——你能用它写出任何东西，但你得是专家。CK 代表了 &quot;工程化优先&quot; 的理念——你不需要精通汇编也能写出不错的 kernel。两种哲学没有绝对优劣，但 CK 的设计更符合当前 AI Infra 对 developer productivity 的追求。</p>
 </blockquote>
-<h3 id="tosastablehlo作为跨平台算子中间表示">TOSA/StableHLO作为跨平台算子中间表示</h3>
+<h3 id="tosa-stablehlo作为跨平台算子中间表示">TOSA/StableHLO作为跨平台算子中间表示</h3>
 <ul>
 <li><strong>TOSA</strong> (Tensor Operator Set Architecture): Arm 主导的算子 IR，定义了 NN 算子的标准语义，MLIR 原生集成</li>
 <li><strong>StableHLO</strong>: Google 的 HLO 稳定化版本，JAX/PJRT 的中间表示</li>
@@ -562,21 +592,19 @@
 <li><strong>抽象层级的正确选择</strong>: 多后端支持的最大挑战不是技术实现，而是确定&quot;正确的抽象层级&quot;——太底层则失去可移植性，太高层则无法利用硬件特性。Triton 选择了 &quot;tile-level&quot; 这个 Goldilocks point，但这对 NPU 来说可能偏高</li>
 <li><strong>社区 vs 厂商利益</strong>: 每个硬件厂商都有激励让自己的后端特殊化（从而锁定用户），这与可移植性的目标存在根本矛盾</li>
 </ol>
-<hr>
-<h2 id="7-🚀-结语与展望">7. 🚀 结语与展望</h2>
+<h2 id="7-结语与展望">7. 🚀 结语与展望</h2>
 <h3 id="这些方向会交汇在哪里">这些方向会交汇在哪里</h3>
 <p>站在 2026 年中回顾这六大方向，可以看到一个清晰的趋势：<strong>算子开发的自动化、智能化、跨平台化正在同步加速</strong>。它们不只是在各自维度上独立前进，而是在多个层面交汇：</p>
 <p><strong>LLM-driven kernel generation + 编译器自动fusion</strong>: CUDA Agent 已经展示了 RL agent 能自动发现传统编译器无法发现的优化（代数化简、API 调用选择）。接下来必然的趋势是——将 RL agent 嵌入编译器 pipeline，让编译器不仅做规则驱动的 fusion，还能通过 agentic search 探索更大范围的优化空间。换句话说，<strong>编译器变成 RL agent 的执行环境</strong>。</p>
 <p><strong>FP4 + 稀疏计算的联合优化</strong>: 低比特量化减少了数据搬移量，稀疏减少了计算量，两者的联合优化可以突破单一方法的性能天花板。Meta 的 2:4 Activation Sparsity 已经展示了与 FP8 的兼容性。FP4 + 4:8 稀疏的组合可能在 Blackwell 上实现 4-6x 的端到端加速。</p>
 <p><strong>Triton 的&quot;CPU 时刻&quot;</strong>: 就像 LLVM 统一了 CPU 编译器的后端，Triton（或类似抽象）正在成为 GPU kernel 开发的 LLVM。如果 Triton on AMD/Intel/Apple 的性能差距能缩小到 10% 以内，那么&quot;一次编写，处处高性能&quot;将从愿景变为现实。</p>
-<h3 id="个人预测：未来2年的算子开发范式">个人预测：未来2年的算子开发范式</h3>
+<h3 id="个人预测-未来2年的算子开发范式">个人预测：未来2年的算子开发范式</h3>
 <ol>
 <li><strong>2027 年：RL agent 成为 kernel 开发的默认工具</strong>。类似 GitHub Copilot，但专门针对 GPU kernel 优化。开发者描述算子语义，RL agent 自动生成+调优 kernel。</li>
 <li><strong>算子抽象层统一到 Triton-level</strong>: 框架和硬件厂商会围绕 Triton（或 MLIR 的 linalg-on-tensors）建立统一的 DSL 生态，手写 CUDA 将仅限于最极致的性能热点。</li>
 <li><strong>&quot;编程-less&quot;算子开发</strong>: 自动微分 + 自动融合 + 自动稀疏 + 自动量化的组合，将使得 90% 的算子可以通过声明式 API（如 einsum 表述）自动获得高性能实现，不需要手动编写任何 GPU 代码。</li>
 <li><strong>硬件与算子的 co-design 成为主流</strong>: FlashAttention 系列证明了算法-硬件 co-design 的威力。未来的 GPU 架构设计将越来越多地考虑算子的新型模式，而算子的突破也会反向驱动硬件架构演进。</li>
 </ol>
-<hr>
 <h2 id="参考文献">参考文献</h2>
 <ol>
 <li>Baronio, C., Marsella, P., Pan, B., Guo, S., Alberti, S. &quot;Kevin: Multi-Turn RL for Generating CUDA Kernels.&quot; <em>ICLR 2026</em>. [arXiv:2507.11948]</li>
@@ -603,21 +631,59 @@
 <hr>
 <p><em>本文发布于 2026 年 6 月 29 日。算子领域发展极快，论文和观点可能很快过时，请结合最新研究动态阅读。</em></p>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=%E7%AE%97%E5%AD%90%E7%A0%94%E7%A9%B6">算子研究</a><a class="text-tag-link" href="../../posts/index.html?tag=Kernel%E7%94%9F%E6%88%90">Kernel生成</a><a class="text-tag-link" href="../../posts/index.html?tag=LLM4Code">LLM4Code</a><a class="text-tag-link" href="../../posts/index.html?tag=%E7%A8%80%E7%96%8F%E8%AE%A1%E7%AE%97">稀疏计算</a><a class="text-tag-link" href="../../posts/index.html?tag=%E9%87%8F%E5%8C%96">量化</a><a class="text-tag-link" href="../../posts/index.html?tag=AI%E7%BC%96%E8%AF%91">AI编译</a><a class="text-tag-link" href="../../posts/index.html?tag=%E7%A7%91%E7%A0%94%E5%89%8D%E6%B2%BF">科研前沿</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2026-06-29-operator-testing-guide/operator-testing-guide.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">AI算子测试与验证完全指南</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2026-06-29-moe-operator-deep-dive/moe-operator-deep-dive.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">MoE 算子完全解析：从 Routing 到 Kernel 实现</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#开篇-为什么算子研究正在爆发">🌍 开篇：为什么算子研究正在爆发</a><a class="toc-h2" href="#1-llm驱动的kernel自动生成-最热赛道">1. 🤖 LLM驱动的Kernel自动生成（最热赛道）</a><a class="toc-h2" href="#2-高级算子融合-从手动到编译器自动">2. 🔄 高级算子融合：从手动到编译器自动</a><a class="toc-h2" href="#3-稀疏计算算子-从结构化到非结构化">3. 🧊 稀疏计算算子：从结构化到非结构化</a><a class="toc-h2" href="#4-长上下文attention算子演进">4. ⚡ 长上下文Attention算子演进</a><a class="toc-h2" href="#5-极致低比特量化算子">5. 🔢 极致低比特量化算子</a><a class="toc-h2" href="#6-多硬件算子可移植性">6. 🌐 多硬件算子可移植性</a><a class="toc-h2" href="#7-结语与展望">7. 🚀 结语与展望</a><a class="toc-h2" href="#参考文献">参考文献</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

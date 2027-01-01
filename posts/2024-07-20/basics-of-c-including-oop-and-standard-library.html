@@ -1,37 +1,74 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="static_cast 可以在指向相关类的指针之间执行转换，不仅可以执行上行转换（从指针到派生到指针到基），还可以执行下转换（从指针到基到指针到派生）。在运行时不执行任何检查来保证正在转换的对象实际上是目标类型的完整对象。">
   <title>Basics of C++ (including OOP and Standard Library) | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2024-07-20</p>
-        <h1>Basics of C++ (including OOP and Standard Library)</h1>
-        <div class="post-meta">
-          <span>2024-07-20</span>
-          <span class="tag">C++</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <h2 id="表达式">表达式</h2>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2024">2024</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">Basics of C++ (including OOP and Standard Library)</h1>
+          <div class="article-meta"><time datetime="2024-07-20">2024-07-20</time><span class="dot" aria-hidden="true">·</span><span>约 39 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=C%2B%2B">C++</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（13）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#表达式">表达式</a><a class="toc-h2" href="#package-management">Package Management</a><a class="toc-h2" href="#部分特殊符号">部分特殊符号</a><a class="toc-h2" href="#函数">函数</a><a class="toc-h2" href="#c-命名空间">C++命名空间</a><a class="toc-h2" href="#c-输入输出">C++输入输出</a><a class="toc-h2" href="#c-中的数据">c++中的数据</a><a class="toc-h2" href="#c-数组">C++数组</a><a class="toc-h2" href="#动态内存">动态内存</a><a class="toc-h2" href="#c-指针与引用-classic-modern-ones">C++指针与引用（classic&amp;modern ones）</a><a class="toc-h2" href="#c-的继承">C++的继承</a><a class="toc-h2" href="#c-友元-类与函数">C++友元（类与函数）</a><a class="toc-h2" href="#usage-of-standard-template-library">Usage of Standard Template Library</a></div>
+        </details>
+
+        <article class="prose">
+<h2 id="表达式">表达式</h2>
 <ol>
 <li><p>C++中的表达式由以下三种组成:</p>
 <ol>
@@ -125,7 +162,7 @@
 <p>包管理是c++项目开发的一个重要过程，以下是使用conan管理c++包的简单指南</p>
 <p><a href="https://www.freezetheflame.cc/2024/08/05/how-to-use-conan2-the-perfect-package-manager-for-c/">https://www.freezetheflame.cc/2024/08/05/how-to-use-conan2-the-perfect-package-manager-for-c/</a></p>
 <h2 id="部分特殊符号">部分特殊符号</h2>
-<h3 id="1-"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/2020-C-plus-plus-advanced-programming-C++%20%E9%83%A8%E5%88%86%E7%89%B9%E6%AE%8A%E7%AC%A6%E5%8F%B7/#1-~"></a>1. ~</h3>
+<h3 id="1"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/2020-C-plus-plus-advanced-programming-C++%20%E9%83%A8%E5%88%86%E7%89%B9%E6%AE%8A%E7%AC%A6%E5%8F%B7/#1-~"></a>1. ~</h3>
 <ol>
 <li><p>用在类中的析构函数之前，表示该函数是析构函数。</p>
 <ol>
@@ -146,7 +183,7 @@
 <li><p>用在数字或者整形变量之前，表示对该数取反操作，按照二进制取反。</p>
 </li>
 </ol>
-<h3 id="2--"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/2020-C-plus-plus-advanced-programming-C++%20%E9%83%A8%E5%88%86%E7%89%B9%E6%AE%8A%E7%AC%A6%E5%8F%B7/#2-"></a>2. -&gt;</h3>
+<h3 id="2"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/2020-C-plus-plus-advanced-programming-C++%20%E9%83%A8%E5%88%86%E7%89%B9%E6%AE%8A%E7%AC%A6%E5%8F%B7/#2-"></a>2. -&gt;</h3>
 <ol>
 <li><p>用处:主要用于类类型的指针访问类的成员。</p>
 </li>
@@ -156,11 +193,11 @@
 </ol>
 </li>
 </ol>
-<h3 id="3-"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/2020-C-plus-plus-advanced-programming-C++%20%E9%83%A8%E5%88%86%E7%89%B9%E6%AE%8A%E7%AC%A6%E5%8F%B7/#3"></a>3. .</h3>
+<h3 id="3"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/2020-C-plus-plus-advanced-programming-C++%20%E9%83%A8%E5%88%86%E7%89%B9%E6%AE%8A%E7%AC%A6%E5%8F%B7/#3"></a>3. .</h3>
 <ol>
 <li>用处:主要用于访问类的成员。</li>
 </ol>
-<h3 id="4-"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/2020-C-plus-plus-advanced-programming-C++%20%E9%83%A8%E5%88%86%E7%89%B9%E6%AE%8A%E7%AC%A6%E5%8F%B7/#4"></a>4. ||</h3>
+<h3 id="4"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/2020-C-plus-plus-advanced-programming-C++%20%E9%83%A8%E5%88%86%E7%89%B9%E6%AE%8A%E7%AC%A6%E5%8F%B7/#4"></a>4. ||</h3>
 <ol>
 <li>用处:逻辑或</li>
 </ol>
@@ -202,7 +239,7 @@
 </li>
 <li></li>
 </ol>
-<h3 id="函数重载：">函数重载：</h3>
+<h3 id="函数重载">函数重载：</h3>
 <p>函数重载是指在同一作用域内，可以有一组具有<strong>相同函数名，不同参数列表</strong> 的函数，这组函数被称为重载函数。重载函数通常用来命名一组功能相似的函数，这样做减少了函数名的数量，避免了名字空间的污染，对于程序的可读性有很大的好处。</p>
 <p>关于C++究竟是如何解决编译重载同名函数冲突的可以看这个实验：<a href="https://www.cnblogs.com/skynet/archive/2010/09/05/1818636.html">C++的函数重载 - 吴秦 - 博客园 (cnblogs.com)</a></p>
 <p>规则是一样的：“<strong>返回类型</strong> +<strong>函数名</strong> +<strong>参数列表</strong> ”。</p>
@@ -224,7 +261,7 @@
 <p>如果在最高层有多个匹配函数找到，调用将被拒绝（因为有歧义、模凌两可）</p>
 <p>这时侯编译器就会报错，将错误抛给用户自己来处理：通过显示类型转换来调用等等（如f2(static_cast&lt;int *&gt;(0)，当然这样做很丑，而且你想调用别的方法时有用做转换）。上面的例子只是一个参数的情况，下面我们再来看一个两个参数的情况：</p>
 <p>尤其在之后引入模版参数之后，函数重载就显得更加复杂了，之后有机会会详细展开来讲一下</p>
-<h3 id="函数调用的机制（在有同名函数的时候）">函数调用的机制（在有同名函数的时候）</h3>
+<h3 id="函数调用的机制-在有同名函数的时候">函数调用的机制（在有同名函数的时候）</h3>
 <p>即<strong>内层作用域的函数会隐藏外层的同名函数</strong> ！<strong>同样的派生类的成员函数会隐藏基类的同名函数</strong> 。这很好理解，变量的访问也是如此，如一个函数体内要访问全局的同名变量要用“::”限定。</p>
 <p>为了查找候选函数集，一般采用<strong>深度优选</strong> 搜索算法：</p>
 <p>step1：从函数调用点开始查找，逐层作用域向外查找可见的候选函数<br>step2：如果上一步收集的不在用户自定义命名空间中，则用到了using机制引入的命名空间中的候选函数，否则结束</p>
@@ -365,7 +402,7 @@ void TestS()
 <li><p><code>[&amp;]</code>: 这是捕捉列表中的一个符号，表示这个 lambda 函数会捕捉外部变量的引用。这意味着这个 lambda 函数可以访问和修改外部变量的值。</p>
 </li>
 </ul>
-<h2 id="c命名空间">C++命名空间</h2>
+<h2 id="c-命名空间">C++命名空间</h2>
 <h3 id="命名空间的理念和作用">命名空间的理念和作用</h3>
 <ol>
 <li><p>理念</p>
@@ -451,8 +488,8 @@ void g()
 { 
     f(&#39;1&#39;);
 }</p>
-<h2 id="c输入输出">C++输入输出</h2>
-<p class="img-wrap"><a href="../../assets/images/2024/07/image-27.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/07/image-27.png" alt=""></a></p>
+<h2 id="c-输入输出">C++输入输出</h2>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/07/image-27.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/07/image-27.png" alt=""></a></p>
 <p>在流式输入输出中，主要是以下的库函数：</p>
 <div class="table-wrap"><table>
 <thead>
@@ -478,7 +515,7 @@ void g()
 <td>保证log</td>
 </tr>
 </tbody></table></div>
-<h3 id="21-输入原理">2.1. 输入原理</h3>
+<h3 id="2-1-输入原理">2.1. 输入原理</h3>
 <ol>
 <li><p>程序的输入都键入一个缓冲区，即输入缓冲区。</p>
 </li>
@@ -487,7 +524,7 @@ void g()
 <li><p>问题在于:缓冲区中有残留数据的时候，cin输入流直接从缓冲区拿数据。</p>
 </li>
 </ol>
-<h3 id="22-cin"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/2020-C-plus-plus-advanced-programming-C++%20%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA/#22-cin"></a>2.2. cin</h3>
+<h3 id="2-2-cin"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/2020-C-plus-plus-advanced-programming-C++%20%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA/#22-cin"></a>2.2. cin</h3>
 <ol>
 <li><p><code>&gt;&gt;</code>是流提取符，以空格，\\t(Tab),\
 (回车)为终止</p>
@@ -497,7 +534,7 @@ void g()
 <li><p>cin的变量类型可以为int、float、char、char*、string等诸多类型。</p>
 </li>
 </ol>
-<h4 id="221-数组输入"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/2020-C-plus-plus-advanced-programming-C++%20%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA/#221-%E6%95%B0%E7%BB%84%E8%BE%93%E5%85%A5"></a>2.2.1. 数组输入</h4>
+<h4 id="2-2-1-数组输入"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/2020-C-plus-plus-advanced-programming-C++%20%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA/#221-%E6%95%B0%E7%BB%84%E8%BE%93%E5%85%A5"></a>2.2.1. 数组输入</h4>
 <pre><code>//已知长度数组读入
 </code></pre>
 <p>for(int i = 0;i &lt; n; i++){
@@ -508,14 +545,14 @@ while(cin &gt;&gt; n){//如果没有数字输入则会为NULL
 nums[i] = n;
 i ++;
 }</p>
-<h4 id="222-解决格式化输入问题"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/2020-C-plus-plus-advanced-programming-C++%20%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA/#222-%E8%A7%A3%E5%86%B3%E6%A0%BC%E5%BC%8F%E5%8C%96%E8%BE%93%E5%85%A5%E9%97%AE%E9%A2%98"></a>2.2.2. 解决格式化输入问题</h4>
+<h4 id="2-2-2-解决格式化输入问题"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/2020-C-plus-plus-advanced-programming-C++%20%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA/#222-%E8%A7%A3%E5%86%B3%E6%A0%BC%E5%BC%8F%E5%8C%96%E8%BE%93%E5%85%A5%E9%97%AE%E9%A2%98"></a>2.2.2. 解决格式化输入问题</h4>
 <pre><code>//Ctrl + Z 表示输入结束
 </code></pre>
 <p>//读取(0,0),(1,1)
 char c;//用来读取无用的
 int x1,x2,y1,y2
 cin &gt;&gt; c &gt;&gt; x1 &gt;&gt; c &gt;&gt; x2 &gt;&gt; c &gt;&gt; c &gt;&gt; c &gt;&gt; y1 &gt;&gt; c &gt;&gt; y2 &gt;&gt; c &gt;&gt; c;(这个很重要)</p>
-<h4 id="223-get方法"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/2020-C-plus-plus-advanced-programming-C++%20%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA/#223-get%E6%96%B9%E6%B3%95"></a>2.2.3. get方法</h4>
+<h4 id="2-2-3-get方法"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/2020-C-plus-plus-advanced-programming-C++%20%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA/#223-get%E6%96%B9%E6%B3%95"></a>2.2.3. get方法</h4>
 <pre><code>int get();
 </code></pre>
 <p>istream&amp; get(char&amp; c);
@@ -556,14 +593,14 @@ ch2 = cin.get(); //注意与cin.get(ch2)不同
 cout &lt;&lt; ch2 &lt;&lt; &#39; &#39; &lt;&lt; (int)ch2 &lt;&lt; endl;
 //cin.get()
 cin.get();//用来舍弃输入中不需要的字符(包含回车)，用来弥补不足，用来避免下次读入的时候再次读入</p>
-<h4 id="224-cingetline"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/2020-C-plus-plus-advanced-programming-C++%20%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA/#224-cingetline"></a>2.2.4. cin.getline()</h4>
+<h4 id="2-2-4-cin-getline"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/2020-C-plus-plus-advanced-programming-C++%20%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA/#224-cingetline"></a>2.2.4. cin.getline()</h4>
 <ol>
 <li><p><code>cin.getline(字符数组名,接收长度，结束符)</code></p>
 </li>
 <li><p>cin.get()超长后不会影响cin的操作，而cin.getline()如果超长会导致之后cin的错误。</p>
 </li>
 </ol>
-<h3 id="225-getline"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/2020-C-plus-plus-advanced-programming-C++%20%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA/#225-getline"></a>2.2.5. getline()</h3>
+<h3 id="2-2-5-getline"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/2020-C-plus-plus-advanced-programming-C++%20%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA/#225-getline"></a>2.2.5. getline()</h3>
 <ol>
 <li><code>getline(istream is,string str,结束符)</code></li>
 </ol>
@@ -624,7 +661,7 @@ int main() {
     return 0;
 }
 //问题:3D对象被2D指针指向，cout调用了2D的版本，解决:虚化</p>
-<h2 id="c中的数据">c++中的数据</h2>
+<h2 id="c-中的数据">c++中的数据</h2>
 <h3 id="抽象数据类型-adt">抽象数据类型 ADT</h3>
 <ol>
 <li><p>Mathmatical Model</p>
@@ -758,10 +795,10 @@ color_map = map_by_color([..., RedApple(), ...])</p>
 <li><p>每次用不同的参数类型来实例化模板时，都会新生成一份代码，导致编译出来的二进制文件很大。</p>
 </li>
 </ol>
-<h3 id="c中结合继承与template的type-erasure">C++中结合继承与Template的Type Erasure</h3>
+<h3 id="c-中结合继承与template的type-erasure">C++中结合继承与Template的Type Erasure</h3>
 <p>在C++中我们可以结合继承与Template，实现出一种Type Erasure，它既有duck typing的优点，又可以将不同类型用同一种类型表示。</p>
 <p>详情可以参考：<a href="https://fuzhe1989.github.io/2017/10/29/cpp-type-erasure/">C++: Type Erasure | Fu Zhe&#39;s Blog (fuzhe1989.github.io)</a></p>
-<h2 id="c数组">C++数组</h2>
+<h2 id="c-数组">C++数组</h2>
 <p>借由数组的机会。首先来辨析一下在c++中所使用到的内存模型，有具体如下的一些分区：</p>
 <p>一个正在运行着的C编译程序占用的内存分为<strong>代码区、初始化数据区、未初始化数据区、堆区 和栈区</strong> 5个部分。</p>
 <p>（1）代码区（text segment）。代码区指令根据程序设计流程依次执行，对于顺序指令，则只会执行一次（每个进程），如果反复，则需要使用跳转指令，如果进行递归，则需要借助栈来实现。</p>
@@ -812,7 +849,7 @@ color_map = map_by_color([..., RedApple(), ...])</p>
 <li><p><code>sizeof(A)</code>:6 * sizeof(int)</p>
 </li>
 </ul>
-<h3 id="11-一维数组"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/C++-%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/2020-C-plus-plus-advanced-programming-C++%20%E6%95%B0%E7%BB%84/#11-%E4%B8%80%E7%BB%B4%E6%95%B0%E7%BB%84"></a>1.1. 一维数组</h3>
+<h3 id="1-1-一维数组"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/C++-%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/2020-C-plus-plus-advanced-programming-C++%20%E6%95%B0%E7%BB%84/#11-%E4%B8%80%E7%BB%B4%E6%95%B0%E7%BB%84"></a>1.1. 一维数组</h3>
 <ol>
 <li><p>类型定义<code>T name[number]</code></p>
 </li>
@@ -941,7 +978,7 @@ delete []p;</p>
 </li>
 </ol>
 <p>在c++11以及17中引入了更加丰富的智能指针，由于内存的自动释放，可以有效避免很多内存泄漏的情况</p>
-<h2 id="c指针与引用（classicmodern-ones）">C++指针与引用（classic&amp;modern ones）</h2>
+<h2 id="c-指针与引用-classic-modern-ones">C++指针与引用（classic&amp;modern ones）</h2>
 <h3 id="指针定义与基本操作">指针定义与基本操作</h3>
 <ol>
 <li>定义:<code>&lt;基类型&gt;*&lt;指针变量&gt;</code>:<code>void*</code>:可以作为所有指针的接口，void的指针类型可以被赋值为任何类型的指针。</li>
@@ -989,7 +1026,7 @@ iPtr = &j;  // You can change the address stored in a pointer</p>
 </ol>
 </li>
 </ol>
-<h3 id="memset的部分具体解释">memset()的部分具体解释</h3>
+<h3 id="memset-的部分具体解释">memset()的部分具体解释</h3>
 <ol>
 <li><p>通常是为申请内存进行初始化的操作</p>
 </li>
@@ -1044,7 +1081,7 @@ memset(arr,100 * sizeof(int));//arr作为参数传递时</p>
 <p>智能指针的作用是防止忘记调用delete释放内存和程序异常的进入catch块忘记释放内存。另外指针的释放时机也是非常有考究的，多次释放同一个指针会造成程序崩溃，这些都可以通过智能指针来解决。</p>
 <p>额外补充一下weak_ptr的用法</p>
 <p><code>weak_ptr</code> is a type of smart pointer that allows you to observe an object without assuming ownership or control<br>over its lifetime. It&#39;s often used in situations where you need to access an object while avoiding strong<br>references, which can prevent the object from being deleted.</p>
-<h3 id="shared_ptr的使用">shared_ptr的使用</h3>
+<h3 id="shared-ptr的使用">shared_ptr的使用</h3>
 <p>shared_ptr多个指针指向相同的对象。shared_ptr使用引用计数，每一个shared_ptr的拷贝都指向相同的内存。每使用他一次，内部的引用计数加1，每析构一次，内部的引用计数减1，减为0时，自动删除所指向的堆内存。shared_ptr内部的引用计数是线程安全的，但是对象的读取需要加锁。</p>
 <ul>
 <li><p>初始化。智能指针是个模板类，可以指定类型，传入指针通过构造函数初始化。也可以使用make_shared函数初始化。不能将指针直接赋值给一个智能指针，一个是类，一个是指针。例如std::shared_ptr<int> p4 = new int(1);的写法是错误的</p>
@@ -1189,7 +1226,7 @@ int main() {
             &lt;&lt; s2.use_count() &lt;&lt; std::endl;
   return 0;
 }</p>
-<h3 id="unique_ptr的使用">unique_ptr的使用</h3>
+<h3 id="unique-ptr的使用">unique_ptr的使用</h3>
 <p>unique_ptr“唯一”拥有其所指对象，同一时刻只能有一个unique_ptr指向给定对象（通过禁止拷贝语义、只有移动语义来实现）。相比与原始指针unique_ptr用于其RAII的特性，使得在出现异常的情况下，动态资源能得到释放。unique_ptr指针本身的生命周期：从unique_ptr指针创建时开始，直到离开作用域。离开作用域时，若其指向对象，则将其所指对象销毁(默认使用delete操作符，用户可指定其他操作)。unique_ptr指针与其所指对象的关系：在智能指针生命周期内，可以改变智能指针所指对象，如创建智能指针时通过构造函数指定、通过reset方法重新指定、通过release方法释放所有权、通过移动语义转移所有权。</p>
 <pre><code>/**
 </code></pre>
@@ -1283,7 +1320,7 @@ int main() {
   std::cout &lt;&lt; &quot;Pointer u4&#39;s x value is &quot; &lt;&lt; u4-&gt;GetX() &lt;&lt; std::endl;
   return 0;
 }</p>
-<h3 id="weak_ptr的使用">weak_ptr的使用</h3>
+<h3 id="weak-ptr的使用">weak_ptr的使用</h3>
 <p>weak_ptr是为了配合shared_ptr而引入的一种智能指针，因为它不具有普通指针的行为，没有重载operator*和-&gt;,它的最大作用在于协助shared_ptr工作，像旁观者那样观测资源的使用情况。weak_ptr可以从一个shared_ptr或者另一个weak_ptr对象构造，获得资源的观测权。但weak_ptr没有共享资源，它的构造不会引起指针引用计数的增加。使用weak_ptr的成员函数use_count()可以观测资源的引用计数，另一个成员函数expired()的功能等价于use_count()==0,但更快，表示被观测的资源(也就是shared_ptr的管理的资源)已经不复存在。weak_ptr可以使用一个非常重要的成员函数lock()从被观测的shared_ptr获得一个可用的shared_ptr对象， 从而操作资源。但当expired()==true的时候，lock()函数将返回一个存储空指针的shared_ptr。</p>
 <pre><code>#include &lt;memory&gt;
 </code></pre>
@@ -1453,7 +1490,7 @@ int main() {
     std::cout &lt;&lt; wpc.use_count() &lt;&lt; std::endl;  // 0
     return 0;
 }</p>
-<h3 id="引用（）">引用（&amp;）</h3>
+<h3 id="引用">引用（&amp;）</h3>
 <p><strong>C++：</strong> 引用就是一个变量的别名；<br>与指针相似的是，引用将存储位于内存中其他位置的对象的地址。 与指针不同，初始化之后的引用无法引用不同的对象或设置为 null。 有两种类型的引用：引用命名变量的 <em>lvalue</em>  引用和引用<a href="https://learn.microsoft.com/zh-cn/cpp/cpp/temporary-objects?view=msvc-170">临时对象</a>的 <em>rvalue</em>  引用。 <code>&amp;</code> 运算符表示 lvalue 引用，<code>&amp;&amp;</code> 运算符表示 rvalue 引用或通用引用（rvalue 或 lvalue），具体取决于上下文。并且会涉及到一些引用折叠的语法</p>
 <p>[<em>storage-class-specifiers</em>] [<em>cv-qualifiers</em>] <em>type-specifiers</em>  [<em>ms-modifier</em>] <em>declarator</em>  [<strong><code>=</code></strong>  <em>expression</em>]<strong><code>;</code></strong></p>
 <p><strong>需要注意的是：</strong></p>
@@ -1518,7 +1555,7 @@ int main(){
     std::cout &lt;&lt; a.a &lt;&lt; std::endl;
     return 0;
 }</p>
-<h2 id="c的继承">C++的继承</h2>
+<h2 id="c-的继承">C++的继承</h2>
 <h3 id="继承机制">继承机制</h3>
 <ol>
 <li><p>基于目标代码的复用</p>
@@ -1553,7 +1590,7 @@ int main(){
 <ol>
 <li>public、private:访问权限只和基类中的访问权限有关</li>
 </ol>
-<h4 id="221-public"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/C++-OOP/2020-C-plus-plus-advanced-programming-C++%20%E7%BB%A7%E6%89%BF/#221-public"></a>2.2.1. public</h4>
+<h4 id="2-2-1-public"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/C++-OOP/2020-C-plus-plus-advanced-programming-C++%20%E7%BB%A7%E6%89%BF/#221-public"></a>2.2.1. public</h4>
 <ol>
 <li><p>public:<code>class Undergraduated_Student: public Student</code></p>
 </li>
@@ -1562,14 +1599,14 @@ int main(){
 <li><p>如果没有特殊需要建议使用public</p>
 </li>
 </ol>
-<h4 id="222-private"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/C++-OOP/2020-C-plus-plus-advanced-programming-C++%20%E7%BB%A7%E6%89%BF/#222-private"></a>2.2.2. private</h4>
+<h4 id="2-2-2-private"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/C++-OOP/2020-C-plus-plus-advanced-programming-C++%20%E7%BB%A7%E6%89%BF/#222-private"></a>2.2.2. private</h4>
 <ol>
 <li><p>private:原来所有的都是private，但是这个private是对于Undergraduate_Student大对象而言，所以他自己还是可以访问的。</p>
 </li>
 <li><p>默认的继承方式</p>
 </li>
 </ol>
-<h4 id="223-protected"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/C++-OOP/2020-C-plus-plus-advanced-programming-C++%20%E7%BB%A7%E6%89%BF/#223-protected"></a>2.2.3. protected</h4>
+<h4 id="2-2-3-protected"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/C++-OOP/2020-C-plus-plus-advanced-programming-C++%20%E7%BB%A7%E6%89%BF/#223-protected"></a>2.2.3. protected</h4>
 <ol>
 <li><p>如果没有继承的话，protected和private是相同的</p>
 </li>
@@ -1581,14 +1618,14 @@ int main(){
 </li>
 </ol>
 <h3 id="基类和继承类的方法关系">基类和继承类的方法关系</h3>
-<h4 id="241-派生类中的showinfo"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/C++-OOP/2020-C-plus-plus-advanced-programming-C++%20%E7%BB%A7%E6%89%BF/#241-%E6%B4%BE%E7%94%9F%E7%B1%BB%E4%B8%AD%E7%9A%84showinfo"></a>2.4.1. 派生类中的showInfo()</h4>
+<h4 id="2-4-1-派生类中的showinfo"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/C++-OOP/2020-C-plus-plus-advanced-programming-C++%20%E7%BB%A7%E6%89%BF/#241-%E6%B4%BE%E7%94%9F%E7%B1%BB%E4%B8%AD%E7%9A%84showinfo"></a>2.4.1. 派生类中的showInfo()</h4>
 <ol>
 <li><p>派生类中的showInfo():Overwirtten <strong>重写(绝对不是覆盖)</strong> ，隐藏基类的showInfo()函数</p>
 </li>
 <li><p>而并不是覆盖操作</p>
 </li>
 </ol>
-<h4 id="242-基类的showinfo"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/C++-OOP/2020-C-plus-plus-advanced-programming-C++%20%E7%BB%A7%E6%89%BF/#242-%E5%9F%BA%E7%B1%BB%E7%9A%84showinfo"></a>2.4.2. 基类的showInfo()</h4>
+<h4 id="2-4-2-基类的showinfo"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/C++-OOP/2020-C-plus-plus-advanced-programming-C++%20%E7%BB%A7%E6%89%BF/#242-%E5%9F%BA%E7%B1%BB%E7%9A%84showinfo"></a>2.4.2. 基类的showInfo()</h4>
 <ol>
 <li><p>如果基类中有一个<code>void ShowInfo(int x)</code>:那么是不是从基类可以进行调用呢？</p>
 <ol>
@@ -1601,7 +1638,7 @@ int main(){
 <li><p>父类中的所有的函数都不可见:但是我们可以通过指定名空间来完成访问:<code>using Student::showInfo</code>,所有的版本都可以见，这时候是重写。</p>
 </li>
 </ol>
-<h4 id="243-方法调用的顺序"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/C++-OOP/2020-C-plus-plus-advanced-programming-C++%20%E7%BB%A7%E6%89%BF/#243-%E6%96%B9%E6%B3%95%E8%B0%83%E7%94%A8%E7%9A%84%E9%A1%BA%E5%BA%8F"></a>2.4.3. 方法调用的顺序</h4>
+<h4 id="2-4-3-方法调用的顺序"><a href="https://spricoder.github.io/2020/07/01/2020-C-plus-plus-advanced-programming/C++-OOP/2020-C-plus-plus-advanced-programming-C++%20%E7%BB%A7%E6%89%BF/#243-%E6%96%B9%E6%B3%95%E8%B0%83%E7%94%A8%E7%9A%84%E9%A1%BA%E5%BA%8F"></a>2.4.3. 方法调用的顺序</h4>
 <ol>
 <li><p>首先在名空间中按照名称进行匹配</p>
 </li>
@@ -1678,7 +1715,7 @@ void SetNickName();//新定义了一个private方法，父类对应方法被隐�
 <li><p>setWeight重名:两个基类有相同部分，我们会拆分基类</p>
 </li>
 </ul>
-<p class="img-wrap"><a href="../../assets/images/2024/07/image-28.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/07/image-28.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/07/image-28.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/07/image-28.png" alt=""></a></p>
 <ul>
 <li><p>之后我们拆分出来setWeigth()(Base Class Decomposition)</p>
 </li>
@@ -1728,11 +1765,11 @@ class D: B, C;</p>
 </ol>
 <p>并且除此之外，内存模型也在一定程度上发生了变化：</p>
 <p> 当使用虚拟继承时，原本的父类成员 会被替换为 一个<strong>虚基表指针</strong> ，这个指针<strong>指向一张虚基表</strong> ，虚基表里存放 <strong>虚基类与虚基表指针的偏移量</strong> 。</p>
-<p class="img-wrap"><a href="../../assets/images/2024/07/image-29.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/07/image-29.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2024/07/image-30.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/07/image-30.png" alt=""></a></p>
-<h3 id="关于虚函数（感谢cc杂记：虚函数的实现的基本原理---malecrab---博客园-cnblogscom）">关于虚函数（感谢<a href="https://www.cnblogs.com/malecrab/p/5572730.html">C/C++杂记：虚函数的实现的基本原理 - malecrab - 博客园 (cnblogs.com)</a>）</h3>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/07/image-29.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/07/image-29.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/07/image-30.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/07/image-30.png" alt=""></a></p>
+<h3 id="关于虚函数-感谢c-c-杂记-虚函数的实现的基本原理-malecrab-博客园-cnblogs-com">关于虚函数（感谢<a href="https://www.cnblogs.com/malecrab/p/5572730.html">C/C++杂记：虚函数的实现的基本原理 - malecrab - 博客园 (cnblogs.com)</a>）</h3>
 <p>简单地说，每一个含有虚函数（无论是其本身的，还是继承而来的）的类都至少有一个与之对应的虚函数表，其中存放着该类所有的虚函数对应的函数指针。例：</p>
-<p class="img-wrap"><a href="../../assets/images/2024/07/image-31.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/07/image-31.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/07/image-31.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/07/image-31.png" alt=""></a></p>
 <p>其中：</p>
 <ul>
 <li><p>B的虚函数表中存放着B::foo和B::bar两个函数指针。</p>
@@ -1741,11 +1778,11 @@ class D: B, C;</p>
 </li>
 </ul>
 <p> <em>提示：为了描述方便，本文在探讨对象内存布局时，将忽略内存对齐对布局的影响。</em></p>
-<p>从编译器的角度来说，B的虚函数表很好构造，D的虚函数表构造过程相对复杂。下面给出了构造D的虚函数表的一种方式（仅供参考）：<br><img src="https://images2015.cnblogs.com/blog/898333/201606/898333-20160609210418246-1188626035.png" alt=""></p>
-<p class="img-wrap"><a href="../../assets/images/2024/07/image-32.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/07/image-32.png" alt=""></a></p>
+<p>从编译器的角度来说，B的虚函数表很好构造，D的虚函数表构造过程相对复杂。下面给出了构造D的虚函数表的一种方式（仅供参考）：<br><img loading="lazy" decoding="async" src="https://images2015.cnblogs.com/blog/898333/201606/898333-20160609210418246-1188626035.png" alt=""></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/07/image-32.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/07/image-32.png" alt=""></a></p>
 <p> <em>提示：该过程是由编译器完成的，因此也可以说：虚函数替换过程发生在编译时。</em></p>
 <p><strong>调用过程</strong></p>
-<p class="img-wrap"><a href="../../assets/images/2024/07/image-34.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/07/image-34.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/07/image-34.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/07/image-34.png" alt=""></a></p>
 <p>编译器只知道pb是B*类型的指针，并不知道它指向的具体对象类型 ：pb可能指向的是B的对象，也可能指向的是D的对象。</p>
 <p>但对于“pb-&gt;bar()”，编译时能够确定的是：此处operator-&gt;的另一个参数是B::bar（因为pb是B*类型的，编译器认为bar是B::bar），而B::bar和D::bar在各自虚函数表中的偏移位置是相等的。</p>
 <p>无论pb指向哪种类型的对象，只要能够确定被调函数在虚函数中的偏移值，待运行时，能够确定具体类型，并能找到相应vptr了，就能找出真正应该调用的函数。</p>
@@ -1763,12 +1800,12 @@ class D: B, C;</p>
 <p>所以很像一种“盲人摸象”的既视感，只要知道偏移量，并且拿稳了vptr，进行偏移就能找到对应的实例函数而非虚函数了</p>
 <h3 id="多重继承">多重继承</h3>
 <p>当一个类继承多个类，且多个基类都有虚函数时，子类对象中将包含多个虚函数表的指针（即多个vptr），例：</p>
-<p class="img-wrap"><a href="../../assets/images/2024/07/image-35.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/07/image-35.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/07/image-35.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/07/image-35.png" alt=""></a></p>
 <p>其中：D自身的虚函数与B基类共用了同一个虚函数表，因此也称B为D的主基类（primary base class）。</p>
 <p>虚函数替换过程与前面描述类似，只是多了一个虚函数表，多了一次拷贝和替换的过程。</p>
 <p>虚函数的调用过程，与前面描述基本类似，区别在于基类指针指向的位置可能不是派生类对象的起始位置，以如下面的程序为例：</p>
-<p class="img-wrap"><a href="../../assets/images/2024/07/image-36.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/07/image-36.png" alt=""></a></p>
-<h2 id="c友元（类与函数）">C++友元（类与函数）</h2>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/07/image-36.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/07/image-36.png" alt=""></a></p>
+<h2 id="c-友元-类与函数">C++友元（类与函数）</h2>
 <p>在程序里，有些私有属性 也想让类外特殊的一些函数或者类进行访问，就需要用到友元的技术</p>
 <p><strong>友元的目的</strong>  就是让一个函数或者类 访问另一个类中的私有成员</p>
 <p><strong>友元的关键字为  friend</strong></p>
@@ -1863,21 +1900,59 @@ friend class B;
 <p><a href="https://www.freezetheflame.cc/2024/03/08/stl%e5%ba%93%e8%a7%a3%e6%9e%90%e4%b8%8e%e6%89%8b%e6%90%93/">https://www.freezetheflame.cc/2024/03/08/stl%e5%ba%93%e8%a7%a3%e6%9e%90%e4%b8%8e%e6%89%8b%e6%90%93/</a></p>
 <p>包含一些原理性的STL解释</p>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=C%2B%2B">C++</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2024-07-15/数学建模-2020年c题解析.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">数学建模——2020年C题解析</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2024-07-24/ahp层次分析法.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">AHP层次分析法</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#表达式">表达式</a><a class="toc-h2" href="#package-management">Package Management</a><a class="toc-h2" href="#部分特殊符号">部分特殊符号</a><a class="toc-h2" href="#函数">函数</a><a class="toc-h2" href="#c-命名空间">C++命名空间</a><a class="toc-h2" href="#c-输入输出">C++输入输出</a><a class="toc-h2" href="#c-中的数据">c++中的数据</a><a class="toc-h2" href="#c-数组">C++数组</a><a class="toc-h2" href="#动态内存">动态内存</a><a class="toc-h2" href="#c-指针与引用-classic-modern-ones">C++指针与引用（classic&amp;modern ones）</a><a class="toc-h2" href="#c-的继承">C++的继承</a><a class="toc-h2" href="#c-友元-类与函数">C++友元（类与函数）</a><a class="toc-h2" href="#usage-of-standard-template-library">Usage of Standard Template Library</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

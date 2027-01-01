@@ -1,40 +1,76 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="写完一个 GPU kernel，你怎么知道它「够不够快」？Profiling 不是跑一遍看个时间就完了——你需要知道测什么指标、怎么看数据、如何从数字反推瓶颈位置。本文是一份实用的 profiling 方法论。">
   <title>GPU 算子 Profiling 实战指南：测什么、怎么看、如何定位瓶颈 | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2026-06-07</p>
-        <h1>GPU 算子 Profiling 实战指南：测什么、怎么看、如何定位瓶颈</h1>
-        <div class="post-meta">
-          <span>2026-06-07</span>
-          <span class="tag">AI Infra</span><span class="tag">Triton</span><span class="tag">GPU 编程</span><span class="tag">Profiling</span><span class="tag">性能优化</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <p>写完一个 GPU kernel，你怎么知道它「够不够快」？Profiling 不是跑一遍看个时间就完了——你需要知道测什么指标、怎么看数据、如何从数字反推瓶颈位置。本文是一份实用的 profiling 方法论。</p>
-<hr>
-<h2 id="一、profiling-测什么？核心指标体系">一、Profiling 测什么？核心指标体系</h2>
-<h3 id="11-延迟（latency）">1.1 延迟（Latency）</h3>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2026">2026</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">GPU 算子 Profiling 实战指南：测什么、怎么看、如何定位瓶颈</h1>
+          <div class="article-meta"><time datetime="2026-06-07">2026-06-07</time><span class="dot" aria-hidden="true">·</span><span>约 3 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=AI%20Infra">AI Infra</a><a class="text-tag-link" href="../../posts/index.html?tag=Triton">Triton</a><a class="text-tag-link" href="../../posts/index.html?tag=GPU%20%E7%BC%96%E7%A8%8B">GPU 编程</a><a class="text-tag-link" href="../../posts/index.html?tag=Profiling">Profiling</a><a class="text-tag-link" href="../../posts/index.html?tag=%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96">性能优化</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（16）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#一-profiling-测什么-核心指标体系">一、Profiling 测什么？核心指标体系</a><a class="toc-h3" href="#1-1-延迟-latency">1.1 延迟（Latency）</a><a class="toc-h3" href="#1-2-吞吐量-throughput">1.2 吞吐量（Throughput）</a><a class="toc-h3" href="#1-3-硬件利用率指标">1.3 硬件利用率指标</a><a class="toc-h3" href="#1-4-stall-原因分析">1.4 Stall 原因分析</a><a class="toc-h2" href="#二-三层-profiling-工具链">二、三层 Profiling 工具链</a><a class="toc-h3" href="#2-1-gpu-event-timer-入门首选">2.1 GPU Event Timer — 入门首选</a><a class="toc-h3" href="#2-2-triton-print-autotuning-零成本诊断">2.2 TRITON_PRINT_AUTOTUNING — 零成本诊断</a><a class="toc-h3" href="#2-3-nsight-compute-深度定位">2.3 Nsight Compute — 深度定位</a><a class="toc-h2" href="#三-如何从-profiling-数据定位问题">三、如何从 Profiling 数据定位问题</a><a class="toc-h3" href="#场景-1-kernel-比预期慢-30-50">场景 1：Kernel 比预期慢 30-50%</a><a class="toc-h3" href="#场景-2-triton-kernel-比-pytorch-慢">场景 2：Triton kernel 比 PyTorch 慢</a><a class="toc-h3" href="#场景-3-memory-bound-kernel-带宽利用率低">场景 3：Memory-bound kernel 带宽利用率低</a><a class="toc-h3" href="#场景-4-matmul-的-flops-利用率上不去">场景 4：Matmul 的 FLOPS 利用率上不去</a><a class="toc-h2" href="#四-profiling-的黄金法则">四、Profiling 的黄金法则</a><a class="toc-h2" href="#五-profiling-log-模板">五、Profiling Log 模板</a></div>
+        </details>
+
+        <article class="prose">
+<p>写完一个 GPU kernel，你怎么知道它「够不够快」？Profiling 不是跑一遍看个时间就完了——你需要知道测什么指标、怎么看数据、如何从数字反推瓶颈位置。本文是一份实用的 profiling 方法论。</p>
+<h2 id="一-profiling-测什么-核心指标体系">一、Profiling 测什么？核心指标体系</h2>
+<h3 id="1-1-延迟-latency">1.1 延迟（Latency）</h3>
 <p>最基本的指标：kernel 执行一次要多久。</p>
 <pre><code>测量工具：
   torch.cuda.Event     → 毫秒级精度，适合 Triton kernel
@@ -47,7 +83,7 @@
 <li><code>torch.cuda.synchronize()</code> 保证 kernel 真正跑完</li>
 <li>多测几次取中位数或 p99，不要只看第一次</li>
 </ul>
-<h3 id="12-吞吐量（throughput）">1.2 吞吐量（Throughput）</h3>
+<h3 id="1-2-吞吐量-throughput">1.2 吞吐量（Throughput）</h3>
 <p>延迟的反面：单位时间能处理多少数据。</p>
 <pre><code>吞吐量 = 数据量 / 延迟
 
@@ -60,7 +96,7 @@
 <p>对 compute-bound kernel，用 <strong>FLOPS 利用率</strong>衡量：</p>
 <pre><code>FLOPS 利用率 = 实际 FLOPS / 理论峰值 FLOPS × 100%
 </code></pre>
-<h3 id="13-硬件利用率指标">1.3 硬件利用率指标</h3>
+<h3 id="1-3-硬件利用率指标">1.3 硬件利用率指标</h3>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -107,7 +143,7 @@
 <td>compute-bound kernel 应 &gt;50%</td>
 </tr>
 </tbody></table></div>
-<h3 id="14-stall-原因分析">1.4 Stall 原因分析</h3>
+<h3 id="1-4-stall-原因分析">1.4 Stall 原因分析</h3>
 <p>这是 Nsight Compute 最有价值的功能：<strong>你的 SM 在等什么？</strong></p>
 <div class="table-wrap"><table>
 <thead>
@@ -144,8 +180,7 @@
 </tr>
 </tbody></table></div>
 <p><strong>实战建议</strong>：跑 <code>ncu --set full</code> 然后直接看 &quot;Warp State Statistics&quot; 饼图，哪个颜色最大就先看哪个。</p>
-<hr>
-<h2 id="二、三层-profiling-工具链">二、三层 Profiling 工具链</h2>
+<h2 id="二-三层-profiling-工具链">二、三层 Profiling 工具链</h2>
 <pre><code>快速诊断（秒级）               深度分析（分钟级）              终极武器（小时级）
 ┌─────────────────┐    ┌─────────────────────┐    ┌──────────────────┐
 │ GPU Event Timer │ →  │ TRITON_PRINT_       │ →  │ Nsight Compute   │
@@ -154,7 +189,7 @@
 └─────────────────┘    └─────────────────────┘    └──────────────────┘
    自己写，秒出结果        环境变量，0 代码改动          硬件级，信息最全
 </code></pre>
-<h3 id="21-gpu-event-timer--入门首选">2.1 GPU Event Timer — 入门首选</h3>
+<h3 id="2-1-gpu-event-timer-入门首选">2.1 GPU Event Timer — 入门首选</h3>
 <pre><code class="hljs language-python"><span class="hljs-keyword">import</span> torch
 
 <span class="hljs-keyword">def</span> <span class="hljs-title function_">profile_kernel</span>(<span class="hljs-params">kernel, args, warmup=<span class="hljs-number">10</span></span>):
@@ -176,7 +211,7 @@
 </code></pre>
 <p><strong>什么时候够了？</strong> 对比两个实现谁快、验证优化有没有效果。</p>
 <p><strong>什么时候不够？</strong> 你想知道「为什么慢」——这时候上 Nsight。</p>
-<h3 id="22-triton_print_autotuning--零成本诊断">2.2 TRITON_PRINT_AUTOTUNING — 零成本诊断</h3>
+<h3 id="2-2-triton-print-autotuning-零成本诊断">2.2 TRITON_PRINT_AUTOTUNING — 零成本诊断</h3>
 <pre><code class="hljs language-bash">TRITON_PRINT_AUTOTUNING=1 python my_kernel.py
 </code></pre>
 <p>输出每个 config 的：</p>
@@ -194,7 +229,7 @@
 <li><code>n_spills=4</code>：少量 spill 可接受。超过 20 要考虑降低寄存器压力</li>
 <li><code>occupancy=0.50</code>：50% — 对 compute-bound kernel 够了，memory-bound 则偏低</li>
 </ul>
-<h3 id="23-nsight-compute--深度定位">2.3 Nsight Compute — 深度定位</h3>
+<h3 id="2-3-nsight-compute-深度定位">2.3 Nsight Compute — 深度定位</h3>
 <pre><code class="hljs language-bash"><span class="hljs-comment"># 快速看关键指标</span>
 ncu --<span class="hljs-built_in">set</span> basic python my_kernel.py
 
@@ -212,9 +247,8 @@ ncu --section MemoryWorkloadAnalysis python my_kernel.py
 <li><strong>Warp State Statistics</strong> — 饼图告诉你 SM 在等什么</li>
 <li><strong>Source View</strong> — 每条指令的 stall 原因，精准到行</li>
 </ol>
-<hr>
-<h2 id="三、如何从-profiling-数据定位问题">三、如何从 Profiling 数据定位问题</h2>
-<h3 id="场景-1：kernel-比预期慢-30-50">场景 1：Kernel 比预期慢 30-50%</h3>
+<h2 id="三-如何从-profiling-数据定位问题">三、如何从 Profiling 数据定位问题</h2>
+<h3 id="场景-1-kernel-比预期慢-30-50">场景 1：Kernel 比预期慢 30-50%</h3>
 <p><strong>诊断流程</strong>：</p>
 <pre><code>1. GPU Timer → 确认确实慢（排除 warmup 问题）
 2. TRITON_PRINT_AUTOTUNING → 看 n_regs / n_spills
@@ -228,7 +262,7 @@ ncu --section MemoryWorkloadAnalysis python my_kernel.py
    └─ Not Selected &gt; 50% → occupancy 太低
        └─ 优化：减少寄存器或 shared memory 用量
 </code></pre>
-<h3 id="场景-2：triton-kernel-比-pytorch-慢">场景 2：Triton kernel 比 PyTorch 慢</h3>
+<h3 id="场景-2-triton-kernel-比-pytorch-慢">场景 2：Triton kernel 比 PyTorch 慢</h3>
 <p>先确认对比是否公平：</p>
 <ul>
 <li>数据类型是否一致？（fp16 vs fp32 性能差 2-8 倍）</li>
@@ -240,7 +274,7 @@ ncu --section MemoryWorkloadAnalysis python my_kernel.py
 2. 看 PTX → 对比 PyTorch 版本的 PTX（用 ncu 抓）
 3. 检查是否有不必要的 global memory 往返
 </code></pre>
-<h3 id="场景-3：memory-bound-kernel-带宽利用率低">场景 3：Memory-bound kernel 带宽利用率低</h3>
+<h3 id="场景-3-memory-bound-kernel-带宽利用率低">场景 3：Memory-bound kernel 带宽利用率低</h3>
 <pre><code>ReLU 预期：~500 GB/s（接近峰值）
 实际：     ~200 GB/s        ← 问题
 
@@ -250,7 +284,7 @@ ncu --section MemoryWorkloadAnalysis python my_kernel.py
 □ 是否有隐式的 fp32→fp16 转换？（每次转换都多一次访存）
 □ Grid 是否足够大？（SM 没用满——56 个 SM 至少需要 56 个 block）
 </code></pre>
-<h3 id="场景-4：matmul-的-flops-利用率上不去">场景 4：Matmul 的 FLOPS 利用率上不去</h3>
+<h3 id="场景-4-matmul-的-flops-利用率上不去">场景 4：Matmul 的 FLOPS 利用率上不去</h3>
 <pre><code>Matmul 4096×4096×4096:
   理论 fp16 Tensor Core: ~178 TFLOPS
   实际:                  ~60 TFLOPS  ← 只有 34%
@@ -261,8 +295,7 @@ ncu --section MemoryWorkloadAnalysis python my_kernel.py
 □ K 是否能整除 BLOCK_K？（不能的话最后一个迭代浪费算力）
 □ num_stages 是否合适？（compute-bound kernel 只需 1-2 个 stage）
 </code></pre>
-<hr>
-<h2 id="四、profiling-的黄金法则">四、Profiling 的黄金法则</h2>
+<h2 id="四-profiling-的黄金法则">四、Profiling 的黄金法则</h2>
 <ol>
 <li><strong>先判断 bound 类型，再优化</strong> — memory-bound 和 compute-bound 的优化方向完全不同，别优化错了方向</li>
 <li><strong>不要过度相信理论峰值</strong> — 实际能达到 70-80% 理论峰值就很好了</li>
@@ -270,8 +303,7 @@ ncu --section MemoryWorkloadAnalysis python my_kernel.py
 <li><strong>一次只改一个变量</strong> — 同时改 BLOCK_SIZE 和 num_warps，你不知道哪个起了作用</li>
 <li><strong>记录每次 profiling</strong> — 维护一个 profiling log，不然过两天就忘了哪个 config 最快</li>
 </ol>
-<hr>
-<h2 id="五、profiling-log-模板">五、Profiling Log 模板</h2>
+<h2 id="五-profiling-log-模板">五、Profiling Log 模板</h2>
 <p>保持一个简单的记录习惯：</p>
 <pre><code>Kernel: gelu_fp16
 Date: 2026-06-07
@@ -288,21 +320,59 @@ GPU: RTX 4070 SUPER
 <hr>
 <p>本文是 Triton 系列的一部分。上一篇：<a href="/posts/2026-06-07/triton-performance-tuning-methodology.html">Triton 性能调优方法论</a></p>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=AI%20Infra">AI Infra</a><a class="text-tag-link" href="../../posts/index.html?tag=Triton">Triton</a><a class="text-tag-link" href="../../posts/index.html?tag=GPU%20%E7%BC%96%E7%A8%8B">GPU 编程</a><a class="text-tag-link" href="../../posts/index.html?tag=Profiling">Profiling</a><a class="text-tag-link" href="../../posts/index.html?tag=%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96">性能优化</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2026-06-07/triton-softmax-online.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">Triton GPU 编程入门（四）：Softmax 的两种写法与 Online 算法</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2026-06-07/triton-performance-tuning-methodology.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">Triton 性能调优方法论：Roofline、Profiling 与瓶颈诊断</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#一-profiling-测什么-核心指标体系">一、Profiling 测什么？核心指标体系</a><a class="toc-h3" href="#1-1-延迟-latency">1.1 延迟（Latency）</a><a class="toc-h3" href="#1-2-吞吐量-throughput">1.2 吞吐量（Throughput）</a><a class="toc-h3" href="#1-3-硬件利用率指标">1.3 硬件利用率指标</a><a class="toc-h3" href="#1-4-stall-原因分析">1.4 Stall 原因分析</a><a class="toc-h2" href="#二-三层-profiling-工具链">二、三层 Profiling 工具链</a><a class="toc-h3" href="#2-1-gpu-event-timer-入门首选">2.1 GPU Event Timer — 入门首选</a><a class="toc-h3" href="#2-2-triton-print-autotuning-零成本诊断">2.2 TRITON_PRINT_AUTOTUNING — 零成本诊断</a><a class="toc-h3" href="#2-3-nsight-compute-深度定位">2.3 Nsight Compute — 深度定位</a><a class="toc-h2" href="#三-如何从-profiling-数据定位问题">三、如何从 Profiling 数据定位问题</a><a class="toc-h3" href="#场景-1-kernel-比预期慢-30-50">场景 1：Kernel 比预期慢 30-50%</a><a class="toc-h3" href="#场景-2-triton-kernel-比-pytorch-慢">场景 2：Triton kernel 比 PyTorch 慢</a><a class="toc-h3" href="#场景-3-memory-bound-kernel-带宽利用率低">场景 3：Memory-bound kernel 带宽利用率低</a><a class="toc-h3" href="#场景-4-matmul-的-flops-利用率上不去">场景 4：Matmul 的 FLOPS 利用率上不去</a><a class="toc-h2" href="#四-profiling-的黄金法则">四、Profiling 的黄金法则</a><a class="toc-h2" href="#五-profiling-log-模板">五、Profiling Log 模板</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

@@ -1,44 +1,81 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="决策树是一个预测模型，它代表的是对象属性与对象值之间的一种映射关系。树中每个节点表示某个对象，而每个分叉路径则代表某个可能的属性值，而每个叶节点则对应从根节点到该叶节点所经历的路径所表示的对象的值。">
   <title>决策树（decision tree） | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2024-05-16</p>
-        <h1>决策树（decision tree）</h1>
-        <div class="post-meta">
-          <span>2024-05-16</span>
-          <span class="tag">data science</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <blockquote>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2024">2024</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">决策树（decision tree）</h1>
+          <div class="article-meta"><time datetime="2024-05-16">2024-05-16</time><span class="dot" aria-hidden="true">·</span><span>约 8 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=data%20science">data science</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（8）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#决策树介绍">决策树介绍</a><a class="toc-h2" href="#决策树的算法-types-of-decision-trees">决策树的算法（Types of Decision Trees）</a><a class="toc-h2" href="#信息熵介绍-entropy-and-information-gain">信息熵介绍 Entropy and Information Gain</a><a class="toc-h3" href="#基尼系数">基尼系数</a><a class="toc-h2" href="#决策树的优劣">决策树的优劣</a><a class="toc-h3" href="#优点">优点：</a><a class="toc-h3" href="#缺点">缺点</a><a class="toc-h2" href="#实践">实践：</a></div>
+        </details>
+
+        <article class="prose">
+<blockquote>
 </blockquote>
 <blockquote>
 <p>背景：决策树方法在分类、预测、规则提取等领域有着广泛应用。20世纪70年代后期和80年代初期，机器学习研究者J.Ross Quinlan提出了ID3算法以后，决策树在机器学习、数据挖掘领域得到极大的发展。Quinlan后来又提出了C4.5，成为新的监督学习算法。1984年，几位统计学家 提出了CART分类算法。ID3和CART算法几乎同时被提出，但都是采用类似的方法从训练样本中学习决策树。——《Python数据分析与挖掘实战》</p>
 </blockquote>
 <h2 id="决策树介绍">决策树介绍</h2>
 <p>决策树是一个预测模型，它代表的是对象属性与对象值之间的一种映射关系。树中每个节点表示某个对象，而每个分叉路径则代表某个可能的属性值，而每个叶节点则对应从根节点到该叶节点所经历的路径所表示的对象的值。</p>
-<p class="img-wrap"><a href="../../assets/images/2024/05/image-55.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/05/image-55.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/05/image-55.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/05/image-55.png" alt=""></a></p>
 <p>一个决策树包含三种类型的节点：</p>
 <ol>
 <li><p>决策节点：通常用矩形框来表示</p>
@@ -48,16 +85,16 @@
 <li><p>终结节点：通常用三角形来表示</p>
 </li>
 </ol>
-<p class="img-wrap"><a href="../../assets/images/2024/05/image-56.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/05/image-56.png" alt=""></a></p>
-<h2 id="决策树的算法（types-of-decision-trees）">决策树的算法（Types of Decision Trees）</h2>
-<p class="img-wrap"><a href="../../assets/images/2024/05/image-57.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/05/image-57.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/05/image-56.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/05/image-56.png" alt=""></a></p>
+<h2 id="决策树的算法-types-of-decision-trees">决策树的算法（Types of Decision Trees）</h2>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/05/image-57.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/05/image-57.png" alt=""></a></p>
 <p>**ID3:  **Ross Quinlan is credited within the development of ID3, which is shorthand for “Iterative Dichotomiser 3.” This algorithm leverages entropy and information gain as metrics to evaluate candidate splits. Some of Quinlan’s research on this algorithm from 1986 can be found <a href="https://hunch.net/~coms-4771/quinlan.pdf">here</a> (link resides outside ibm.com).<br>- ID3：Ross Quinlan参与了ID3的开发，这是“迭代二分器3”的简写。该算法利用熵和信息增益作为度量来评估候选分裂。Quinlan从1986年开始对该算法的一些ibm.com</p>
 <p>**C4.5:  **This algorithm is considered a later iteration of ID3, which was also developed by Quinlan. It can use information gain or gain ratios to evaluate split points within the decision trees.<br>- C4.5：该算法被认为是ID3的后期迭代，也是由Quinlan开发的。它可以使用信息增益或增益比来评估决策树中的分裂点。</p>
 <p>**CART:  **The term, CART, is an abbreviation for “classification and regression trees” and was introduced by Leo Breiman. This algorithm typically utilizes Gini impurity to identify the ideal attribute to split on. Gini impurity measures how often a randomly chosen attribute is misclassified. When evaluating using Gini impurity, a lower value is more ideal.<br>- CART：术语CART是“分类和回归树”的缩写，由Leo Breiman提出。该算法通常利用基尼不纯度来确定要分割的理想属性。基尼不纯度度量随机选择的属性被错误分类的频率。当使用Gini杂质进行评价时，较低的值更理想。</p>
 <p>要理解这三个算法，首先需要理解信息增益以及基尼杂质等的问题，所以我们先了解一下与信息增益密切相关的信息熵</p>
 <h2 id="信息熵介绍-entropy-and-information-gain">信息熵介绍 <em>Entropy and Information Gain</em></h2>
 <p>如果不先讨论熵，就很难解释信息增益。熵是一个源于信息论的概念，它衡量样本值的不纯性。它由以下公式定义，其中：</p>
-<p class="img-wrap"><a href="../../assets/images/2024/05/image-58.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/05/image-58.png" alt="Entropy formula"></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/05/image-58.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/05/image-58.png" alt="Entropy formula"></a></p>
 <ul>
 <li><p>S represents the data set that entropy is calculated<br>S表示计算熵的数据集</p>
 </li>
@@ -67,20 +104,20 @@
 </li>
 </ul>
 <p>熵值可以介于0和1之间。如果数据集S中的所有样本都属于一个类，则熵将等于零。如果一半的样本被分类为一类，另一半被分类为另一类，则熵将在1处达到最高。为了选择最好的特征进行分割并找到最佳决策树，应该使用具有最小熵的属性。信息增益表示在给定属性上分割之前和之后的熵的差异。具有最高信息增益的属性将产生最好的分裂，因为它在根据其目标分类对训练数据进行分类方面做得最好。以下则是条件熵的公式</p>
-<p class="img-wrap"><a href="https://pic3.zhimg.com/80/v2-258520a835d8d3b8d263d421fe6b5ba2_720w.jpg" target="_blank" title="点击查看大图"><img src="https://pic3.zhimg.com/80/v2-258520a835d8d3b8d263d421fe6b5ba2_720w.jpg" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="https://pic3.zhimg.com/80/v2-258520a835d8d3b8d263d421fe6b5ba2_720w.jpg"><img loading="lazy" decoding="async" src="https://pic3.zhimg.com/80/v2-258520a835d8d3b8d263d421fe6b5ba2_720w.jpg" alt=""></a></p>
 <p>决策树的划分依据是信息增益：</p>
 <p>所谓的信息增益是指特征A对训练数据集D的信息增益g（D,A）定义为集合D的信息熵H(D)与特征A给定条件下D的信息条件熵H(D|A)之差，即公式为：</p>
-<p class="img-wrap"><a href="../../assets/images/2024/05/image-59.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/05/image-59.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/05/image-59.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/05/image-59.png" alt=""></a></p>
 <p>一些例子</p>
-<p class="img-wrap"><a href="https://pic2.zhimg.com/80/v2-dc15f4c7cce3a0338a22ced08be2186d_720w.webp" target="_blank" title="点击查看大图"><img src="https://pic2.zhimg.com/80/v2-dc15f4c7cce3a0338a22ced08be2186d_720w.webp" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="https://pic2.zhimg.com/80/v2-dc15f4c7cce3a0338a22ced08be2186d_720w.webp"><img loading="lazy" decoding="async" src="https://pic2.zhimg.com/80/v2-dc15f4c7cce3a0338a22ced08be2186d_720w.webp" alt=""></a></p>
 <p>首先可以搓出最基本的决策树：</p>
-<p class="img-wrap"><a href="../../assets/images/2024/05/image-60.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/05/image-60.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2024/05/image-61.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/05/image-61.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/05/image-60.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/05/image-60.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/05/image-61.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/05/image-61.png" alt=""></a></p>
 <h3 id="基尼系数">基尼系数</h3>
 <p>除此之外我们还要考虑基尼杂质的问题，Gini杂质是数据集中的随机数据点如果根据数据集的类分布进行标记，则错误分类的概率。与熵类似，如果集合S是纯的（即属于一个类），那么它的不纯性为零。这由以下公式表示：（这个东西和熵很类似）</p>
-<p class="img-wrap"><a href="https://www.ibm.com/content/dam/connectedassets-adobe-cms/worldwide-content/cdp/cf/ul/g/54/f8/Gini-Impurity.png" target="_blank" title="点击查看大图"><img src="https://www.ibm.com/content/dam/connectedassets-adobe-cms/worldwide-content/cdp/cf/ul/g/54/f8/Gini-Impurity.png" alt="Gini impurity formula"></a></p>
+<p class="img-wrap"><a class="img-link" href="https://www.ibm.com/content/dam/connectedassets-adobe-cms/worldwide-content/cdp/cf/ul/g/54/f8/Gini-Impurity.png"><img loading="lazy" decoding="async" src="https://www.ibm.com/content/dam/connectedassets-adobe-cms/worldwide-content/cdp/cf/ul/g/54/f8/Gini-Impurity.png" alt="Gini impurity formula"></a></p>
 <h2 id="决策树的优劣">决策树的优劣</h2>
-<h3 id="优点：">优点：</h3>
+<h3 id="优点">优点：</h3>
 <p>**Easy to interpret:  **The Boolean logic and visual representations of decision trees make them easier to understand and consume. The hierarchical nature of a decision tree also makes it easy to see which attributes are most important, which isn’t always clear with other algorithms, like <a href="https://www.ibm.com/topics/neural-networks">neural networks</a>.<br>- 易于解释：决策树的布尔逻辑和可视化表示使其更容易理解和使用。决策树的层次性也使得它很容易看到哪些属性是最重要的，这在其他算法中并不总是很清楚，比如神经网络。</p>
 <p>**Little to no data preparation required:  **Decision trees have a number of characteristics, which make it more flexible than other classifiers. It can handle various data types—i.e. discrete or continuous values, and continuous values can be converted into categorical values through the use of thresholds. Additionally, it can also handle values with missing values, which can be problematic for other classifiers, like Naïve Bayes.<br>- 几乎不需要数据准备：决策树具有许多特性，这使得它比其他分类器更灵活。它可以处理各种数据类型，即离散或连续值，连续值可以通过使用阈值转换为分类值。此外，它还可以处理带有缺失值的值，这对于其他分类器（如朴素贝叶斯）来说可能是个问题。</p>
 <p><strong>- More flexible:</strong>  Decision trees can be leveraged for both classification and regression tasks, making it more flexible than some other algorithms. It’s also insensitive to underlying relationships between attributes; this means that if two variables are highly correlated, the algorithm will only choose one of the features to split on.<br>- 更灵活：决策树可以用于分类和回归任务，使其比其他算法更灵活。它对属性之间的底层关系也不敏感;这意味着如果两个变量高度相关，算法将只选择其中一个特征进行分割。</p>
@@ -88,7 +125,7 @@
 <p><strong>- Prone to overfitting:</strong>  Complex decision trees tend to overfit and do not generalize well to new data. This scenario can be avoided through the processes of pre-pruning or post-pruning. Pre-pruning halts tree growth when there is insufficient data while post-pruning removes subtrees with inadequate data after tree construction.<br>- 倾向于过拟合：复杂的决策树倾向于过拟合，并且不能很好地推广到新数据。这种情况可以通过预修剪或后修剪的过程来避免。当数据不足时，预修剪停止树的生长，而后修剪在树构建之后移除数据不足的子树。</p>
 <p>**- High variance estimators:  **Small variations within data can produce a very different decision tree. <a href="https://www.ibm.com/topics/bagging">Bagging</a>, or the averaging of estimates, can be a method of reducing variance of decision trees. However, this approach is limited as it can lead to highly correlated predictors.<br>- 高方差估计：数据中的微小变化可能会产生非常不同的决策树。Bagging或估计的平均值可以是减少决策树方差的方法。然而，这种方法是有限的，因为它可能导致高度相关的预测。</p>
 <p>**- More costly:  **Given that decision trees take a greedy search approach during construction, they can be more expensive to train compared to other algorithms.<br>- 更昂贵：鉴于决策树在构建过程中采用贪婪搜索方法，与其他算法相比，它们的训练成本可能更高。</p>
-<h2 id="实践：">实践：</h2>
+<h2 id="实践">实践：</h2>
 <p>我们试着使用决策树来解决Titanic Disaster这个预测模型</p>
 <pre><code># 首先导入需要的包
 </code></pre>
@@ -130,21 +167,59 @@ export_graphviz(dec, out_file=&quot;./tree.dot&quot;, feature_names=[&#x27;age&#
 <p>这边用到了一个我不熟悉领域的知识点，特征工程的提取处理，感觉新开一个坑来讨论一下这个东西</p>
 <p><a href="https://www.freezetheflame.cc/2024/05/17/%e7%89%b9%e5%be%81%e5%b7%a5%e7%a8%8b%ef%bc%88feature-engineering%ef%bc%89">https://www.freezetheflame.cc/2024/05/17/%e7%89%b9%e5%be%81%e5%b7%a5%e7%a8%8b%ef%bc%88feature-engineering%ef%bc%89</a></p>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=data%20science">data science</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2024-05-15/ray-marching.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">Ray Marching</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2024-05-17/特征工程（feature-engineering）.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">特征工程（Feature Engineering）</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#决策树介绍">决策树介绍</a><a class="toc-h2" href="#决策树的算法-types-of-decision-trees">决策树的算法（Types of Decision Trees）</a><a class="toc-h2" href="#信息熵介绍-entropy-and-information-gain">信息熵介绍 Entropy and Information Gain</a><a class="toc-h3" href="#基尼系数">基尼系数</a><a class="toc-h2" href="#决策树的优劣">决策树的优劣</a><a class="toc-h3" href="#优点">优点：</a><a class="toc-h3" href="#缺点">缺点</a><a class="toc-h2" href="#实践">实践：</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

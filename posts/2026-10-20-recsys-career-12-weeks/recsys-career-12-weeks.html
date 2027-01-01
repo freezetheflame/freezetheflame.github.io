@@ -1,37 +1,74 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="先把三句话钉在墙上（v1 这三条是对的，是全文地基）">
   <title>推荐系统业务岗：12 周准备路线 v2（从学习清单到投递闭环） | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2026-10-20</p>
-        <h1>推荐系统业务岗：12 周准备路线 v2（从学习清单到投递闭环）</h1>
-        <div class="post-meta">
-          <span>2026-10-20</span>
-          <span class="tag">推荐系统</span><span class="tag">求职</span><span class="tag">学习路线</span><span class="tag">AI Infra</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <blockquote>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2026">2026</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">推荐系统业务岗：12 周准备路线 v2（从学习清单到投递闭环）</h1>
+          <div class="article-meta"><time datetime="2026-10-20">2026-10-20</time><span class="dot" aria-hidden="true">·</span><span>约 16 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=%E6%8E%A8%E8%8D%90%E7%B3%BB%E7%BB%9F">推荐系统</a><a class="text-tag-link" href="../../posts/index.html?tag=%E6%B1%82%E8%81%8C">求职</a><a class="text-tag-link" href="../../posts/index.html?tag=%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF">学习路线</a><a class="text-tag-link" href="../../posts/index.html?tag=AI%20Infra">AI Infra</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（32）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#0-v1-缺什么-这次改了哪八处">0. v1 缺什么（这次改了哪八处）</a><a class="toc-h2" href="#1-先定靶-你要投什么-什么时候投">1. 先定靶：你要投什么、什么时候投</a><a class="toc-h2" href="#2-岗位画像-从-20-份-jd-反推证据">2. 岗位画像：从 20 份 JD 反推证据</a><a class="toc-h2" href="#3-总路线-4-周-mvp-8-周迭代-双轨并行">3. 总路线：4 周 MVP + 8 周迭代，双轨并行</a><a class="toc-h2" href="#4-项目设计-每个都补了完成定义">4. 项目设计（每个都补了完成定义）</a><a class="toc-h3" href="#项目-a-端到端两阶段推荐-脊柱-4-5-周">项目 A：端到端两阶段推荐（脊柱，4–5 周）</a><a class="toc-h3" href="#项目-b-曝光反馈-探索与-ab-差异化-2-周">项目 B：曝光反馈、探索与 AB（差异化，2 周）</a><a class="toc-h3" href="#项目-c-在线服务-2-周">项目 C：在线服务（2 周）</a><a class="toc-h3" href="#项目-d-差异化-可选-2-周">项目 D：差异化（可选，2 周）</a><a class="toc-h2" href="#5-评测与实验-这才是业务岗的护城河">5. 评测与实验：这才是业务岗的护城河</a><a class="toc-h3" href="#5-1-冻结评估口径-直接抄这个模板">5.1 冻结评估口径（直接抄这个模板）</a><a class="toc-h3" href="#5-2-显著性">5.2 显著性</a><a class="toc-h3" href="#5-3-离线涨-线上不涨的六个来源">5.3 离线涨、线上不涨的六个来源</a><a class="toc-h3" href="#5-4-ab-的六个检查项">5.4 AB 的六个检查项</a><a class="toc-h2" href="#6-知识地图-四层-每层验收问题">6. 知识地图（四层 + 每层验收问题）</a><a class="toc-h3" href="#第-1-层-模型-要能白板上推出来">第 1 层 模型：要能白板上推出来</a><a class="toc-h3" href="#第-2-层-系统-要能画链路图">第 2 层 系统：要能画链路图</a><a class="toc-h3" href="#第-3-层-业务与实验-要能算账">第 3 层 业务与实验：要能算账</a><a class="toc-h3" href="#第-4-层-前沿-加分-不是必需">第 4 层 前沿：加分，不是必需</a><a class="toc-h2" href="#7-12-周执行表-周粒度-含验收">7. 12 周执行表（周粒度，含验收）</a><a class="toc-h2" href="#8-面试准备-可排练版">8. 面试准备（可排练版）</a><a class="toc-h3" href="#8-1-手撕分级">8.1 手撕分级</a><a class="toc-h3" href="#8-2-系统设计七步">8.2 系统设计七步</a><a class="toc-h3" href="#8-3-业务-case-五步">8.3 业务 case 五步</a><a class="toc-h3" href="#8-4-八股四十八问">8.4 八股四十八问</a><a class="toc-h3" href="#8-5-三档讲述">8.5 三档讲述</a><a class="toc-h2" href="#9-投递策略与复盘">9. 投递策略与复盘</a><a class="toc-h2" href="#10-简历与差异化">10. 简历与差异化</a><a class="toc-h2" href="#11-砍单规则-只剩-6-周-2-周-3-天">11. 砍单规则：只剩 6 周 / 2 周 / 3 天</a><a class="toc-h2" href="#12-几个坑-v2-版">12. 几个坑（v2 版）</a><a class="toc-h2" href="#13-本周就动手-三件事-6-小时">13. 本周就动手（三件事，6 小时）</a><a class="toc-h2" href="#附-资源清单">附：资源清单</a></div>
+        </details>
+
+        <article class="prose">
+<blockquote>
 <p>2026-10-21 修订：v1 把&quot;学什么&quot;写清楚了，但漏了&quot;什么时候拿 offer&quot;。这一版重排了时间线（4 周 MVP + 8 周迭代）、给每个项目补了完成定义和验收口径、把&quot;实验与评测&quot;从三条 bullet 扩成一章，并修正了&quot;主打系统工程岗&quot;这个不太现实的定位。</p>
 </blockquote>
 <p>先把三句话钉在墙上（v1 这三条是对的，是全文地基）：</p>
@@ -40,7 +77,7 @@
 <li><strong>离线涨不等于线上涨</strong>。样本偏差、位置偏差、特征穿越，任何一个都能把 AUC 的 +2% 变成负收益。</li>
 <li><strong>模型不是唯一杠杆</strong>。重排打散、多样性配额、生态扶持，经常比换模型收益更大。</li>
 </ol>
-<h2 id="0-v1-缺什么（这次改了哪八处）">0. v1 缺什么（这次改了哪八处）</h2>
+<h2 id="0-v1-缺什么-这次改了哪八处">0. v1 缺什么（这次改了哪八处）</h2>
 <ol>
 <li><strong>终点错了。</strong> v1 的终点是&quot;第 12 周学完&quot;，简历整理在第 11 周、投递在第 12 周之后。求职计划的终点是 offer；正确做法是第 4 周末就有一份能投的简历。</li>
 <li><strong>没有岗位画像。</strong> 四类岗位只是分类，没落到&quot;目标公司 JD 出现频率 → 我拿什么证据回应&quot;。</li>
@@ -52,7 +89,7 @@
 <li><strong>面试准备不能排练。</strong> 缺三档讲述、追问清单、mock、复盘表。</li>
 </ol>
 <p>所以 v2 的结构是：<strong>定靶 → 4 周做出可投版本 → 8 周边投边补</strong>。</p>
-<h2 id="1-先定靶：你要投什么、什么时候投">1. 先定靶：你要投什么、什么时候投</h2>
+<h2 id="1-先定靶-你要投什么-什么时候投">1. 先定靶：你要投什么、什么时候投</h2>
 <p>三种情形，三种倒排。先对号入座，再往下看：</p>
 <div class="table-wrap"><table>
 <thead>
@@ -87,7 +124,7 @@
 </tr>
 </tbody></table></div>
 <p>定不下来就先按 A 走，但<strong>W4 之前必须开始投递</strong>——不管投不投得中，面试反馈是最好的需求文档。</p>
-<h2 id="2-岗位画像：从-20-份-jd-反推证据">2. 岗位画像：从 20 份 JD 反推证据</h2>
+<h2 id="2-岗位画像-从-20-份-jd-反推证据">2. 岗位画像：从 20 份 JD 反推证据</h2>
 <p>方法：拉 20 份目标 JD，把要求拆成&quot;能力 → 我有没有证据 → 证据在哪&quot;。这张表是你 12 周的验收清单，不是读书清单。</p>
 <div class="table-wrap"><table>
 <thead>
@@ -150,7 +187,7 @@
 <blockquote>
 <p>这张表里的&quot;频率&quot;是我看 JD 归纳的，<strong>你需要用自己的 20 份替换</strong>。不同公司差很多：字节重规模和 AB，美团重场景和供给，小红书重内容和多样性，快手重长序列。</p>
 </blockquote>
-<h2 id="3-总路线：4-周-mvp--8-周迭代，双轨并行">3. 总路线：4 周 MVP + 8 周迭代，双轨并行</h2>
+<h2 id="3-总路线-4-周-mvp-8-周迭代-双轨并行">3. 总路线：4 周 MVP + 8 周迭代，双轨并行</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -212,8 +249,8 @@
 </tr>
 </tbody></table></div>
 <p>原则只有一条：<strong>项目线永远领先面试线两周</strong>，因为面试问的是项目，不是知识点。</p>
-<h2 id="4-项目设计（每个都补了完成定义）">4. 项目设计（每个都补了完成定义）</h2>
-<h3 id="项目-a：端到端两阶段推荐（脊柱，45-周）">项目 A：端到端两阶段推荐（脊柱，4–5 周）</h3>
+<h2 id="4-项目设计-每个都补了完成定义">4. 项目设计（每个都补了完成定义）</h2>
+<h3 id="项目-a-端到端两阶段推荐-脊柱-4-5-周">项目 A：端到端两阶段推荐（脊柱，4–5 周）</h3>
 <ul>
 <li>数据：KuaiRec（带曝光反馈）或 Amazon Beauty；别只用 MovieLens-1M</li>
 <li>链路：多路召回（双塔 + i2i + 热门兜底）→ 精排（DIN）→ 重排（DPP / MMR）</li>
@@ -234,23 +271,23 @@
 </ul>
 </li>
 </ul>
-<h3 id="项目-b：曝光反馈、探索与-ab（差异化，2-周）">项目 B：曝光反馈、探索与 AB（差异化，2 周）</h3>
+<h3 id="项目-b-曝光反馈-探索与-ab-差异化-2-周">项目 B：曝光反馈、探索与 AB（差异化，2 周）</h3>
 <ul>
 <li>数据：KuaiRec（快手短视频）。它同时记录&quot;曝光了什么&quot;和&quot;没曝光什么&quot;（full exposure matrix），是少数能做 bandit 和曝光偏差实验的公开数据</li>
 <li>做什么：bandit 模拟器（用户响应模型 + 噪声 + 曝光反馈），对比 ε-greedy / UCB / Thompson；再做一个 AB 分析 notebook</li>
 <li><strong>AB notebook 必须包含</strong>：SRM 检查、样本量估算、CUPED 方差缩减、多重比较校正、护栏指标、新奇效应讨论</li>
 <li>产出：一页结论——&quot;什么条件下该多探索、代价多少、换回多少&quot;</li>
 </ul>
-<h3 id="项目-c：在线服务（2-周）">项目 C：在线服务（2 周）</h3>
+<h3 id="项目-c-在线服务-2-周">项目 C：在线服务（2 周）</h3>
 <ul>
 <li>栈：FastAPI + Faiss + Redis + Docker</li>
 <li>必须做：P99 压测（wrk / locust，写清并发、QPS、错误率口径）、超时预算拆解、限流、缓存击穿、依赖超时降级、特征一致性脚本、模型版本与灰度</li>
 <li>DoD：一条录屏——杀掉向量库 → 自动回落热门 → P99 恢复 → 告警触发</li>
 </ul>
-<h3 id="项目-d：差异化（可选，2-周）">项目 D：差异化（可选，2 周）</h3>
+<h3 id="项目-d-差异化-可选-2-周">项目 D：差异化（可选，2 周）</h3>
 <p>三选一：推荐鲁棒性评测（注入 / 投毒）、LLM4Rec 小实验（语义 ID 检索）、生态指标（多样性 / 流量集中度）。选和投递岗位最接近的那个，不要贪多。</p>
-<h2 id="5-评测与实验：这才是业务岗的护城河">5. 评测与实验：这才是业务岗的护城河</h2>
-<h3 id="51-冻结评估口径（直接抄这个模板）">5.1 冻结评估口径（直接抄这个模板）</h3>
+<h2 id="5-评测与实验-这才是业务岗的护城河">5. 评测与实验：这才是业务岗的护城河</h2>
+<h3 id="5-1-冻结评估口径-直接抄这个模板">5.1 冻结评估口径（直接抄这个模板）</h3>
 <ul>
 <li>数据版本 + 划分方式：按时间切，留最后 N 天做测试</li>
 <li>候选集：全库 or 采样 K（K 值写死）</li>
@@ -262,13 +299,13 @@
 <blockquote>
 <p>口径不冻结，数字就没有意义。面试官第一句通常就是&quot;你这个 0.xx 是怎么算出来的&quot;。</p>
 </blockquote>
-<h3 id="52-显著性">5.2 显著性</h3>
+<h3 id="5-2-显著性">5.2 显著性</h3>
 <ul>
 <li>论文里的 +2% 很可能是噪声。用 paired bootstrap 或置换检验，别只看均值</li>
 <li>多种子跑、报方差；单次结果不要写进简历</li>
 <li>差值不显著时，诚实写&quot;不显著&quot;，这比硬编一个提升更值钱</li>
 </ul>
-<h3 id="53-离线涨、线上不涨的六个来源">5.3 离线涨、线上不涨的六个来源</h3>
+<h3 id="5-3-离线涨-线上不涨的六个来源">5.3 离线涨、线上不涨的六个来源</h3>
 <ol>
 <li>样本选择偏差：只统计有曝光的样本</li>
 <li>位置偏差：越靠前越容易被点</li>
@@ -277,7 +314,7 @@
 <li>反馈循环：模型改变了未来的数据分布</li>
 <li>口径差异：离线全库 vs 线上候选集</li>
 </ol>
-<h3 id="54-ab-的六个检查项">5.4 AB 的六个检查项</h3>
+<h3 id="5-4-ab-的六个检查项">5.4 AB 的六个检查项</h3>
 <ol>
 <li>SRM：分流比例对不对（卡方检验）</li>
 <li>样本量：n ≈ 16σ²/δ²（80% 功效，α = 0.05）</li>
@@ -286,9 +323,9 @@
 <li>新奇效应：看 7 日曲线，别看首日</li>
 <li>护栏：延迟、错误率、负反馈率、多样性</li>
 </ol>
-<h2 id="6-知识地图（四层--每层验收问题）">6. 知识地图（四层 + 每层验收问题）</h2>
+<h2 id="6-知识地图-四层-每层验收问题">6. 知识地图（四层 + 每层验收问题）</h2>
 <p>四层保留 v1 的骨架，补上漏的，并给每层加了验收问题——答不出来就是没过。</p>
-<h3 id="第-1-层-模型：要能白板上推出来">第 1 层 模型：要能白板上推出来</h3>
+<h3 id="第-1-层-模型-要能白板上推出来">第 1 层 模型：要能白板上推出来</h3>
 <ul>
 <li>协同过滤 → 矩阵分解 → FM / FFM → 双塔（DSSM）</li>
 <li>GBDT + LR；要能解释它为什么被深度模型取代</li>
@@ -300,7 +337,7 @@
 <li>前沿：HSTU、OneRec（加分，不是主线）</li>
 </ul>
 <p><strong>验收</strong>：能不能画结构图并说清&quot;它解决了上一个方法的什么缺陷&quot;？能不能手推 FM 的 O(nk) 化简？</p>
-<h3 id="第-2-层-系统：要能画链路图">第 2 层 系统：要能画链路图</h3>
+<h3 id="第-2-层-系统-要能画链路图">第 2 层 系统：要能画链路图</h3>
 <ul>
 <li>全链路：日志 → 样本拼接 → 特征 → 训练 → 服务 → 多路召回 → 粗排 → 精排 → 重排 → 返回</li>
 <li>特征平台：离线 / 近线 / 在线三份特征怎么保证一致（工程岗最高频追问）</li>
@@ -310,7 +347,7 @@
 <li>补：日志到样本的时间对齐、训练-服务 skew、模型热更新与灰度</li>
 </ul>
 <p><strong>验收</strong>：能不能画出一个请求的完整超时预算，并说清哪一层超时该丢弃、哪一层该降级？</p>
-<h3 id="第-3-层-业务与实验：要能算账">第 3 层 业务与实验：要能算账</h3>
+<h3 id="第-3-层-业务与实验-要能算账">第 3 层 业务与实验：要能算账</h3>
 <ul>
 <li>指标：AUC / GAUC、NDCG@k、HR@k、覆盖率、多样性、时长、GMV、留存</li>
 <li>补：延迟转化与归因窗口、曝光未点击、pointwise / pairwise / listwise、校准</li>
@@ -319,9 +356,9 @@
 <li>偏差：位置偏差与去偏（PAL、特权特征蒸馏）、样本选择偏差（ESMM）</li>
 </ul>
 <p><strong>验收</strong>：给你一个&quot;离线 AUC 涨 0.5% 但 AB 不显著&quot;的场景，能不能在 5 分钟内说出三种排查方向？</p>
-<h3 id="第-4-层-前沿：加分，不是必需">第 4 层 前沿：加分，不是必需</h3>
+<h3 id="第-4-层-前沿-加分-不是必需">第 4 层 前沿：加分，不是必需</h3>
 <p>读工业论文的 20 分钟法：<strong>标题摘要 → 架构图 → 实验设置（数据规模、基线、延迟）→ 结论和适用边界 → 只记三句话</strong>。判断值不值得读只问一句：它解决了什么约束（规模 / 延迟 / 冷启动 / 多目标）？</p>
-<h2 id="7-12-周执行表（周粒度，含验收）">7. 12 周执行表（周粒度，含验收）</h2>
+<h2 id="7-12-周执行表-周粒度-含验收">7. 12 周执行表（周粒度，含验收）</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -425,14 +462,14 @@
 </tr>
 </tbody></table></div>
 <p>总计约 148 小时，平均每周 12 小时。<strong>允许掉一周链子，优先砍 W9。</strong></p>
-<h2 id="8-面试准备（可排练版）">8. 面试准备（可排练版）</h2>
-<h3 id="81-手撕分级">8.1 手撕分级</h3>
+<h2 id="8-面试准备-可排练版">8. 面试准备（可排练版）</h2>
+<h3 id="8-1-手撕分级">8.1 手撕分级</h3>
 <ul>
 <li><strong>A 级（必须无提示写出来）</strong>：LR 梯度推导、AUC（含并列）、TopK 堆、Attention / Self-Attention、FM 交叉项化简、负采样、in-batch negative loss</li>
 <li><strong>B 级（常考）</strong>：DIN attention、交叉熵梯度、KMeans、FTRL、快排 / 归并 / 二分、链表树遍历、DP</li>
 <li><strong>C 级（加分）</strong>：Transformer block、Beam Search、分布式 AUC（分桶）</li>
 </ul>
-<h3 id="82-系统设计七步">8.2 系统设计七步</h3>
+<h3 id="8-2-系统设计七步">8.2 系统设计七步</h3>
 <ol>
 <li>澄清约束：场景、DAU / QPS、延迟预算、可用性、冷启动、合规</li>
 <li>指标：北极星 + 护栏</li>
@@ -443,10 +480,10 @@
 <li>降级 / 容量 / 实验</li>
 </ol>
 <p><strong>画图 + 讲取舍，不要背结构。</strong> 面试官打断你的时候，往往是在问&quot;为什么不是另一种&quot;。</p>
-<h3 id="83-业务-case-五步">8.3 业务 case 五步</h3>
+<h3 id="8-3-业务-case-五步">8.3 业务 case 五步</h3>
 <p>定义指标 → 分层拆解（人群 / 场景 / 端 / 供给）→ 假设树 → 验证方案（数据 + AB + 样本量）→ 风险与长期效应 + 决策建议</p>
 <p>三个必练：新用户次日留存跌 3%、多样性下降但时长涨了、AB 不显著。</p>
-<h3 id="84-八股四十八问">8.4 八股四十八问</h3>
+<h3 id="8-4-八股四十八问">8.4 八股四十八问</h3>
 <ol>
 <li>样本与标签：曝光未点击算负样本吗；延迟转化与归因窗口怎么定；正负比例与采样对哪些指标有偏；样本权重的用法；位置偏差与 PAL；特征穿越的典型例子；训练 / 验证为什么不能随机切；冷启动样本怎么造</li>
 <li>特征与训练：类别特征编码与哈希冲突；embedding 维度怎么定；实时与离线特征一致性；特征重要性与 SHAP 的局限；归一化 / 分桶为什么很多模型不做；多值和序列特征怎么进模型；不收敛 / 过拟合怎么排查；增量训练 vs 全量重训</li>
@@ -455,7 +492,7 @@
 <li>实验与因果：分流哈希与一致性；SRM 出现说明什么；样本量与功效不足的后果；CUPED 的前提；多重比较校正；新奇效应与长期效应怎么测；反向实验 / holdout 什么时候用；观察性数据什么条件下能说因果</li>
 <li>系统与在线：一个请求的延迟预算怎么拆；超时预算怎么传播、下游超时怎么办；缓存击穿 / 雪崩怎么防；限流放哪层、限流后返回什么；模型热更新与灰度怎么做；向量检索的召回率-延迟权衡与增量更新；训练-服务 skew 怎么系统性发现；依赖挂了怎么定降级顺序</li>
 </ol>
-<h3 id="85-三档讲述">8.5 三档讲述</h3>
+<h3 id="8-5-三档讲述">8.5 三档讲述</h3>
 <p>同一个项目准备三个版本：<strong>30 秒（电梯）、3 分钟（一面）、10 分钟（深挖）</strong>。30 秒只讲&quot;业务问题 + 我的动作 + 结果数字&quot;；10 分钟要能讲清每一次取舍和失败。</p>
 <p><strong>录一遍自己的 3 分钟版本</strong>，回放时数&quot;嗯、然后、就是&quot;——这是最便宜的提升。</p>
 <h2 id="9-投递策略与复盘">9. 投递策略与复盘</h2>
@@ -507,11 +544,11 @@
 <li><strong>第一标签：评测与实验能力</strong>——这是业务岗最缺、也最容易补出差异的能力</li>
 <li><strong>第二标签：能压延迟</strong>——把模型压进延迟预算是硬通货，但别把它当主卖点</li>
 </ul>
-<h2 id="11-砍单规则：只剩-6-周--2-周--3-天">11. 砍单规则：只剩 6 周 / 2 周 / 3 天</h2>
+<h2 id="11-砍单规则-只剩-6-周-2-周-3-天">11. 砍单规则：只剩 6 周 / 2 周 / 3 天</h2>
 <p><strong>只剩 6 周</strong>：W1–2 项目 A 最小版（双塔 + 全库评估 + 一个精排 baseline）；W3–4 项目 B 的 AB notebook；W5 简历 + 投递；W6 手撕 + 系统设计。砍掉 C 和 D。</p>
 <p><strong>只剩 2 周</strong>：项目 A 只做双塔 + 全库评估 + 热门兜底对比；简历压到一页；手撕 A 级；系统设计白板走一遍。</p>
 <p><strong>面试前 3 天</strong>：只复习自己的项目 + A 级手撕 + 三个业务 case。<strong>不要读新论文。</strong></p>
-<h2 id="12-几个坑（v2-版）">12. 几个坑（v2 版）</h2>
+<h2 id="12-几个坑-v2-版">12. 几个坑（v2 版）</h2>
 <ul>
 <li><strong>学到第 12 周才开始投</strong>：这是最大的坑，v1 就踩了</li>
 <li>只做模型不做系统：一面问特征一致性就露馅</li>
@@ -522,13 +559,13 @@
 <li>简历写&quot;熟悉&quot;不写数字</li>
 <li>面试不复盘：同样的题挂三次</li>
 </ul>
-<h2 id="13-本周就动手（三件事，6-小时）">13. 本周就动手（三件事，6 小时）</h2>
+<h2 id="13-本周就动手-三件事-6-小时">13. 本周就动手（三件事，6 小时）</h2>
 <ol>
 <li>拉 20 份目标 JD，填完第 2 节那张表（2h）</li>
 <li>冻结评估口径 + 建实验台账（1h）</li>
 <li>用 RecBole 跑通 BPR 基线，记下 HR@10 与 NDCG@10（3h）</li>
 </ol>
-<h2 id="附：资源清单">附：资源清单</h2>
+<h2 id="附-资源清单">附：资源清单</h2>
 <p><strong>论文（按优先级读，每篇只回答一个问题）</strong></p>
 <div class="table-wrap"><table>
 <thead>
@@ -643,21 +680,59 @@
 <p><strong>书两本</strong>：王喆《深度学习推荐系统》（业务视角最好的一本）、项亮《推荐系统实践》（老，但当历史读）。</p>
 <p>计划是给人用的，不是给人看的。12 周里允许掉一周链子，但<strong>项目 A 必须完整跑完一遍</strong>——它是所有面试话题的载体。</p>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=%E6%8E%A8%E8%8D%90%E7%B3%BB%E7%BB%9F">推荐系统</a><a class="text-tag-link" href="../../posts/index.html?tag=%E6%B1%82%E8%81%8C">求职</a><a class="text-tag-link" href="../../posts/index.html?tag=%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF">学习路线</a><a class="text-tag-link" href="../../posts/index.html?tag=AI%20Infra">AI Infra</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2026-10-17-benchmark-gold-standard/benchmark-gold-standard.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">Benchmark 与金标：术语地图和一套可执行的标注方案</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2026-10-20-deepinfer-vs-sglang/deepinfer-vs-sglang.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">DeepInfer vs SGLang：源码级的系统边界比较</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#0-v1-缺什么-这次改了哪八处">0. v1 缺什么（这次改了哪八处）</a><a class="toc-h2" href="#1-先定靶-你要投什么-什么时候投">1. 先定靶：你要投什么、什么时候投</a><a class="toc-h2" href="#2-岗位画像-从-20-份-jd-反推证据">2. 岗位画像：从 20 份 JD 反推证据</a><a class="toc-h2" href="#3-总路线-4-周-mvp-8-周迭代-双轨并行">3. 总路线：4 周 MVP + 8 周迭代，双轨并行</a><a class="toc-h2" href="#4-项目设计-每个都补了完成定义">4. 项目设计（每个都补了完成定义）</a><a class="toc-h3" href="#项目-a-端到端两阶段推荐-脊柱-4-5-周">项目 A：端到端两阶段推荐（脊柱，4–5 周）</a><a class="toc-h3" href="#项目-b-曝光反馈-探索与-ab-差异化-2-周">项目 B：曝光反馈、探索与 AB（差异化，2 周）</a><a class="toc-h3" href="#项目-c-在线服务-2-周">项目 C：在线服务（2 周）</a><a class="toc-h3" href="#项目-d-差异化-可选-2-周">项目 D：差异化（可选，2 周）</a><a class="toc-h2" href="#5-评测与实验-这才是业务岗的护城河">5. 评测与实验：这才是业务岗的护城河</a><a class="toc-h3" href="#5-1-冻结评估口径-直接抄这个模板">5.1 冻结评估口径（直接抄这个模板）</a><a class="toc-h3" href="#5-2-显著性">5.2 显著性</a><a class="toc-h3" href="#5-3-离线涨-线上不涨的六个来源">5.3 离线涨、线上不涨的六个来源</a><a class="toc-h3" href="#5-4-ab-的六个检查项">5.4 AB 的六个检查项</a><a class="toc-h2" href="#6-知识地图-四层-每层验收问题">6. 知识地图（四层 + 每层验收问题）</a><a class="toc-h3" href="#第-1-层-模型-要能白板上推出来">第 1 层 模型：要能白板上推出来</a><a class="toc-h3" href="#第-2-层-系统-要能画链路图">第 2 层 系统：要能画链路图</a><a class="toc-h3" href="#第-3-层-业务与实验-要能算账">第 3 层 业务与实验：要能算账</a><a class="toc-h3" href="#第-4-层-前沿-加分-不是必需">第 4 层 前沿：加分，不是必需</a><a class="toc-h2" href="#7-12-周执行表-周粒度-含验收">7. 12 周执行表（周粒度，含验收）</a><a class="toc-h2" href="#8-面试准备-可排练版">8. 面试准备（可排练版）</a><a class="toc-h3" href="#8-1-手撕分级">8.1 手撕分级</a><a class="toc-h3" href="#8-2-系统设计七步">8.2 系统设计七步</a><a class="toc-h3" href="#8-3-业务-case-五步">8.3 业务 case 五步</a><a class="toc-h3" href="#8-4-八股四十八问">8.4 八股四十八问</a><a class="toc-h3" href="#8-5-三档讲述">8.5 三档讲述</a><a class="toc-h2" href="#9-投递策略与复盘">9. 投递策略与复盘</a><a class="toc-h2" href="#10-简历与差异化">10. 简历与差异化</a><a class="toc-h2" href="#11-砍单规则-只剩-6-周-2-周-3-天">11. 砍单规则：只剩 6 周 / 2 周 / 3 天</a><a class="toc-h2" href="#12-几个坑-v2-版">12. 几个坑（v2 版）</a><a class="toc-h2" href="#13-本周就动手-三件事-6-小时">13. 本周就动手（三件事，6 小时）</a><a class="toc-h2" href="#附-资源清单">附：资源清单</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

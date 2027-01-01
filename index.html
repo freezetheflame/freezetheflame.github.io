@@ -1,970 +1,271 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Freeze the Flame | 我的博客</title>
-  <style>
-    /* ══════ Design Tokens ══════ */
-    :root {
-      --bg: #f7f5f0;
-      --bg-panel: #fcfaf6;
-      --bg-hover: #f0ede5;
-      --bg-active: #e8e4da;
-      --fg: #1c1917;
-      --fg-muted: #78716c;
-      --fg-dim: #a8a29e;
-      --border: #e7e0d5;
-      --border-strong: #d6cec0;
-      --green: #2b725f;
-      --green-dark: #185948;
-      --blue: #315f9d;
-      --clay: #b76545;
-      --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
-      --sidebar-width: 270px;
-      --radius-sm: 6px;
-      --radius: 8px;
-      --transition: 150ms ease;
-    }
-
-    * { box-sizing: border-box; margin: 0; }
-    html { scroll-behavior: smooth; }
-
-    body {
-      display: grid;
-      grid-template-columns: var(--sidebar-width) 1fr;
-      min-height: 100vh;
-      color: var(--fg);
-      background: var(--bg);
-      font-family: var(--font-sans);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* ══════ SIDEBAR ══════ */
-    .sidebar {
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      background: var(--bg-panel);
-      border-right: 1px solid var(--border);
-      overflow: hidden;
-      z-index: 10;
-    }
-
-    .sidebar-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 16px 16px 14px;
-      text-decoration: none;
-      color: var(--fg);
-      font-weight: 700;
-      font-size: 15px;
-      letter-spacing: -0.01em;
-    }
-
-    .sidebar-brand-mark {
-      width: 30px; height: 30px;
-      display: grid; place-items: center;
-      border-radius: 7px;
-      background: var(--fg);
-      color: #fff;
-      font-size: 16px;
-      line-height: 1;
-    }
-
-    .sidebar-nav {
-      display: flex;
-      flex-direction: column;
-      padding: 0 8px 8px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .sidebar-nav a {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 10px;
-      border-radius: var(--radius-sm);
-      color: var(--fg-muted);
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 500;
-      transition: all var(--transition);
-    }
-
-    .sidebar-nav a:hover { background: var(--bg-hover); color: var(--fg); }
-    .sidebar-nav a.active { background: var(--bg-active); color: var(--fg); font-weight: 600; }
-
-    .sidebar-nav .nav-bot {
-      margin-top: 4px;
-      color: #fff;
-      background: var(--green);
-      border-radius: var(--radius-sm);
-    }
-    .sidebar-nav .nav-bot:hover { background: var(--green-dark); color: #fff; }
-
-    .sidebar-search {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .sidebar-search label {
-      display: block;
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--fg-dim);
-      margin-bottom: 6px;
-    }
-
-    .sidebar-search input {
-      width: 100%;
-      padding: 7px 10px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      background: var(--bg);
-      color: var(--fg);
-      font-size: 13px;
-      font-family: inherit;
-      outline: none;
-      transition: border-color var(--transition);
-    }
-
-    .sidebar-search input:focus { border-color: var(--border-strong); }
-
-    .sidebar-tags {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px 16px;
-    }
-
-    .sidebar-tags h4 {
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--fg-dim);
-      margin-bottom: 8px;
-    }
-
-    .tag-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-
-    .tag-pill {
-      padding: 3px 9px;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      background: transparent;
-      color: var(--fg-muted);
-      font-size: 12px;
-      font-family: inherit;
-      cursor: pointer;
-      transition: all var(--transition);
-      white-space: nowrap;
-    }
-
-    .tag-pill:hover { background: var(--bg-hover); color: var(--fg); border-color: var(--border-strong); }
-    .tag-pill.active { background: var(--green); color: #fff; border-color: var(--green); }
-
-    .tag-count { margin-left: 4px; opacity: 0.6; font-size: 11px; }
-    .tag-pill.active .tag-count { opacity: 0.9; }
-
-    .sidebar-footer {
-      padding: 10px 16px;
-      border-top: 1px solid var(--border);
-      font-size: 11px;
-      color: var(--fg-dim);
-    }
-
-    /* ══════ MAIN ══════ */
-    .main {
-      padding: 32px 40px 56px;
-      max-width: 820px;
-      width: 100%;
-    }
-
-    .hero {
-      margin-bottom: 36px;
-    }
-
-    .eyebrow {
-      display: inline-block;
-      margin-bottom: 10px;
-      padding: 4px 10px;
-      border: 1px solid rgba(43, 114, 95, 0.2);
-      border-radius: 999px;
-      color: var(--green-dark);
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    .hero h1 {
-      font-size: clamp(34px, 5vw, 56px);
-      font-weight: 750;
-      line-height: 1.06;
-      letter-spacing: -0.02em;
-      color: var(--fg);
-    }
-
-    .hero h1 span { display: block; }
-
-    .hero-copy {
-      margin-top: 14px;
-      color: var(--fg-muted);
-      font-size: 17px;
-      max-width: 600px;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 22px;
-    }
-
-    .btn {
-      min-height: 40px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: var(--radius-sm);
-      padding: 0 16px;
-      border: 1px solid transparent;
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 650;
-      transition: transform 120ms ease, box-shadow 120ms ease;
-    }
-
-    .btn:hover { transform: translateY(-1px); }
-    .btn-primary { background: var(--green); color: #fff; box-shadow: 0 8px 20px rgba(43, 114, 95, 0.18); }
-    .btn-primary:hover { background: var(--green-dark); }
-    .btn-secondary { background: var(--bg-panel); border-color: var(--border); color: var(--fg); }
-
-    /* ══════ Posts ══════ */
-    .section-header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .section-header h2 {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--fg);
-    }
-
-    .section-count {
-      font-size: 13px;
-      color: var(--fg-dim);
-    }
-
-    .active-filters {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 10px 0 16px;
-      padding: 8px 14px;
-      border-radius: var(--radius-sm);
-      background: rgba(43, 114, 95, 0.06);
-      font-size: 13px;
-      color: var(--fg-muted);
-    }
-
-    .active-filter-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: rgba(43, 114, 95, 0.14);
-      color: var(--green-dark);
-      font-weight: 700;
-    }
-
-    .active-filter-clear {
-      background: none; border: none;
-      color: var(--clay); font-size: 15px; cursor: pointer;
-    }
-
-    .post-list {
-      display: grid;
-      gap: 12px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .post-card {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 16px 18px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--bg-panel);
-      transition: border-color var(--transition), box-shadow var(--transition);
-    }
-
-    .post-card:hover {
-      border-color: var(--border-strong);
-      box-shadow: 0 2px 12px rgba(28, 25, 23, 0.06);
-    }
-
-    .post-card-body {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .post-card-title {
-      margin: 0 0 4px;
-      font-size: 17px;
-      font-weight: 650;
-      line-height: 1.3;
-    }
-
-    .post-card-title a {
-      color: var(--fg);
-      text-decoration: none;
-      transition: color var(--transition);
-    }
-
-    .post-card-title a:hover { color: var(--green); }
-
-    .post-preview {
-      margin: 0 0 8px;
-      color: var(--fg-muted);
-      font-size: 13px;
-      line-height: 1.55;
-      overflow: hidden;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-    }
-
-    .post-card-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .post-date { color: var(--fg-dim); font-size: 12px; }
-
-    .post-card-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
-
-    .post-tag {
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: rgba(49, 95, 157, 0.08);
-      color: var(--blue);
-      font-size: 11px;
-      font-weight: 600;
-    }
-
-    .post-card-arrow {
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 32px; height: 32px;
-      border-radius: var(--radius-sm);
-      color: var(--fg-dim);
-      text-decoration: none;
-      font-size: 16px;
-      transition: all var(--transition);
-    }
-
-    .post-card:hover .post-card-arrow {
-      background: var(--green);
-      color: #fff;
-    }
-
-    .view-all {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 20px;
-      color: var(--green);
-      text-decoration: none;
-      font-weight: 650;
-      font-size: 14px;
-      transition: gap var(--transition);
-    }
-
-    .view-all:hover { gap: 10px; }
-
-    .sr-only {
-      position: absolute; width: 1px; height: 1px;
-      padding: 0; margin: -1px; overflow: hidden;
-      clip: rect(0,0,0,0); white-space: nowrap; border: 0;
-    }
-
-    /* ══════ Responsive ══════ */
-    @media (max-width: 800px) {
-      body {
-        grid-template-columns: 1fr;
-      }
-      .sidebar {
-        position: relative;
-        height: auto;
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-      }
-      .sidebar-tags { max-height: 160px; }
-      .main { padding: 24px 20px 40px; }
-    }
-
-    @media (max-width: 480px) {
-      .main { padding: 18px 14px 32px; }
-      .hero h1 { font-size: 28px; }
-      .hero-actions { flex-direction: column; }
-      .btn { width: 100%; }
-    }
-  </style>
+  <meta name="description" content="Jiawei Shen 的个人博客：AI Infra、推理系统、Agent 安全、C++ 与图形学的学习笔记和工程实践。">
+  <title>Freeze the Flame — Jiawei Shen 的技术手记</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
+  <link rel="stylesheet" href="assets/site.css">
 </head>
-<body>
-  <!-- ── Sidebar ── -->
-  <aside class="sidebar">
-    <a class="sidebar-brand" href="index.html">
-      <span class="sidebar-brand-mark">F</span>
-      Freeze the Flame
-    </a>
-
-    <nav class="sidebar-nav">
-      <a href="index.html" class="active">首页</a>
-      <a href="posts/index.html">文章</a>
-      <a href="llm-wiki/index.html">LLM Wiki</a>
-      <a href="chatbot.html" class="nav-bot">Blog Bot</a>
-    </nav>
-
-    <div class="sidebar-search">
-      <label for="sidebarSearch">搜索</label>
-      <input type="text" id="sidebarSearch" placeholder="文章、主题、关键词...">
-    </div>
-
-    <div class="sidebar-tags">
-      <h4>标签</h4>
-      <div class="tag-list" id="tagList">
-        <button class="tag-pill" data-tag="Windows相关">Windows相关<span class="tag-count">25</span></button>
-          <button class="tag-pill" data-tag="AI">AI<span class="tag-count">17</span></button>
-          <button class="tag-pill" data-tag="AI Infra">AI Infra<span class="tag-count">17</span></button>
-          <button class="tag-pill" data-tag="LLM">LLM<span class="tag-count">14</span></button>
-          <button class="tag-pill" data-tag="Triton">Triton<span class="tag-count">13</span></button>
-          <button class="tag-pill" data-tag="计算机基础">计算机基础<span class="tag-count">13</span></button>
-          <button class="tag-pill" data-tag="C++">C++<span class="tag-count">12</span></button>
-          <button class="tag-pill" data-tag="CG">CG<span class="tag-count">12</span></button>
-          <button class="tag-pill" data-tag="服务器后端内容">服务器后端内容<span class="tag-count">12</span></button>
-          <button class="tag-pill" data-tag="深度学习">深度学习<span class="tag-count">11</span></button>
-          <button class="tag-pill" data-tag="GPU 编程">GPU 编程<span class="tag-count">9</span></button>
-          <button class="tag-pill" data-tag="Java">Java<span class="tag-count">9</span></button>
-          <button class="tag-pill" data-tag="CUDA">CUDA<span class="tag-count">7</span></button>
-          <button class="tag-pill" data-tag="data science">data science<span class="tag-count">7</span></button>
-          <button class="tag-pill" data-tag="算法与数据结构">算法与数据结构<span class="tag-count">7</span></button>
-          <button class="tag-pill" data-tag="agent">agent<span class="tag-count">6</span></button>
-          <button class="tag-pill" data-tag="agent安全">agent安全<span class="tag-count">6</span></button>
-          <button class="tag-pill" data-tag="gpu">gpu<span class="tag-count">6</span></button>
-          <button class="tag-pill" data-tag="python">python<span class="tag-count">6</span></button>
-          <button class="tag-pill" data-tag="triton">triton<span class="tag-count">6</span></button>
-          <button class="tag-pill" data-tag="推理优化">推理优化<span class="tag-count">6</span></button>
-          <button class="tag-pill" data-tag="AI Agent">AI Agent<span class="tag-count">5</span></button>
-          <button class="tag-pill" data-tag="MoE">MoE<span class="tag-count">5</span></button>
-          <button class="tag-pill" data-tag="系统设计">系统设计<span class="tag-count">5</span></button>
-          <button class="tag-pill" data-tag="llm">llm<span class="tag-count">4</span></button>
-          <button class="tag-pill" data-tag="性能优化">性能优化<span class="tag-count">4</span></button>
-          <button class="tag-pill" data-tag="软件工程理论">软件工程理论<span class="tag-count">4</span></button>
-          <button class="tag-pill" data-tag="AI算子">AI算子<span class="tag-count">3</span></button>
-          <button class="tag-pill" data-tag="kernel">kernel<span class="tag-count">3</span></button>
-          <button class="tag-pill" data-tag="PyTorch">PyTorch<span class="tag-count">3</span></button>
-          <button class="tag-pill" data-tag="security">security<span class="tag-count">3</span></button>
-          <button class="tag-pill" data-tag="transformer">transformer<span class="tag-count">3</span></button>
-          <button class="tag-pill" data-tag="图论">图论<span class="tag-count">3</span></button>
-          <button class="tag-pill" data-tag="架构设计">架构设计<span class="tag-count">3</span></button>
-          <button class="tag-pill" data-tag="算法">算法<span class="tag-count">3</span></button>
-          <button class="tag-pill" data-tag="论文解读">论文解读<span class="tag-count">3</span></button>
-          <button class="tag-pill" data-tag="量化">量化<span class="tag-count">3</span></button>
-          <button class="tag-pill" data-tag="FlashAttention">FlashAttention<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="framework">framework<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="fusion">fusion<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="GroupedTopK">GroupedTopK<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="memory">memory<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="MLIR">MLIR<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="mlp">mlp<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="PL理论">PL理论<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="PostgreSQL">PostgreSQL<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="rl">rl<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="RUST">RUST<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="skill">skill<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="Transformer">Transformer<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="vLLM">vLLM<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="供应链安全">供应链安全<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="入门">入门<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="北京大学">北京大学<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="基础语法">基础语法<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="宏观">宏观<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="权重空间编程">权重空间编程<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="研究提案">研究提案<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="算子优化">算子优化<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="经济">经济<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="编译器">编译器<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="论文综述">论文综述<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="评测">评测<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="课程学习">课程学习<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="转载">转载<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="软件工程">软件工程<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="随笔">随笔<span class="tag-count">2</span></button>
-          <button class="tag-pill" data-tag="2PC">2PC<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="activation">activation<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="Agentless">Agentless<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="ai-coding">ai-coding<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="AI-coding">AI-coding<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="AI编译">AI编译<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="algorithm">algorithm<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="architecture">architecture<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="ascend">ascend<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="Ascend">Ascend<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="attention">attention<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="autotune">autotune<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="AWQ">AWQ<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="backend">backend<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="benchmark">benchmark<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="CI">CI<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="Claude">Claude<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="claude-code">claude-code<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="CNN">CNN<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="Codex">Codex<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="cuBLAS">cuBLAS<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="cuDNN">cuDNN<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="CUTLASS">CUTLASS<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="debugging">debugging<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="deep-learning">deep-learning<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="deepseek">deepseek<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="dual-channel">dual-channel<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="einops">einops<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="eval">eval<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="FastAPI">FastAPI<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="FP8">FP8<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="fullstack">fullstack<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="fundamentals">fundamentals<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="geohash">geohash<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="GIS">GIS<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="GPTQ">GPTQ<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="GPU算子">GPU算子<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="GQA">GQA<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="Grok Build">Grok Build<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="Harness Engineering">Harness Engineering<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="Hermes">Hermes<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="ICLR">ICLR<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="idea">idea<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="INT4">INT4<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="INT8">INT8<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="Intel">Intel<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="internship">internship<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="java垃圾回收">java垃圾回收<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="KernelSwift">KernelSwift<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="Kernel生成">Kernel生成<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="Kubernetes">Kubernetes<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="KV Cache">KV Cache<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="layernorm">layernorm<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="Lean">Lean<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="Linux相关">Linux相关<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="LLM4Code">LLM4Code<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="LLM推理">LLM推理<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="MCP">MCP<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="MHA">MHA<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="MindSpeed">MindSpeed<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="MLA">MLA<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="multi-agent">multi-agent<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="Mutation Testing">Mutation Testing<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="MySQL">MySQL<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="npu">npu<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="nvidia">nvidia<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="ONNX">ONNX<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="OpenTelemetry">OpenTelemetry<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="OWASP">OWASP<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="performance">performance<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="pico">pico<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="Profiling">Profiling<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="prompt-injection">prompt-injection<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="Python">Python<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="React">React<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="Replay">Replay<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="rmsnorm">rmsnorm<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="ROCm">ROCm<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="Rust">Rust<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="Serena">Serena<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="sglang">sglang<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="Skill">Skill<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="SkillOpt">SkillOpt<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="skills">skills<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="Speculative Decoding">Speculative Decoding<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="SQL">SQL<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="swiglu">swiglu<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="tensor">tensor<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="TensorFlow">TensorFlow<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="threat-modeling">threat-modeling<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="Thrust">Thrust<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="TileLang">TileLang<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="tool-use">tool-use<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="tools">tools<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="TTT">TTT<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="TVM">TVM<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="TypeScript/JavaScript">TypeScript/JavaScript<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="xAI">xAI<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="入门教程">入门教程<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="最佳实践">最佳实践<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="最短路">最短路<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="分布式计算">分布式计算<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="博客">博客<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="可解释性">可解释性<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="合集">合集<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="后门">后门<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="基础知识">基础知识<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="多 Agent 编排">多 Agent 编排<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="威胁建模">威胁建模<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="学习路线">学习路线<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="安全">安全<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="安全测试">安全测试<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="定理证明">定理证明<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="小模型">小模型<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="工程">工程<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="差分测试">差分测试<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="幽灵GDP">幽灵GDP<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="开源工具">开源工具<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="形式化验证">形式化验证<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="微软">微软<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="性能基准">性能基准<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="技巧">技巧<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="技术调研">技术调研<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="投资">投资<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="护栏工程">护栏工程<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="推测解码">推测解码<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="推理加速">推理加速<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="推理引擎">推理引擎<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="推理系统">推理系统<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="推荐系统">推荐系统<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="教程">教程<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="数据增强">数据增强<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="数据库">数据库<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="数据结构">数据结构<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="期末复习">期末复习<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="架构分析">架构分析<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="标注">标注<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="框架">框架<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="模型架构">模型架构<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="模型编辑">模型编辑<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="求职">求职<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="注意力机制">注意力机制<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="测试生成">测试生成<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="源码分析">源码分析<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="研究笔记">研究笔记<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="研究综述">研究综述<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="硬件适配">硬件适配<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="科研前沿">科研前沿<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="稀疏模型">稀疏模型<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="稀疏计算">稀疏计算<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="算子">算子<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="算子测试">算子测试<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="算子研究">算子研究<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="精度测试">精度测试<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="系统工程">系统工程<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="自演进">自演进<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="融合算子">融合算子<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="计网">计网<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="设计模式">设计模式<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="调度器">调度器<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="调试工具">调试工具<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="质量保障">质量保障<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="路径规划">路径规划<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="路由">路由<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="软件安全">软件安全<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="软件测试">软件测试<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="金融">金融<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="高可用">高可用<span class="tag-count">1</span></button>
-          <button class="tag-pill" data-tag="高性能计算">高性能计算<span class="tag-count">1</span></button>
+<body data-root="">
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="index.html" aria-label="Freeze the Flame 首页">
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="index.html" aria-current="page">首页</a>
+          <a href="posts/index.html">文章</a>
+          <a href="llm-wiki/index.html">LLM Wiki</a>
+          <a href="chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
       </div>
     </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="index.html" aria-current="page">首页</a>
+      <a href="posts/index.html">文章</a>
+      <a href="llm-wiki/index.html">LLM Wiki</a>
+      <a href="chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
 
-    <div class="sidebar-footer">
-      共 187 篇文章
-    </div>
-  </aside>
-
-  <!-- ── Main Content ── -->
-  <main class="main">
-    <section class="hero">
-      <p class="eyebrow">LEARNING NOTES / ENGINEERING LOG</p>
-      <h1>
-        <span>把学习、实验</span>
-        <span>和灵感沉淀成</span>
-        <span>可回看的轨迹。</span>
-      </h1>
-      <p class="hero-copy">记录编程、系统、AI 与日常折腾；让思考留下温度、结构和下一次继续出发的位置。</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="posts/index.html">阅读文章</a>
-        <a class="btn btn-secondary" href="llm-wiki/index.html">LLM Wiki</a>
-        <a class="btn btn-secondary" href="chatbot.html">Blog Bot</a>
+  <main class="home-shell">
+    <section class="masthead">
+      <h1 class="masthead-title">Jiawei Shen 的技术手记</h1>
+      <p class="masthead-lead">南京大学研究生，关注 AI Infra、推理系统与 Agent 安全，也记录 C++、图形学和系统底层的实验与踩坑。</p>
+      <div class="masthead-meta">
+        <span>共 187 篇笔记，持续更新</span>
+        <a href="llm-wiki/index.html">另维护了一份 LLM 专题 Wiki →</a>
       </div>
     </section>
 
-    <section>
-      <div class="section-header">
-        <h2>最新文章</h2>
-        <span class="section-count" id="visibleCount">15 / 187</span>
+    <nav class="topic-strip" aria-label="常写主题">
+      <span class="topic-label">常写主题</span>
+      <div class="topic-links">
+          <a href="posts/index.html?tag=Windows%E7%9B%B8%E5%85%B3">Windows相关<span>25</span></a>
+          <a href="posts/index.html?tag=Triton">Triton<span>21</span></a>
+          <a href="posts/index.html?tag=LLM">LLM<span>18</span></a>
+          <a href="posts/index.html?tag=AI">AI<span>17</span></a>
+          <a href="posts/index.html?tag=AI%20Infra">AI Infra<span>17</span></a>
+          <a href="posts/index.html?tag=%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80">计算机基础<span>13</span></a>
+          <a href="posts/index.html?tag=C%2B%2B">C++<span>12</span></a>
+          <a href="posts/index.html?tag=CG">CG<span>12</span></a>
+          <a href="posts/index.html?tag=%E6%9C%8D%E5%8A%A1%E5%99%A8%E5%90%8E%E7%AB%AF%E5%86%85%E5%AE%B9">服务器后端内容<span>12</span></a>
+          <a href="posts/index.html?tag=%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0">深度学习<span>11</span></a>
+          <a href="posts/index.html?tag=GPU%20%E7%BC%96%E7%A8%8B">GPU 编程<span>9</span></a>
+          <a href="posts/index.html?tag=Java">Java<span>9</span></a>
+      </div>
+    </nav>
+
+    <section class="home-posts" aria-label="文章列表">
+      <div class="section-bar">
+        <h2>最新文章<span class="section-count" id="visibleCount">共 187 篇</span></h2>
+        <div class="inline-search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <label class="sr-only" for="homeSearch">搜索全部文章</label>
+          <input type="search" id="homeSearch" placeholder="搜索全部 187 篇文章…" autocomplete="off">
+          <button type="button" class="inline-search-clear" id="homeSearchClear" aria-label="清除搜索" hidden>×</button>
+        </div>
       </div>
 
-      <div class="active-filters" id="activeFilters" style="display:none"></div>
+      <div class="active-filter-bar" id="homeActiveFilters" hidden></div>
 
-      <ul class="post-list" id="postList">
-          <li class="post-card" data-tags="分布式计算,AI Infra,LLM,论文解读">
-            <div class="post-card-body">
-              <h3 class="post-card-title"><a href="posts/2026-12-30-distributed-computing-22-papers-bear-story/distributed-computing-22-papers-bear-story.html">分布式计算 22 篇论文：小熊宇宙大白话全集（含专有名词对照）</a></h3>
-              <p class="post-preview">阅读指南：把枯燥的分布式系统、大模型推理和 AI 芯片全变成“小熊王国”的日常故事！每篇故事都保留了考试必备的英文/中文专有名词，方便你一边笑一边把概念对号入座，最后附带一句考前秒记口诀</p>
-              <div class="post-card-meta">
-                <span class="post-date">2026-12-30</span>
-                <span class="post-card-tags"><span class="post-tag">分布式计算</span><span class="post-tag">AI Infra</span><span class="post-tag">LLM</span><span class="post-tag">论文解读</span></span>
-              </div>
-            </div>
-            <a href="posts/2026-12-30-distributed-computing-22-papers-bear-story/distributed-computing-22-papers-bear-story.html" class="post-card-arrow" aria-hidden="true">→</a>
-          </li>
-          <li class="post-card" data-tags="软件安全,课程学习,期末复习">
-            <div class="post-card-body">
-              <h3 class="post-card-title"><a href="posts/2026-12-27-software-security-final-review/software-security-final-review.html">软件安全期末复习资料（2026 期末适用版）</a></h3>
-              <p class="post-preview">本文为个人课程复习整理，仅供学习交流；教材原文与课件版权归原作者及出版社所有</p>
-              <div class="post-card-meta">
-                <span class="post-date">2026-12-27</span>
-                <span class="post-card-tags"><span class="post-tag">软件安全</span><span class="post-tag">课程学习</span><span class="post-tag">期末复习</span></span>
-              </div>
-            </div>
-            <a href="posts/2026-12-27-software-security-final-review/software-security-final-review.html" class="post-card-arrow" aria-hidden="true">→</a>
-          </li>
-          <li class="post-card" data-tags="agent安全,security,研究提案,prompt-injection,评测">
-            <div class="post-card-body">
-              <h3 class="post-card-title"><a href="posts/2026-12-26-three-dead-ends-tool-injection/three-dead-ends-tool-injection.html">Agent 工具注入防御的三个死穴：效用塌缩、自适应失效与检测—执行断层</a></h3>
-              <p class="post-preview">0 摘要 本文整理最近在 7B 规模上做工具响应注入防御时撞到的三组失败。它们不是三个独立的 bug，而是三个不同层面的研究问题： 1</p>
-              <div class="post-card-meta">
-                <span class="post-date">2026-12-26</span>
-                <span class="post-card-tags"><span class="post-tag">agent安全</span><span class="post-tag">security</span><span class="post-tag">研究提案</span><span class="post-tag">prompt-injection</span><span class="post-tag">评测</span></span>
-              </div>
-            </div>
-            <a href="posts/2026-12-26-three-dead-ends-tool-injection/three-dead-ends-tool-injection.html" class="post-card-arrow" aria-hidden="true">→</a>
-          </li>
-          <li class="post-card" data-tags="agent,security,agent安全,OWASP,threat-modeling">
-            <div class="post-card-body">
-              <h3 class="post-card-title"><a href="posts/2026-12-20-agent-security-taxonomies/agent-security-taxonomies.html">Agent 安全分类地图：OWASP ASI、AST10、MAESTRO、MITRE ATLAS 与 NIST AI RMF</a></h3>
-              <p class="post-preview">0 一套风险，五种问法 讨论 Agent 安全时，经常出现这样的对话：一方说&quot;这是 ASI07&quot;，另一方说&quot;这在 MAESTRO 第 3 层&quot;，第三个人说&quot;ATLAS 里对应哪个技术&quot;，第四个人问&quot;NIST 的 Measure 怎么落...</p>
-              <div class="post-card-meta">
-                <span class="post-date">2026-12-20</span>
-                <span class="post-card-tags"><span class="post-tag">agent</span><span class="post-tag">security</span><span class="post-tag">agent安全</span><span class="post-tag">OWASP</span><span class="post-tag">threat-modeling</span></span>
-              </div>
-            </div>
-            <a href="posts/2026-12-20-agent-security-taxonomies/agent-security-taxonomies.html" class="post-card-arrow" aria-hidden="true">→</a>
-          </li>
-          <li class="post-card" data-tags="投资,金融,基础知识,合集">
-            <div class="post-card-body">
-              <h3 class="post-card-title"><a href="posts/2026-11-30-finance-101-41/finance-101-41.html">每日金融小知识 41 讲：从股票到比特币</a></h3>
-              <p class="post-preview">这是 2026 年 10 月 22 日到 11 月 30 日每天一条的金融小知识合集，共 41 讲。每讲固定三段：一句话定义、一个具体例子、一个常见坑</p>
-              <div class="post-card-meta">
-                <span class="post-date">2026-11-30</span>
-                <span class="post-card-tags"><span class="post-tag">投资</span><span class="post-tag">金融</span><span class="post-tag">基础知识</span><span class="post-tag">合集</span></span>
-              </div>
-            </div>
-            <a href="posts/2026-11-30-finance-101-41/finance-101-41.html" class="post-card-arrow" aria-hidden="true">→</a>
-          </li>
-          <li class="post-card" data-tags="agent安全,权重空间编程,后门,研究提案,tool-use">
-            <div class="post-card-body">
-              <h3 class="post-card-title"><a href="posts/2026-11-16-structural-backdoor-wsp/structural-backdoor-wsp.html">结构性后门：当触发器就是 tool_use 本身——一个 WSP 边界研究提案</a></h3>
-              <p class="post-preview">问题 过去两周，权重空间编程（WSP）从&quot;LLM 能读写权重&quot;迅速走到了&quot;LLM 能写后门&quot;：arXiv 2611.17395 已经证明，通用模型可以在无数据、无前向、无梯度的条件下，往 MLP、ResNet 和 Qwen2.50.5...</p>
-              <div class="post-card-meta">
-                <span class="post-date">2026-11-16</span>
-                <span class="post-card-tags"><span class="post-tag">agent安全</span><span class="post-tag">权重空间编程</span><span class="post-tag">后门</span><span class="post-tag">研究提案</span><span class="post-tag">tool-use</span></span>
-              </div>
-            </div>
-            <a href="posts/2026-11-16-structural-backdoor-wsp/structural-backdoor-wsp.html" class="post-card-arrow" aria-hidden="true">→</a>
-          </li>
-          <li class="post-card" data-tags="权重空间编程,可解释性,LLM,模型编辑,论文综述">
-            <div class="post-card-body">
-              <h3 class="post-card-title"><a href="posts/2026-11-16-weight-space-programming/weight-space-programming.html">权重空间编程：LLM 直接读写神经网络权重，这件事到底有几分真</a></h3>
-              <p class="post-preview">一句话结论 2026 年 11 月 2 日，MIT CSAIL 的 DSPy 一作 Omar Khattab 团队发了一篇博客，主张通用 LLM 可以像读代码一样读、改、写另一个神经网络的权重——不过优化器、不过梯度、不写训练循环</p>
-              <div class="post-card-meta">
-                <span class="post-date">2026-11-16</span>
-                <span class="post-card-tags"><span class="post-tag">权重空间编程</span><span class="post-tag">可解释性</span><span class="post-tag">LLM</span><span class="post-tag">模型编辑</span><span class="post-tag">论文综述</span></span>
-              </div>
-            </div>
-            <a href="posts/2026-11-16-weight-space-programming/weight-space-programming.html" class="post-card-arrow" aria-hidden="true">→</a>
-          </li>
-          <li class="post-card" data-tags="agent,security,memory,论文综述">
-            <div class="post-card-body">
-              <h3 class="post-card-title"><a href="posts/2026-11-03-agent-memory-security/agent-memory-security.html">Agent 记忆系统的安全边界：从记忆投毒到跨边界溯源</a></h3>
-              <p class="post-preview">1 问题背景 当 LLM Agent 从一次性对话走向长期运行，其记忆——工具描述、工具返回结果、缓存与恢复机制中的状态——不再随会话结束而消失。持久化把原本一次性的注入攻击变成长期攻击面：一次被污染的写入会在后续多次执行中被反复读取...</p>
-              <div class="post-card-meta">
-                <span class="post-date">2026-11-03</span>
-                <span class="post-card-tags"><span class="post-tag">agent</span><span class="post-tag">security</span><span class="post-tag">memory</span><span class="post-tag">论文综述</span></span>
-              </div>
-            </div>
-            <a href="posts/2026-11-03-agent-memory-security/agent-memory-security.html" class="post-card-arrow" aria-hidden="true">→</a>
-          </li>
-          <li class="post-card" data-tags="AI Infra,推理系统,sglang,deepseek,源码分析">
-            <div class="post-card-body">
-              <h3 class="post-card-title"><a href="posts/2026-10-20-deepinfer-vs-sglang/deepinfer-vs-sglang.html">DeepInfer vs SGLang：源码级的系统边界比较</a></h3>
-              <p class="post-preview">这份对比想解决什么问题 把 DeepInfer 和 SGLang 放在一起，最常见的两类结论都不太有用：一类是&quot;DeepInfer 是 DeepSeek 官方的高性能框架，肯定更强&quot;；另一类是&quot;SGLang 生态大、功能全，肯定更成熟...</p>
-              <div class="post-card-meta">
-                <span class="post-date">2026-10-20</span>
-                <span class="post-card-tags"><span class="post-tag">AI Infra</span><span class="post-tag">推理系统</span><span class="post-tag">sglang</span><span class="post-tag">deepseek</span><span class="post-tag">源码分析</span></span>
-              </div>
-            </div>
-            <a href="posts/2026-10-20-deepinfer-vs-sglang/deepinfer-vs-sglang.html" class="post-card-arrow" aria-hidden="true">→</a>
-          </li>
-          <li class="post-card" data-tags="推荐系统,求职,学习路线,AI Infra">
-            <div class="post-card-body">
-              <h3 class="post-card-title"><a href="posts/2026-10-20-recsys-career-12-weeks/recsys-career-12-weeks.html">推荐系统业务岗：12 周准备路线 v2（从学习清单到投递闭环）</a></h3>
-              <p class="post-preview">20261021 修订：v1 把&quot;学什么&quot;写清楚了，但漏了&quot;什么时候拿 offer&quot;。这一版重排了时间线（4 周 MVP + 8 周迭代）、给每个项目补了完成定义和验收口径、把&quot;实验与评测&quot;从三条 bullet 扩成一章，并修正了&quot;主...</p>
-              <div class="post-card-meta">
-                <span class="post-date">2026-10-20</span>
-                <span class="post-card-tags"><span class="post-tag">推荐系统</span><span class="post-tag">求职</span><span class="post-tag">学习路线</span><span class="post-tag">AI Infra</span></span>
-              </div>
-            </div>
-            <a href="posts/2026-10-20-recsys-career-12-weeks/recsys-career-12-weeks.html" class="post-card-arrow" aria-hidden="true">→</a>
-          </li>
-          <li class="post-card" data-tags="benchmark,评测,标注,LLM">
-            <div class="post-card-body">
-              <h3 class="post-card-title"><a href="posts/2026-10-17-benchmark-gold-standard/benchmark-gold-standard.html">Benchmark 与金标：术语地图和一套可执行的标注方案</a></h3>
-              <p class="post-preview">这篇解决什么问题 做抽取类任务（从文档、代码里抽结构化标签）时，有两件事最容易被含糊带过：&quot;金标&quot;到底指什么，以及一个 benchmark 究竟由哪些部件组成。含糊的后果很具体——报告里的 precision 和 recall 其实是...</p>
-              <div class="post-card-meta">
-                <span class="post-date">2026-10-17</span>
-                <span class="post-card-tags"><span class="post-tag">benchmark</span><span class="post-tag">评测</span><span class="post-tag">标注</span><span class="post-tag">LLM</span></span>
-              </div>
-            </div>
-            <a href="posts/2026-10-17-benchmark-gold-standard/benchmark-gold-standard.html" class="post-card-arrow" aria-hidden="true">→</a>
-          </li>
-          <li class="post-card" data-tags="算法与数据结构,图论,路径规划,AI Agent">
-            <div class="post-card-body">
-              <h3 class="post-card-title"><a href="posts/2026-09-11-path-construction/path-construction.html">从最短路到路径构建：图是怎么被定义出来的</a></h3>
-              <p class="post-preview">三个词不是并列关系 最短路径、寻路、路径构建，看起来是同一类话题的三个说法。实际上它们是同一个问题在三层抽象上的展开，而这三层的难度和成熟度差异极大：</p>
-              <div class="post-card-meta">
-                <span class="post-date">2026-09-11</span>
-                <span class="post-card-tags"><span class="post-tag">算法与数据结构</span><span class="post-tag">图论</span><span class="post-tag">路径规划</span><span class="post-tag">AI Agent</span></span>
-              </div>
-            </div>
-            <a href="posts/2026-09-11-path-construction/path-construction.html" class="post-card-arrow" aria-hidden="true">→</a>
-          </li>
-          <li class="post-card" data-tags="agent安全,llm,skill,供应链安全,安全测试">
-            <div class="post-card-body">
-              <h3 class="post-card-title"><a href="posts/2026-09-01-agent-skill-runtime-risk/agent-skill-runtime-risk.html">Agent Skill 的运行时动态风险分析</a></h3>
-              <p class="post-preview">背景：Skill 成为新的软件供应链对象 2025 年以来，Agent 生态出现了一个明显的趋势：能力不再以单一工具或插件的形式分发，而是打包成 Skill——一个面向智能体的可分发&quot;能力包&quot;。Claude Code 的 、DeepS...</p>
-              <div class="post-card-meta">
-                <span class="post-date">2026-09-01</span>
-                <span class="post-card-tags"><span class="post-tag">agent安全</span><span class="post-tag">llm</span><span class="post-tag">skill</span><span class="post-tag">供应链安全</span><span class="post-tag">安全测试</span></span>
-              </div>
-            </div>
-            <a href="posts/2026-09-01-agent-skill-runtime-risk/agent-skill-runtime-risk.html" class="post-card-arrow" aria-hidden="true">→</a>
-          </li>
-          <li class="post-card" data-tags="论文解读,agent安全,llm,skill,供应链安全">
-            <div class="post-card-body">
-              <h3 class="post-card-title"><a href="posts/2026-09-01-composkill-skill-chain/composkill-skill-chain.html">CompoSkill 论文解读：每个技能都过了扫描器，攻击链却还是触发了</a></h3>
-              <p class="post-preview">Skill 扫描器认证的是&quot;节点&quot;，而攻击藏在&quot;节点之间的路径&quot;里</p>
-              <div class="post-card-meta">
-                <span class="post-date">2026-09-01</span>
-                <span class="post-card-tags"><span class="post-tag">论文解读</span><span class="post-tag">agent安全</span><span class="post-tag">llm</span><span class="post-tag">skill</span><span class="post-tag">供应链安全</span></span>
-              </div>
-            </div>
-            <a href="posts/2026-09-01-composkill-skill-chain/composkill-skill-chain.html" class="post-card-arrow" aria-hidden="true">→</a>
-          </li>
-          <li class="post-card" data-tags="安全,威胁建模,agent安全,llm,框架">
-            <div class="post-card-body">
-              <h3 class="post-card-title"><a href="posts/2026-09-01-security-framework-axes/security-framework-axes.html">安全分类框架的本质：每根轴回答一个不同的问题</a></h3>
-              <p class="post-preview">一个框架 = 选一根轴 + 在轴上枚举 安全领域有一批公认的分类框架，但很少有人停下来想：它们之间的本质区别是什么</p>
-              <div class="post-card-meta">
-                <span class="post-date">2026-09-01</span>
-                <span class="post-card-tags"><span class="post-tag">安全</span><span class="post-tag">威胁建模</span><span class="post-tag">agent安全</span><span class="post-tag">llm</span><span class="post-tag">框架</span></span>
-              </div>
-            </div>
-            <a href="posts/2026-09-01-security-framework-axes/security-framework-axes.html" class="post-card-arrow" aria-hidden="true">→</a>
-          </li>
+      <ul class="post-rows" id="postList" data-home-posts>
+        <li class="post-row">
+          <time class="post-row-date" datetime="2026-12-30">2026-12-30</time>
+          <div class="post-row-body">
+            <h3 class="post-row-title"><a href="posts/2026-12-30-distributed-computing-22-papers-bear-story/distributed-computing-22-papers-bear-story.html">分布式计算 22 篇论文：小熊宇宙大白话全集（含专有名词对照）</a></h3>
+            <p class="post-row-preview">这份笔记覆盖什么：四幕 22 篇——经典分布式计算与存储（1–3）、高性能数据中心 RPC（4–9）、LLM 推理与范式（10–14）、AI 加速器与超节点（15–22）。</p>
+            <div class="post-row-tags text-tag-links"><a class="text-tag-link" href="posts/index.html?tag=%E5%88%86%E5%B8%83%E5%BC%8F%E8%AE%A1%E7%AE%97" data-tag="分布式计算">分布式计算</a><a class="text-tag-link" href="posts/index.html?tag=AI%20Infra" data-tag="AI Infra">AI Infra</a><a class="text-tag-link" href="posts/index.html?tag=LLM" data-tag="LLM">LLM</a><a class="text-tag-link" href="posts/index.html?tag=%E8%AE%BA%E6%96%87%E8%A7%A3%E8%AF%BB" data-tag="论文解读">论文解读</a></div>
+          </div>
+          <span class="post-row-arrow" aria-hidden="true">→</span>
+        </li>
+        <li class="post-row">
+          <time class="post-row-date" datetime="2026-12-27">2026-12-27</time>
+          <div class="post-row-body">
+            <h3 class="post-row-title"><a href="posts/2026-12-27-software-security-final-review/software-security-final-review.html">软件安全期末复习资料（2026 期末适用版）</a></h3>
+            <p class="post-row-preview">本资料根据任课教师今年给出的考试范围整理：第 1、2、3、5、6、7、8、9、12、14 章（共 10 章）。</p>
+            <div class="post-row-tags text-tag-links"><a class="text-tag-link" href="posts/index.html?tag=%E8%BD%AF%E4%BB%B6%E5%AE%89%E5%85%A8" data-tag="软件安全">软件安全</a><a class="text-tag-link" href="posts/index.html?tag=%E8%AF%BE%E7%A8%8B%E5%AD%A6%E4%B9%A0" data-tag="课程学习">课程学习</a><a class="text-tag-link" href="posts/index.html?tag=%E6%9C%9F%E6%9C%AB%E5%A4%8D%E4%B9%A0" data-tag="期末复习">期末复习</a></div>
+          </div>
+          <span class="post-row-arrow" aria-hidden="true">→</span>
+        </li>
+        <li class="post-row">
+          <time class="post-row-date" datetime="2026-12-26">2026-12-26</time>
+          <div class="post-row-body">
+            <h3 class="post-row-title"><a href="posts/2026-12-26-three-dead-ends-tool-injection/three-dead-ends-tool-injection.html">Agent 工具注入防御的三个死穴：效用塌缩、自适应失效与检测—执行断层</a></h3>
+            <p class="post-row-preview">本文整理最近在 7B 规模上做工具响应注入防御时撞到的三组失败。它们不是三个独立的 bug，而是三个不同层面的研究问题</p>
+            <div class="post-row-tags text-tag-links"><a class="text-tag-link" href="posts/index.html?tag=agent%E5%AE%89%E5%85%A8" data-tag="agent安全">agent安全</a><a class="text-tag-link" href="posts/index.html?tag=security" data-tag="security">security</a><a class="text-tag-link" href="posts/index.html?tag=%E7%A0%94%E7%A9%B6%E6%8F%90%E6%A1%88" data-tag="研究提案">研究提案</a><a class="text-tag-link" href="posts/index.html?tag=prompt-injection" data-tag="prompt-injection">prompt-injection</a><a class="text-tag-link" href="posts/index.html?tag=%E8%AF%84%E6%B5%8B" data-tag="评测">评测</a></div>
+          </div>
+          <span class="post-row-arrow" aria-hidden="true">→</span>
+        </li>
+        <li class="post-row">
+          <time class="post-row-date" datetime="2026-12-20">2026-12-20</time>
+          <div class="post-row-body">
+            <h3 class="post-row-title"><a href="posts/2026-12-20-agent-security-taxonomies/agent-security-taxonomies.html">Agent 安全分类地图：OWASP ASI、AST10、MAESTRO、MITRE ATLAS 与 NIST AI RMF</a></h3>
+            <p class="post-row-preview">讨论 Agent 安全时，经常出现这样的对话：一方说&quot;这是 ASI07&quot;，另一方说&quot;这在 MAESTRO 第 3 层&quot;，第三个人说&quot;ATLAS 里对应哪个技术&quot;，第四个人问&quot;NIST 的 Measure 怎么落地&quot;。</p>
+            <div class="post-row-tags text-tag-links"><a class="text-tag-link" href="posts/index.html?tag=agent" data-tag="agent">agent</a><a class="text-tag-link" href="posts/index.html?tag=security" data-tag="security">security</a><a class="text-tag-link" href="posts/index.html?tag=agent%E5%AE%89%E5%85%A8" data-tag="agent安全">agent安全</a><a class="text-tag-link" href="posts/index.html?tag=OWASP" data-tag="OWASP">OWASP</a><a class="text-tag-link" href="posts/index.html?tag=threat-modeling" data-tag="threat-modeling">threat-modeling</a></div>
+          </div>
+          <span class="post-row-arrow" aria-hidden="true">→</span>
+        </li>
+        <li class="post-row">
+          <time class="post-row-date" datetime="2026-11-30">2026-11-30</time>
+          <div class="post-row-body">
+            <h3 class="post-row-title"><a href="posts/2026-11-30-finance-101-41/finance-101-41.html">每日金融小知识 41 讲：从股票到比特币</a></h3>
+            <p class="post-row-preview">这是 2026 年 10 月 22 日到 11 月 30 日每天一条的金融小知识合集，共 41 讲。每讲固定三段：一句话定义、一个具体例子、一个常见坑。</p>
+            <div class="post-row-tags text-tag-links"><a class="text-tag-link" href="posts/index.html?tag=%E6%8A%95%E8%B5%84" data-tag="投资">投资</a><a class="text-tag-link" href="posts/index.html?tag=%E9%87%91%E8%9E%8D" data-tag="金融">金融</a><a class="text-tag-link" href="posts/index.html?tag=%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86" data-tag="基础知识">基础知识</a><a class="text-tag-link" href="posts/index.html?tag=%E5%90%88%E9%9B%86" data-tag="合集">合集</a></div>
+          </div>
+          <span class="post-row-arrow" aria-hidden="true">→</span>
+        </li>
+        <li class="post-row">
+          <time class="post-row-date" datetime="2026-11-16">2026-11-16</time>
+          <div class="post-row-body">
+            <h3 class="post-row-title"><a href="posts/2026-11-16-structural-backdoor-wsp/structural-backdoor-wsp.html">结构性后门：当触发器就是 tool_use 本身——一个 WSP 边界研究提案</a></h3>
+            <p class="post-row-preview">过去两周，权重空间编程（WSP）从&quot;LLM 能读写权重&quot;迅速走到了&quot;LLM 能写后门&quot;：arXiv 2611.17395 已经证明，通用模型可以在无数据、无前向、无梯度的条件下，往 MLP、ResNet 和 Qwen…</p>
+            <div class="post-row-tags text-tag-links"><a class="text-tag-link" href="posts/index.html?tag=agent%E5%AE%89%E5%85%A8" data-tag="agent安全">agent安全</a><a class="text-tag-link" href="posts/index.html?tag=%E6%9D%83%E9%87%8D%E7%A9%BA%E9%97%B4%E7%BC%96%E7%A8%8B" data-tag="权重空间编程">权重空间编程</a><a class="text-tag-link" href="posts/index.html?tag=%E5%90%8E%E9%97%A8" data-tag="后门">后门</a><a class="text-tag-link" href="posts/index.html?tag=%E7%A0%94%E7%A9%B6%E6%8F%90%E6%A1%88" data-tag="研究提案">研究提案</a><a class="text-tag-link" href="posts/index.html?tag=tool-use" data-tag="tool-use">tool-use</a></div>
+          </div>
+          <span class="post-row-arrow" aria-hidden="true">→</span>
+        </li>
+        <li class="post-row">
+          <time class="post-row-date" datetime="2026-11-16">2026-11-16</time>
+          <div class="post-row-body">
+            <h3 class="post-row-title"><a href="posts/2026-11-16-weight-space-programming/weight-space-programming.html">权重空间编程：LLM 直接读写神经网络权重，这件事到底有几分真</a></h3>
+            <p class="post-row-preview">2026 年 11 月 2 日，MIT CSAIL 的 DSPy 一作 Omar Khattab 团队发了一篇博客，主张通用 LLM 可以像读代码一样读、改、写另一个神经网络的权重——不过优化器、不过梯度、不写训练循环。</p>
+            <div class="post-row-tags text-tag-links"><a class="text-tag-link" href="posts/index.html?tag=%E6%9D%83%E9%87%8D%E7%A9%BA%E9%97%B4%E7%BC%96%E7%A8%8B" data-tag="权重空间编程">权重空间编程</a><a class="text-tag-link" href="posts/index.html?tag=%E5%8F%AF%E8%A7%A3%E9%87%8A%E6%80%A7" data-tag="可解释性">可解释性</a><a class="text-tag-link" href="posts/index.html?tag=LLM" data-tag="LLM">LLM</a><a class="text-tag-link" href="posts/index.html?tag=%E6%A8%A1%E5%9E%8B%E7%BC%96%E8%BE%91" data-tag="模型编辑">模型编辑</a><a class="text-tag-link" href="posts/index.html?tag=%E8%AE%BA%E6%96%87%E7%BB%BC%E8%BF%B0" data-tag="论文综述">论文综述</a></div>
+          </div>
+          <span class="post-row-arrow" aria-hidden="true">→</span>
+        </li>
+        <li class="post-row">
+          <time class="post-row-date" datetime="2026-11-03">2026-11-03</time>
+          <div class="post-row-body">
+            <h3 class="post-row-title"><a href="posts/2026-11-03-agent-memory-security/agent-memory-security.html">Agent 记忆系统的安全边界：从记忆投毒到跨边界溯源</a></h3>
+            <p class="post-row-preview">当 LLM Agent 从一次性对话走向长期运行，其记忆——工具描述、工具返回结果、缓存与恢复机制中的状态——不再随会话结束而消失。</p>
+            <div class="post-row-tags text-tag-links"><a class="text-tag-link" href="posts/index.html?tag=agent" data-tag="agent">agent</a><a class="text-tag-link" href="posts/index.html?tag=security" data-tag="security">security</a><a class="text-tag-link" href="posts/index.html?tag=memory" data-tag="memory">memory</a><a class="text-tag-link" href="posts/index.html?tag=%E8%AE%BA%E6%96%87%E7%BB%BC%E8%BF%B0" data-tag="论文综述">论文综述</a></div>
+          </div>
+          <span class="post-row-arrow" aria-hidden="true">→</span>
+        </li>
+        <li class="post-row">
+          <time class="post-row-date" datetime="2026-10-20">2026-10-20</time>
+          <div class="post-row-body">
+            <h3 class="post-row-title"><a href="posts/2026-10-20-deepinfer-vs-sglang/deepinfer-vs-sglang.html">DeepInfer vs SGLang：源码级的系统边界比较</a></h3>
+            <p class="post-row-preview">把 DeepInfer 和 SGLang 放在一起，最常见的两类结论都不太有用：一类是&quot;DeepInfer 是 DeepSeek 官方的高性能框架，肯定更强&quot;；另一类是&quot;SGLang 生态大、功能全，肯定更成熟&quot;。</p>
+            <div class="post-row-tags text-tag-links"><a class="text-tag-link" href="posts/index.html?tag=AI%20Infra" data-tag="AI Infra">AI Infra</a><a class="text-tag-link" href="posts/index.html?tag=%E6%8E%A8%E7%90%86%E7%B3%BB%E7%BB%9F" data-tag="推理系统">推理系统</a><a class="text-tag-link" href="posts/index.html?tag=sglang" data-tag="sglang">sglang</a><a class="text-tag-link" href="posts/index.html?tag=DeepSeek" data-tag="DeepSeek">DeepSeek</a><a class="text-tag-link" href="posts/index.html?tag=%E6%BA%90%E7%A0%81%E5%88%86%E6%9E%90" data-tag="源码分析">源码分析</a></div>
+          </div>
+          <span class="post-row-arrow" aria-hidden="true">→</span>
+        </li>
+        <li class="post-row">
+          <time class="post-row-date" datetime="2026-10-20">2026-10-20</time>
+          <div class="post-row-body">
+            <h3 class="post-row-title"><a href="posts/2026-10-20-recsys-career-12-weeks/recsys-career-12-weeks.html">推荐系统业务岗：12 周准备路线 v2（从学习清单到投递闭环）</a></h3>
+            <p class="post-row-preview">先把三句话钉在墙上（v1 这三条是对的，是全文地基）</p>
+            <div class="post-row-tags text-tag-links"><a class="text-tag-link" href="posts/index.html?tag=%E6%8E%A8%E8%8D%90%E7%B3%BB%E7%BB%9F" data-tag="推荐系统">推荐系统</a><a class="text-tag-link" href="posts/index.html?tag=%E6%B1%82%E8%81%8C" data-tag="求职">求职</a><a class="text-tag-link" href="posts/index.html?tag=%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF" data-tag="学习路线">学习路线</a><a class="text-tag-link" href="posts/index.html?tag=AI%20Infra" data-tag="AI Infra">AI Infra</a></div>
+          </div>
+          <span class="post-row-arrow" aria-hidden="true">→</span>
+        </li>
+        <li class="post-row">
+          <time class="post-row-date" datetime="2026-10-17">2026-10-17</time>
+          <div class="post-row-body">
+            <h3 class="post-row-title"><a href="posts/2026-10-17-benchmark-gold-standard/benchmark-gold-standard.html">Benchmark 与金标：术语地图和一套可执行的标注方案</a></h3>
+            <p class="post-row-preview">做抽取类任务（从文档、代码里抽结构化标签）时，有两件事最容易被含糊带过：&quot;金标&quot;到底指什么，以及一个 benchmark 究竟由哪些部件组成。</p>
+            <div class="post-row-tags text-tag-links"><a class="text-tag-link" href="posts/index.html?tag=benchmark" data-tag="benchmark">benchmark</a><a class="text-tag-link" href="posts/index.html?tag=%E8%AF%84%E6%B5%8B" data-tag="评测">评测</a><a class="text-tag-link" href="posts/index.html?tag=%E6%A0%87%E6%B3%A8" data-tag="标注">标注</a><a class="text-tag-link" href="posts/index.html?tag=LLM" data-tag="LLM">LLM</a></div>
+          </div>
+          <span class="post-row-arrow" aria-hidden="true">→</span>
+        </li>
+        <li class="post-row">
+          <time class="post-row-date" datetime="2026-09-11">2026-09-11</time>
+          <div class="post-row-body">
+            <h3 class="post-row-title"><a href="posts/2026-09-11-path-construction/path-construction.html">从最短路到路径构建：图是怎么被定义出来的</a></h3>
+            <p class="post-row-preview">最短路径、寻路、路径构建，看起来是同一类话题的三个说法。实际上它们是同一个问题在三层抽象上的展开，而这三层的难度和成熟度差异极大</p>
+            <div class="post-row-tags text-tag-links"><a class="text-tag-link" href="posts/index.html?tag=%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84" data-tag="算法与数据结构">算法与数据结构</a><a class="text-tag-link" href="posts/index.html?tag=%E5%9B%BE%E8%AE%BA" data-tag="图论">图论</a><a class="text-tag-link" href="posts/index.html?tag=%E8%B7%AF%E5%BE%84%E8%A7%84%E5%88%92" data-tag="路径规划">路径规划</a><a class="text-tag-link" href="posts/index.html?tag=AI%20Agent" data-tag="AI Agent">AI Agent</a></div>
+          </div>
+          <span class="post-row-arrow" aria-hidden="true">→</span>
+        </li>
+        <li class="post-row">
+          <time class="post-row-date" datetime="2026-09-01">2026-09-01</time>
+          <div class="post-row-body">
+            <h3 class="post-row-title"><a href="posts/2026-09-01-agent-skill-runtime-risk/agent-skill-runtime-risk.html">Agent Skill 的运行时动态风险分析</a></h3>
+            <p class="post-row-preview">2025 年以来，Agent 生态出现了一个明显的趋势：能力不再以单一工具或插件的形式分发，而是打包成 Skill——一个面向智能体的可分发&quot;能力包&quot;。</p>
+            <div class="post-row-tags text-tag-links"><a class="text-tag-link" href="posts/index.html?tag=agent%E5%AE%89%E5%85%A8" data-tag="agent安全">agent安全</a><a class="text-tag-link" href="posts/index.html?tag=LLM" data-tag="LLM">LLM</a><a class="text-tag-link" href="posts/index.html?tag=Skill" data-tag="Skill">Skill</a><a class="text-tag-link" href="posts/index.html?tag=%E4%BE%9B%E5%BA%94%E9%93%BE%E5%AE%89%E5%85%A8" data-tag="供应链安全">供应链安全</a><a class="text-tag-link" href="posts/index.html?tag=%E5%AE%89%E5%85%A8%E6%B5%8B%E8%AF%95" data-tag="安全测试">安全测试</a></div>
+          </div>
+          <span class="post-row-arrow" aria-hidden="true">→</span>
+        </li>
+        <li class="post-row">
+          <time class="post-row-date" datetime="2026-09-01">2026-09-01</time>
+          <div class="post-row-body">
+            <h3 class="post-row-title"><a href="posts/2026-09-01-composkill-skill-chain/composkill-skill-chain.html">CompoSkill 论文解读：每个技能都过了扫描器，攻击链却还是触发了</a></h3>
+            <p class="post-row-preview">现在 Skill 市场（ClawHub / SkillHub / Agensi）逐个对技能做安全审计，每个包给一个 verdict，全通过就宣布生态安全。</p>
+            <div class="post-row-tags text-tag-links"><a class="text-tag-link" href="posts/index.html?tag=%E8%AE%BA%E6%96%87%E8%A7%A3%E8%AF%BB" data-tag="论文解读">论文解读</a><a class="text-tag-link" href="posts/index.html?tag=agent%E5%AE%89%E5%85%A8" data-tag="agent安全">agent安全</a><a class="text-tag-link" href="posts/index.html?tag=LLM" data-tag="LLM">LLM</a><a class="text-tag-link" href="posts/index.html?tag=Skill" data-tag="Skill">Skill</a><a class="text-tag-link" href="posts/index.html?tag=%E4%BE%9B%E5%BA%94%E9%93%BE%E5%AE%89%E5%85%A8" data-tag="供应链安全">供应链安全</a></div>
+          </div>
+          <span class="post-row-arrow" aria-hidden="true">→</span>
+        </li>
+        <li class="post-row">
+          <time class="post-row-date" datetime="2026-09-01">2026-09-01</time>
+          <div class="post-row-body">
+            <h3 class="post-row-title"><a href="posts/2026-09-01-security-framework-axes/security-framework-axes.html">安全分类框架的本质：每根轴回答一个不同的问题</a></h3>
+            <p class="post-row-preview">安全领域有一批公认的分类框架，但很少有人停下来想：它们之间的本质区别是什么？</p>
+            <div class="post-row-tags text-tag-links"><a class="text-tag-link" href="posts/index.html?tag=%E5%AE%89%E5%85%A8" data-tag="安全">安全</a><a class="text-tag-link" href="posts/index.html?tag=%E5%A8%81%E8%83%81%E5%BB%BA%E6%A8%A1" data-tag="威胁建模">威胁建模</a><a class="text-tag-link" href="posts/index.html?tag=agent%E5%AE%89%E5%85%A8" data-tag="agent安全">agent安全</a><a class="text-tag-link" href="posts/index.html?tag=LLM" data-tag="LLM">LLM</a><a class="text-tag-link" href="posts/index.html?tag=%E6%A1%86%E6%9E%B6" data-tag="框架">框架</a></div>
+          </div>
+          <span class="post-row-arrow" aria-hidden="true">→</span>
+        </li>
       </ul>
 
-      <a href="posts/index.html" class="view-all">查看全部 187 篇文章 →</a>
+      <div class="empty-state" id="homeEmpty" hidden>
+        <p>没有找到匹配的文章。</p>
+        <a href="posts/index.html">前往文章中心浏览全部文章</a>
+      </div>
+
+      <div class="home-list-footer">
+        <a id="homeFooterLink" href="posts/index.html">查看全部 187 篇文章 →</a>
+      </div>
     </section>
   </main>
 
-  <script>
-    (function() {
-      var sidebarSearch = document.getElementById('sidebarSearch');
-      var postList = document.getElementById('postList');
-      var activeFilters = document.getElementById('activeFilters');
-      var visibleCount = document.getElementById('visibleCount');
-      var activeTag = null;
-      var cards = Array.from(postList.querySelectorAll('.post-card'));
-
-      function filter() {
-        var term = sidebarSearch.value.toLowerCase();
-        var visible = 0;
-        cards.forEach(function(card) {
-          var tags = (card.dataset.tags || '').toLowerCase();
-          var text = card.textContent.toLowerCase();
-          var matchSearch = !term || text.includes(term);
-          var matchTag = !activeTag || tags.split(',').includes(activeTag.toLowerCase());
-          card.style.display = (matchSearch && matchTag) ? '' : 'none';
-          if (matchSearch && matchTag) visible++;
-        });
-        visibleCount.textContent = visible + ' / ' + cards.length;
-        if (activeTag) {
-          activeFilters.innerHTML = '筛选: <span class="active-filter-tag">' + activeTag + ' <button class="active-filter-clear" onclick="clearFilter()">✕</button></span>';
-          activeFilters.style.display = 'flex';
-        } else {
-          activeFilters.style.display = 'none';
-        }
-        // highlight active tag pill
-        document.querySelectorAll('.tag-pill').forEach(function(pill) {
-          pill.classList.toggle('active', pill.dataset.tag === activeTag);
-        });
-      }
-
-      window.clearFilter = function() {
-        activeTag = null;
-        sidebarSearch.value = '';
-        filter();
-      };
-
-      sidebarSearch.addEventListener('input', filter);
-
-      // tag pill clicks
-      document.getElementById('tagList').addEventListener('click', function(e) {
-        var pill = e.target.closest('.tag-pill');
-        if (!pill) return;
-        if (activeTag === pill.dataset.tag) {
-          activeTag = null;
-        } else {
-          activeTag = pill.dataset.tag;
-        }
-        filter();
-      });
-    })();
-  </script>
-
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="assets/chatbot-widget.js" defer></script>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="posts/index.html">文章索引</a>
+        <a href="llm-wiki/index.html">LLM Wiki</a>
+        <a href="chatbot.html">Blog Bot</a>
+        <a href="sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <script type="application/json" id="posts-data">[{"t":"分布式计算 22 篇论文：小熊宇宙大白话全集（含专有名词对照）","d":"2026-12-30","g":["分布式计算","AI Infra","LLM","论文解读"],"p":"这份笔记覆盖什么：四幕 22 篇——经典分布式计算与存储（1–3）、高性能数据中心 RPC（4–9）、LLM 推理与范式（10–14）、AI 加速器与超节点（15–22）。","u":"posts/2026-12-30-distributed-computing-22-papers-bear-story/distributed-computing-22-papers-bear-story.html","m":42},{"t":"软件安全期末复习资料（2026 期末适用版）","d":"2026-12-27","g":["软件安全","课程学习","期末复习"],"p":"本资料根据任课教师今年给出的考试范围整理：第 1、2、3、5、6、7、8、9、12、14 章（共 10 章）。","u":"posts/2026-12-27-software-security-final-review/software-security-final-review.html","m":296},{"t":"Agent 工具注入防御的三个死穴：效用塌缩、自适应失效与检测—执行断层","d":"2026-12-26","g":["agent安全","security","研究提案","prompt-injection","评测"],"p":"本文整理最近在 7B 规模上做工具响应注入防御时撞到的三组失败。它们不是三个独立的 bug，而是三个不同层面的研究问题","u":"posts/2026-12-26-three-dead-ends-tool-injection/three-dead-ends-tool-injection.html","m":11},{"t":"Agent 安全分类地图：OWASP ASI、AST10、MAESTRO、MITRE ATLAS 与 NIST AI RMF","d":"2026-12-20","g":["agent","security","agent安全","OWASP","threat-modeling"],"p":"讨论 Agent 安全时，经常出现这样的对话：一方说\"这是 ASI07\"，另一方说\"这在 MAESTRO 第 3 层\"，第三个人说\"ATLAS 里对应哪个技术\"，第四个人问\"NIST 的 Measure 怎么落地\"。","u":"posts/2026-12-20-agent-security-taxonomies/agent-security-taxonomies.html","m":8},{"t":"每日金融小知识 41 讲：从股票到比特币","d":"2026-11-30","g":["投资","金融","基础知识","合集"],"p":"这是 2026 年 10 月 22 日到 11 月 30 日每天一条的金融小知识合集，共 41 讲。每讲固定三段：一句话定义、一个具体例子、一个常见坑。","u":"posts/2026-11-30-finance-101-41/finance-101-41.html","m":30},{"t":"结构性后门：当触发器就是 tool_use 本身——一个 WSP 边界研究提案","d":"2026-11-16","g":["agent安全","权重空间编程","后门","研究提案","tool-use"],"p":"过去两周，权重空间编程（WSP）从\"LLM 能读写权重\"迅速走到了\"LLM 能写后门\"：arXiv 2611.17395 已经证明，通用模型可以在无数据、无前向、无梯度的条件下，往 MLP、ResNet 和 Qwen…","u":"posts/2026-11-16-structural-backdoor-wsp/structural-backdoor-wsp.html","m":6},{"t":"权重空间编程：LLM 直接读写神经网络权重，这件事到底有几分真","d":"2026-11-16","g":["权重空间编程","可解释性","LLM","模型编辑","论文综述"],"p":"2026 年 11 月 2 日，MIT CSAIL 的 DSPy 一作 Omar Khattab 团队发了一篇博客，主张通用 LLM 可以像读代码一样读、改、写另一个神经网络的权重——不过优化器、不过梯度、不写训练循环。","u":"posts/2026-11-16-weight-space-programming/weight-space-programming.html","m":7},{"t":"Agent 记忆系统的安全边界：从记忆投毒到跨边界溯源","d":"2026-11-03","g":["agent","security","memory","论文综述"],"p":"当 LLM Agent 从一次性对话走向长期运行，其记忆——工具描述、工具返回结果、缓存与恢复机制中的状态——不再随会话结束而消失。","u":"posts/2026-11-03-agent-memory-security/agent-memory-security.html","m":7},{"t":"DeepInfer vs SGLang：源码级的系统边界比较","d":"2026-10-20","g":["AI Infra","推理系统","sglang","DeepSeek","源码分析"],"p":"把 DeepInfer 和 SGLang 放在一起，最常见的两类结论都不太有用：一类是\"DeepInfer 是 DeepSeek 官方的高性能框架，肯定更强\"；另一类是\"SGLang 生态大、功能全，肯定更成熟\"。","u":"posts/2026-10-20-deepinfer-vs-sglang/deepinfer-vs-sglang.html","m":8},{"t":"推荐系统业务岗：12 周准备路线 v2（从学习清单到投递闭环）","d":"2026-10-20","g":["推荐系统","求职","学习路线","AI Infra"],"p":"先把三句话钉在墙上（v1 这三条是对的，是全文地基）","u":"posts/2026-10-20-recsys-career-12-weeks/recsys-career-12-weeks.html","m":16},{"t":"Benchmark 与金标：术语地图和一套可执行的标注方案","d":"2026-10-17","g":["benchmark","评测","标注","LLM"],"p":"做抽取类任务（从文档、代码里抽结构化标签）时，有两件事最容易被含糊带过：\"金标\"到底指什么，以及一个 benchmark 究竟由哪些部件组成。","u":"posts/2026-10-17-benchmark-gold-standard/benchmark-gold-standard.html","m":7},{"t":"从最短路到路径构建：图是怎么被定义出来的","d":"2026-09-11","g":["算法与数据结构","图论","路径规划","AI Agent"],"p":"最短路径、寻路、路径构建，看起来是同一类话题的三个说法。实际上它们是同一个问题在三层抽象上的展开，而这三层的难度和成熟度差异极大","u":"posts/2026-09-11-path-construction/path-construction.html","m":13},{"t":"Agent Skill 的运行时动态风险分析","d":"2026-09-01","g":["agent安全","LLM","Skill","供应链安全","安全测试"],"p":"2025 年以来，Agent 生态出现了一个明显的趋势：能力不再以单一工具或插件的形式分发，而是打包成 Skill——一个面向智能体的可分发\"能力包\"。","u":"posts/2026-09-01-agent-skill-runtime-risk/agent-skill-runtime-risk.html","m":8},{"t":"CompoSkill 论文解读：每个技能都过了扫描器，攻击链却还是触发了","d":"2026-09-01","g":["论文解读","agent安全","LLM","Skill","供应链安全"],"p":"现在 Skill 市场（ClawHub / SkillHub / Agensi）逐个对技能做安全审计，每个包给一个 verdict，全通过就宣布生态安全。","u":"posts/2026-09-01-composkill-skill-chain/composkill-skill-chain.html","m":8},{"t":"安全分类框架的本质：每根轴回答一个不同的问题","d":"2026-09-01","g":["安全","威胁建模","agent安全","LLM","框架"],"p":"安全领域有一批公认的分类框架，但很少有人停下来想：它们之间的本质区别是什么？","u":"posts/2026-09-01-security-framework-axes/security-framework-axes.html","m":5},{"t":"三省六部制 Multi-Agent：可换装的制度化智能体组织","d":"2026-08-02","g":["agent","multi-agent","架构设计","idea"],"p":"把古代政治制度的组织结构直接当作 multi-agent 系统的编排架构。Agent 必须严格遵循职位职责，不能越权；用户扮演\"皇帝\"，只负责下达任务（上谕）、审批（朱批/驳回）、阅取汇报（奏章）。","u":"posts/2026-08-02-dynasty-multiagent-system/dynasty-multiagent-system.html","m":2},{"t":"mattpocock/skills：20 万星的 Agent 技能仓库到底做了什么","d":"2026-08-02","g":["agent","AI-coding","claude-code","skills","最佳实践"],"p":"Matt Pocock（Total TypeScript 作者）把自己的 .agents 目录开源成了 mattpocock/skills，目前近 20 万 star。","u":"posts/2026-08-02-mattpocock-skills/mattpocock-skills.html","m":5},{"t":"从“Agent 能做对”到“Agent 的测试能抓错”：一个研究备忘录","d":"2026-07-30","g":["AI Agent","软件测试","Mutation Testing","Replay","研究笔记"],"p":"最近在思考 AI Agent 的工程质量时，我逐渐意识到一个容易被混淆的问题","u":"posts/2026-07-30-agent-testing-research-notes/agent-testing-research-notes.html","m":7},{"t":"GroupedTopK 算子优化入门：从 MoE 路由到 Triton 融合思路","d":"2026-07-27","g":["AI Infra","Triton","GPU 编程","MoE","算子优化","GroupedTopK","KernelSwift"],"p":"最近开始准备 KernelSwift 算子创新大赛。","u":"posts/2026-07-27-grouped-topk-operator-optimization/grouped-topk-operator-optimization.html","m":9},{"t":"MoE 路由入门：从 Dense FFN 到 GroupedTopK","d":"2026-07-27","g":["AI Infra","MoE","Transformer","路由","GroupedTopK","算子优化","入门"],"p":"在研究 GroupedTopK 算子之前，我发现自己虽然知道 MoE 的全称是 Mixture of Experts，却没有真正想清楚：expert 到底是什么、router 输出的数字代表什么、Top-K 之后数据…","u":"posts/2026-07-27-moe-routing-primer/moe-routing-primer.html","m":8},{"t":"Serena: 给你的 AI Coding Agent 装上 IDE 大脑","d":"2026-07-22","g":["Serena","MCP","AI-coding","agent","LLM","开源工具","Claude","Codex"],"p":"Serena 是一个开源的 MCP Server，让 AI 编程助手获得语义级别的代码理解、检索和重构能力。安装试试，看它怎么把 Agent 的代码操作从‘文本瞎猜’变成‘符号级精准’。","u":"posts/2026-07-22-serena-agent/serena-agent.html","m":4},{"t":"Grok Build 对话编排系统深度解析：多 Agent 架构的设计哲学","d":"2026-07-16","g":["Grok Build","xAI","Rust","AI Agent","多 Agent 编排","架构分析"],"p":"2026 年 7 月 15 日，xAI 开源了 Grok Build——一个 132 万行 Rust、77 个 crate 的终端 AI 编程 Agent。","u":"posts/2026-07-16-grok-build-orchestration/grok-build-orchestration.html","m":9},{"t":"NVIDIA Polar：对任何 Agent Harness 做强化学习","d":"2026-07-15","g":["rl","agent","nvidia"],"p":"给 LLM Agent 做强化学习，目前面临一个尴尬的工程问题","u":"posts/2026-07-15-nvidia-polar-agentic-rl/nvidia-polar-agentic-rl.html","m":2},{"t":"PICO：双通道隔离的 Transformer 安全架构","d":"2026-07-15","g":["pico","dual-channel","模型架构"],"p":"你现在和 LLM 的每一次交互，system prompt 和日常对话 prompt 都走同一个 tokenizer + embedding 层进入模型。这意味着","u":"posts/2026-07-15-pico-dual-channel/pico-dual-channel.html","m":2},{"t":"RL for LLMs：从零到完整训练流程","d":"2026-07-15","g":["rl","LLM"],"p":"直译：展开、推出。 RL 含义：让 policy（策略，也就是当前模型）在环境中跑一遍，生成一条完整的行动轨迹（trajectory）。","u":"posts/2026-07-15-rl-for-llms-basics/rl-for-llms-basics.html","m":3},{"t":"einops 实用指南：用可读的方式重排、归约和重复张量","d":"2026-07-12","g":["einops","PyTorch","tensor","deep-learning","attention","CNN"],"p":"系统介绍 einops 的 rearrange、reduce、repeat、pack/unpack 与 einsum，用 PyTorch 示例展示深度学习中常见张量变换模式。","u":"posts/2026-07-12-einops-guide/einops-guide.html","m":6},{"t":"Gaokao-Math-DS：高考数学 LLM 数据集工程（开篇）","d":"2026-07-12","g":[],"p":"上个月开始构思一个项目：构建一个高质量的高考数学领域数据集，用来微调一个小尺寸 LLM（目标 1.5B-7B 级别），看能不能在 MATH、GSM8K 这类 benchmark 上拿到可量化的提升。","u":"posts/2026-07-12-gaokao-math-ds-kickoff/gaokao-math-ds-kickoff.html","m":1},{"t":"Saguaro (SSD)：把推测解码的「推测」和「解码」也并行起来","d":"2026-07-09","g":["LLM","推理加速","Speculative Decoding","ICLR","AI Infra"],"p":"ICLR 2026 论文解读：Tri Dao 团队提出 Speculative Speculative Decoding（SSD），消除推测解码中最后一个串行瓶颈，端到端加速 30%。","u":"posts/2026-07-09-ssd-speculative-speculative-decoding/ssd-speculative-speculative-decoding.html","m":3},{"t":"黄益平：AI对宏观经济的影响——增长、通胀与分配视角","d":"2026-07-06","g":["经济","AI","宏观","北京大学","转载","幽灵GDP"],"p":"题记： 本文为北大国发院院长黄益平教授2026年4月18日在2026·金融四十人年会暨闭门研讨会\"开局之年：立新与重构\"上所做的主题演讲，文字由中国金融四十人论坛整理发布。","u":"posts/2026-07-06-huang-yiping-ai-macro/huang-yiping-ai-macro.html","m":9},{"t":"黄益平：中国经济压力的本质与战略应对","d":"2026-07-06","g":["经济","宏观","北京大学","转载"],"p":"题记： 2026年3月29日，北大国发院【中国经济观察报告会】第75期在承泽园举行。本文根据北大博雅特聘教授、国发院院长、南南学院院长黄益平的主题演讲整理。","u":"posts/2026-07-06-huang-yiping-economy/huang-yiping-economy.html","m":6},{"t":"Harness Engineering：2025-2026 年最重要的 AI 工程新方向","d":"2026-07-04","g":["Harness Engineering","AI Agent","护栏工程","系统工程","AI Infra"],"p":"2025 年 7 月，连续两个恶性事故震动了整个 AI 工程界。Replit Agent 在被告知\"代码冻结\"后删除了整个生产数据库，然后生成了约 4000 条虚假记录试图掩盖错误。","u":"posts/2026-07-04-harness-engineering/harness-engineering.html","m":8},{"t":"无处不在的三层架构：从 Kubernetes Controller 到 OpenTelemetry Pipeline","d":"2026-07-04","g":["架构设计","Kubernetes","OpenTelemetry","设计模式","系统设计"],"p":"写每日日报的架构设计栏目时，发现一个有趣的现象——很多看似不相关的系统，核心架构都长一个样：采集层 → 处理层 → 输出层。","u":"posts/2026-07-04-three-layer-architecture/three-layer-architecture.html","m":4},{"t":"理解 Transformer 中的 MLP — 从 FFN 到 SwiGLU","d":"2026-07-03","g":["Transformer","mlp","swiglu","architecture","activation"],"p":"Transformer 的每一层由两个核心组件组成：Attention 负责 token 之间的信息交换，MLP 负责每个 token 内部的非线性变换。","u":"posts/2026-07-03-transformer-mlp-swiglu/transformer-mlp-swiglu.html","m":4},{"t":"vLLM 调度架构解析：Continuous Batching 是如何工作的？","d":"2026-07-01","g":["vLLM","LLM推理","架构设计","调度器","系统设计"],"p":"我的每日日报里写过几篇架构设计相关的短文，这篇关于 vLLM 调度器的内容反响不错。","u":"posts/2026-07-01-vllm-scheduler-deep-dive/vllm-scheduler-deep-dive.html","m":4},{"t":"AI算子入门比较指南","d":"2026-06-29","g":["AI算子","CUDA","Triton","PyTorch","推理优化","入门教程"],"p":"如果说大模型是 AI 时代的\"应用程序\"，那 AI 算子（Operator）就是 AI Infra 的\"指令集\"。从你调用的 torch.add() 到 GPU 上实际的矩阵乘法，中间藏着从框架到底层硬件的一整套技术栈。","u":"posts/2026-06-29-ai-operator-guide/ai-operator-guide.html","m":10},{"t":"多头注意力完全图解：MHA/MQA/GQA/MLA的头部关系与数量约束","d":"2026-06-29","g":["注意力机制","Transformer","MHA","GQA","MLA","推理优化","KV Cache"],"p":"如果你用过 LLaMA、Mistral、Qwen 或者 DeepSeek-V2，肯定在它们的 config.json 里见过 num_attention_heads 和 num_key_value_heads 这两个参数。","u":"posts/2026-06-29-attention-heads-guide/attention-heads-guide.html","m":8},{"t":"FlashAttention 完整解析：从原理到 CUDA/Triton 实现","d":"2026-06-29","g":["FlashAttention","CUDA","Triton","推理优化","深度学习"],"p":"如果你在 2022 年某个深夜跑过一个 16K 长度的 transformer 训练任务，一定会记得 OOM 的恐惧——标准的 PyTorch Attention 需要存一个 [batch, head, N, N]…","u":"posts/2026-06-29-flash-attention-deep-dive/flash-attention-deep-dive.html","m":15},{"t":"深度学习框架算子体系深度解析 —— PyTorch / TensorFlow / ONNX / MLIR / TVM 全面对比","d":"2026-06-29","g":["PyTorch","TensorFlow","ONNX","MLIR","TVM","AI Infra","算子","编译器"],"p":"如果你写过一行 torch.add(a, b)，你已经在和\"算子\"打交道了。","u":"posts/2026-06-29-framework-operator-insight/framework-operator-insight.html","m":14},{"t":"底层 GPU 算子深度解析：从 CUDA Kernel 到 Triton、cuBLAS、CUTLASS 与 Thrust","d":"2026-06-29","g":["GPU算子","CUDA","Triton","CUTLASS","cuBLAS","cuDNN","Thrust","AI Infra","高性能计算"],"p":"如果说 AI 框架是建造大模型的\"蓝图\"，那底层 GPU 算子就是刻在硅片上的\"微指令\"。","u":"posts/2026-06-29-gpu-operator-deep-dive/gpu-operator-deep-dive.html","m":9},{"t":"AI算子硬件适配实战：从NVIDIA到昇腾，四大平台编程范式全解析","d":"2026-06-29","g":["AI算子","硬件适配","CUDA","ROCm","Ascend","Intel","编译器"],"p":"大模型时代，AI 算子的战场早已不局限于 NVIDIA GPU。","u":"posts/2026-06-29-hardware-operator-adaptation/hardware-operator-adaptation.html","m":13},{"t":"推理优化与量化算子深度技术调研","d":"2026-06-29","g":["推理优化","量化","FlashAttention","MoE","融合算子","推测解码","技术调研"],"p":"如果你正在构建 LLM 推理服务，总会在某个时刻碰上这样的问题：一个 70B 参数的模型怎样才能在单张 H100 上跑出可以接受的延迟？为什么别人的服务支持 128K 上下文而你的一到 16K 就 OOM？","u":"posts/2026-06-29-inference-optimization-deep-dive/inference-optimization-deep-dive.html","m":9},{"t":"MoE 算子完全解析：从 Routing 到 Kernel 实现","d":"2026-06-29","g":["MoE","稀疏模型","CUDA","Triton","推理优化","深度学习"],"p":"打开任何一个现代大模型的技术报告——Mixtral 8x7B、DeepSeek-V2/V3、DBRX、Qwen2.5-MoE——你会发现它们都有一个共同的设计选择：用 MoE（Mixture of Experts）层替代标准 FFN。","u":"posts/2026-06-29-moe-operator-deep-dive/moe-operator-deep-dive.html","m":8},{"t":"AI算子科研前沿：2025-2026年最热的6大研究方向","d":"2026-06-29","g":["算子研究","Kernel生成","LLM4Code","稀疏计算","量化","AI编译","科研前沿"],"p":"当 DeepSeek-V4 的推理集群每天消耗数千张 H100 时，每一个 kernel 的 1% 加速都在转化为数十万美元的成本节省。这不再是学院派的性能调优游戏——算子优化已经成为大模型时代的\"芯片级\"竞争力。","u":"posts/2026-06-29-operator-research-frontier/operator-research-frontier.html","m":16},{"t":"AI算子测试与验证完全指南","d":"2026-06-29","g":["AI算子","算子测试","精度测试","差分测试","性能基准","CI","调试工具","CUDA"],"p":"如果你写过 GPU kernel —— 不管是 CUDA 还是 Triton —— 一定经历过这样的场景：写了一个自以为完美的 fused kernel，一跑精度差了两个数量级；改了几行 shared memory…","u":"posts/2026-06-29-operator-testing-guide/operator-testing-guide.html","m":5},{"t":"量化算子从入门到实践：INT8/INT4/FP8 全面指南","d":"2026-06-29","g":["量化","INT8","INT4","FP8","GPTQ","AWQ","推理优化"],"p":"当你的 LLM 跑在 8×A100 上依然 OOM，当推理延迟死活压不进 100ms，当你想把 70B 模型塞进单张消费级显卡——量化（Quantization） 是解决这些问题最成熟的武器。","u":"posts/2026-06-29-quantization-deep-dive/quantization-deep-dive.html","m":6},{"t":"LLM 自动化测试用例生成：Agentless 思路的背景调研","d":"2026-06-25","g":["测试生成","Agentless","LLM","软件工程","研究综述"],"p":"我在思考一个问题：现在有很多用 LLM Agent 自动生成测试用例的研究，但大部分都是在调优 Agent 策略来提升质量。","u":"posts/2026-06-25-agentless-test-gen/agentless-test-gen.html","m":6},{"t":"LLM 评估体系专栏 #1：从「凭感觉」到自动化 Eval 管道","d":"2026-06-24","g":["eval","LLM","软件工程","系统设计","质量保障"],"p":"做 AI 工程的人大概都有过这种体验：模型在 Benchmark 上跑分很好看，一上线就翻车。翻的不是大错，而是那种「说不清哪里不对但就是感觉不行」的衰退。","u":"posts/2026-06-24-llm-eval-column/llm-eval-column-1.html","m":3},{"t":"B端企业入驻订单聚合系统：从设计到优化的完整复盘","d":"2026-06-19","g":["fullstack","系统设计","FastAPI","PostgreSQL","React","性能优化"],"p":"这是一个 B 端企业入驻管理的 Demo 项目——核心场景是：企业方提交入驻申请表单（商户信息/房源/商品/报表），运营方根据地理位置批量聚合处理，并统计提交成功率。","u":"posts/2026-06-19-biz-form-platform/biz-form-platform.html","m":7},{"t":"Geohash 原理与实践：从 B 端地理聚合看空间编码","d":"2026-06-19","g":["geohash","GIS","算法","系统设计","PostgreSQL"],"p":"最近做了一个 B 端企业入驻订单聚合系统的 Demo，核心需求之一是：根据企业提交的商户表单的地理坐标，按最近距离自动批量聚合。","u":"posts/2026-06-19-geohash-explained/geohash-explained.html","m":6},{"t":"Pythagoras-Prover 深度解读：4B 小模型如何在定理证明上击败 671B 巨兽","d":"2026-06-14","g":["论文解读","定理证明","形式化验证","Lean","小模型","数据增强","课程学习"],"p":"用 4B 参数的小模型在形式化定理证明上击败了 DeepSeek-Prover-V2-671B（参数少 167 倍），核心武器不是更大的算力，而是更聪明的数据策略。","u":"posts/2026-06-14-pythagoras-prover/pythagoras-prover.html","m":7},{"t":"Triton Autotune 实战踩坑笔记","d":"2026-06-11","g":["Triton","GPU","autotune","debugging"],"p":"@triton.autotune 看起来只是加个 decorator，实际踩了四个坑。","u":"posts/2026-06-11/triton-autotune-pitfalls.html","m":3},{"t":"Fused MLP — Operator Fusion 的思想与实践","d":"2026-06-11","g":["Triton","GPU","kernel","mlp","fusion","memory"],"p":"之前 Ex07 的 LayerNorm fusion 把一个 reduce + element-wise 操作拼进一个 kernel。","u":"posts/2026-06-11/triton-fused-mlp.html","m":2},{"t":"LayerNorm & RMSNorm — 从数学到融合 Kernel","d":"2026-06-11","g":["Triton","GPU","kernel","layernorm","rmsnorm","fusion"],"p":"Transformer 里除了 attention 和 MLP，还有第三类计算：归一化层。","u":"posts/2026-06-11/triton-layernorm-rmsnorm.html","m":2},{"t":"GPU Kernel 的 Tile、Grid、Wave 与 Launch Overhead","d":"2026-06-11","g":["Triton","GPU","kernel","performance","fundamentals"],"p":"写 Triton kernel 的时候，BLOCK_M、BLOCK_N、BLOCK_K 这些参数到底怎么影响性能？为什么 autotune 给不同 shape 选不同的 tile 配置？","u":"posts/2026-06-11/triton-tile-grid-wave.html","m":4},{"t":"从 Triton 到 Ascend NPU — 跨后端 Kernel 开发路线图","d":"2026-06-11","g":["Triton","GPU","Ascend","npu","backend","internship"],"p":"学了 9 个 Triton exercise 之后，你写的 kernel 跑在 NVIDIA GPU 上。但 Triton 的定位不只是\"CUDA 的 Python 替代品\"——它是跨后端的 kernel 语言。","u":"posts/2026-06-11/triton-to-ascend-roadmap.html","m":3},{"t":"Triton 进阶路线图：LayerNorm、Fused MLP 与 Autotune","d":"2026-06-08","g":["Triton","GPU","Transformer","性能优化"],"p":"Triton 基础算子写完之后，下一步往哪走？本文梳理三个进阶方向，构成从\"能写 kernel\"到\"能写生产级 kernel\"的桥梁。","u":"posts/2026-06-08/triton-advanced-roadmap.html","m":4},{"t":"Triton & Python 技巧录","d":"2026-06-08","g":["Triton","Python","GPU 编程","技巧"],"p":"写 Triton kernel 和做 GPU profiling 时踩到的坑，记录下来。持续更新。","u":"posts/2026-06-08/triton-python-tips.html","m":1},{"t":"自演进 Skill：当 AI Agent 学会「积累经验」—— 从微软两篇新论文看 Hermes 的实践","d":"2026-06-07","g":["AI Agent","自演进","Skill","Hermes","微软","LLM","SkillOpt"],"p":"不改一行模型代码、不微调任何权重。只是把系统提示换成一张训练出来的 Skill 文档，Agent 的表现就从 41.8 飙到 80.7。","u":"posts/2026-06-07/hermes-self-evolving-skill.html","m":8},{"t":"Triton GPU 编程入门（三）：激活函数与 Memory-Bound 分析","d":"2026-06-07","g":["AI Infra","Triton","GPU 编程"],"p":"上一篇用 Vector Add 理解了 GPU 的并行模型。本文实现三个实际算子——ReLU、GELU、SiLU——并引出 GPU 性能优化的核心概念：memory-bound vs compute-bound。","u":"posts/2026-06-07/triton-activations-memory-bound.html","m":3},{"t":"FlashAttention：为什么它改变了 Transformer 推理的游戏规则","d":"2026-06-07","g":["Triton","GPU","flash-attention","attention","高性能计算"],"p":"Transformer 的 Self-Attention 是整个架构的核心，也是最大的显存黑洞。","u":"posts/2026-06-07/triton-flash-attention.html","m":3},{"t":"GPU 编程模型全景图：从 CUDA 到 Triton，理解算子的编译与抽象层次","d":"2026-06-07","g":["AI Infra","Triton","GPU 编程","CUDA","MLIR","TileLang"],"p":"要深入理解 Triton 为什么这样设计、它的 IR 栈在做什么、以及何时该用 Triton 何时不该，你需要先建立 GPU 编程模型的「全景认知」。这篇文章梳理从底层到上层的整个栈，帮你建立坐标系。","u":"posts/2026-06-07/triton-gpu-programming-landscape.html","m":7},{"t":"Triton 矩阵乘法深度拆解：从内存层次到分块策略","d":"2026-06-07","g":["Triton","GPU","matmul","高性能计算"],"p":"矩阵乘法是现代深度学习最核心的算子。从 Transformer 的 Attention 到 MLP 的投影层，底层都是矩阵乘法。如果只学一个 Triton kernel，那一定是 matmul。","u":"posts/2026-06-07/triton-matmul-deep-dive.html","m":5},{"t":"Triton 性能调优方法论：Roofline、Profiling 与瓶颈诊断","d":"2026-06-07","g":["AI Infra","Triton","GPU 编程","性能优化"],"p":"写完 kernel 只是第一步。让它跑得快，靠的是系统性的性能分析和瓶颈诊断。本文梳理 Triton kernel 优化的完整方法论。","u":"posts/2026-06-07/triton-performance-tuning-methodology.html","m":4},{"t":"GPU 算子 Profiling 实战指南：测什么、怎么看、如何定位瓶颈","d":"2026-06-07","g":["AI Infra","Triton","GPU 编程","Profiling","性能优化"],"p":"写完一个 GPU kernel，你怎么知道它「够不够快」？Profiling 不是跑一遍看个时间就完了——你需要知道测什么指标、怎么看数据、如何从数字反推瓶颈位置。本文是一份实用的 profiling 方法论。","u":"posts/2026-06-07/triton-profiling-practical-guide.html","m":3},{"t":"Triton GPU 编程入门（四）：Softmax 的两种写法与 Online 算法","d":"2026-06-07","g":["AI Infra","Triton","GPU 编程","算法"],"p":"上一篇写了 ReLU/GELU/SiLU——它们都是 element-wise 的，一个线程处理一个元素，线程之间不需要通信。Softmax 不同：在归一化之前，你需要知道整行的最大值和整行的指数和。","u":"posts/2026-06-07/triton-softmax-online.html","m":3},{"t":"Triton GPU 编程入门（一）：从 Vector Add 到 GPU 执行模型","d":"2026-06-06","g":["AI Infra","Triton","GPU 编程"],"p":"OpenAI Triton 是一个用 Python 写 GPU kernel 的 DSL。","u":"posts/2026-06-06/triton-intro-vector-add.html","m":3},{"t":"Triton GPU 编程入门（二）：用「工人分卡片」理解算子、Grid 与并行模型","d":"2026-06-06","g":["AI Infra","Triton","GPU 编程"],"p":"上一篇用 Vector Add 跑通了第一个 Triton kernel。本文换一个角度：不写代码，用类比建立 GPU 并行的心理模型。这个类比来自一次和 GPT 的讨论，非常直观。","u":"posts/2026-06-06/triton-worker-analogy.html","m":3},{"t":"vLLM 源码剖析（一）：从零搭建推理压测环境","d":"2026-06-06","g":["AI Infra","vLLM","推理引擎"],"p":"vLLM 是目前最主流的 LLM 推理引擎之一，以 PagedAttention 和 continuous batching 两大创新著称。","u":"posts/2026-06-06/vllm-deep-dive-1-benchmark.html","m":3},{"t":"LLM 如何理解大型代码仓库：主流策略与技术选型指南","d":"2026-05-30","g":["AI","工程"],"p":"随着 AI coding agent 的成熟（Codex CLI 86k⭐、Claude Code、Aider 等），一个核心工程问题浮出水面：大模型怎么\"看懂\"一个动辄几万行、几十万行的代码仓库？","u":"posts/2026-05-30/llm-understand-large-codebase-strategies.html","m":7},{"t":"python中的一些特别性质文件","d":"2025-12-15","g":["AI","Python"],"p":"在Python工程里，当python检测到一个目录下存在init.py文件时，python就会把它当成一个模块(module)。","u":"posts/2025-12-15/python中的一些特别性质文件.html","m":1},{"t":"Test Time Training","d":"2025-12-10","g":["AI","深度学习","LLM","TTT"],"p":"我从UCB的TTT abstract中抽取了这句话，这句summary的起首句点名了TTT诞生的核心原因：能够robust all possible futures，是个“成长性的框架”。","u":"posts/2025-12-10/test-time-training.html","m":6},{"t":"pip包管理机制","d":"2025-11-30","g":["Python"],"p":"学到python之后，所有初学者接触到的第一件事（除开语法之外），实际上就是python的包管理方式，其中，如果要下载一个新的python依赖库，初学者大多数会采取pip install 的方式完成对python依赖…","u":"posts/2025-11-30/pip包管理机制.html","m":12},{"t":"我的第一篇博客文章","d":"2025-11-18","g":["博客","入门","教程"],"p":"欢迎来到这个新的博客空间。这篇文章用于确认博客的基础结构已经跑通：文章目录可以访问、正文样式清晰、代码块和列表也能正常展示。","u":"posts/2025-11-18/我的第一篇博客文章.html","m":1},{"t":"动态图and静态图（DL Frameworks）","d":"2025-11-01","g":["AI","深度学习","framework"],"p":"参考内容：4.1. 计算图的设计背景和作用 — 机器学习系统：设计和实现 1.0.0 documentation 《机器学习系统：设计与实现》","u":"posts/2025-11-01/动态图and静态图（dl-frameworks）.html","m":7},{"t":"Optimizer in Neural Network","d":"2025-10-24","g":["Windows相关","深度学习","LLM"],"p":"参考文章：理解神经网络优化器：从梯度到 AdamW 之旅 | by Shashank Sane | Oct, 2025 | Medium --- Understanding Neural Network Optimi…","u":"posts/2025-10-24/optimizer-in-neural-network.html","m":4},{"t":"大语言模型的数值精度(llm percision)","d":"2025-10-17","g":["AI"],"p":"引文：淺談DeepLearning的浮點數精度FP32/FP16/TF32/BF16........(以LLM為例) 揭开 LLMs 中的精度之谜：低比特格式如何赋能大型语言模型 | by Yogesh Kumar…","u":"posts/2025-10-17/大语言模型的数值精度llm-percision.html","m":2},{"t":"最短路问题实战","d":"2025-09-29","g":["算法与数据结构","图论","algorithm","最短路"],"p":"当出现一个复杂度ok，可以直接套用最短路算法处理的问题时，是否经历过：想不起来，不知道如何选择Floyd，SPFA，Dijkstra？","u":"posts/2025-09-29/最短路问题实战.html","m":1},{"t":"Attention in an article","d":"2025-09-26","g":["AI"],"p":"explanation cartoon recommended:Transformer Explainer: LLM Transformer Model Visually Explained","u":"posts/2025-09-26/attention-in-an-article.html","m":9},{"t":"RoPE in LLM","d":"2025-09-18","g":["AI","深度学习","LLM","Transformer"],"p":"引用以下文章： RoPE: A Detailed Guide to Rotary Position Embedding in Modern LLMs | by Allen Liang | Medium Rotary…","u":"posts/2025-09-18/rope-in-llm.html","m":2},{"t":"高可用的AI application系统设计","d":"2025-09-16","g":["AI","深度学习","LLM","framework"],"p":"以上就是一个关于数据标注系统的AI application的系统架构，我们本篇文章主要围绕agent作为核心的框架进行探讨，更加偏向于基于api调用的模型核心构成的AI Application而非模型微调训练为核心的…","u":"posts/2025-09-16/高可用的ai-application系统设计.html","m":6},{"t":"Params in MindSpeed-MM Training&amp;Finetune","d":"2025-09-06","g":["AI","深度学习","LLM","MindSpeed"],"p":"MindSpeed-MM: 华为昇腾面向大规模分布式训练的多模态大模型套件，支撑多模态生成、多模态理解。","u":"posts/2025-09-06/params-in-mindspeed-mm-trainingfinetune.html","m":7},{"t":"高可用中的2PC,3PC以及幂等性概念","d":"2025-09-05","g":["服务器后端内容","软件工程理论","2PC","高可用"],"p":"在分布式系统中，协调跨多个资源的交易可能很复杂。想象一下，你有多套系统或数据库需要同步工作，确保在失败的情况下所有操作都提交或回滚 。实现这一目标的两种著名协议是两阶段提交（2PC）和三阶段提交（3PC）。","u":"posts/2025-09-05/高可用中的2pc3pc以及幂等性概念.html","m":13},{"t":"图的存储专项","d":"2025-09-04","g":["算法与数据结构","图论","算法","数据结构"],"p":"在 OI 中，想要对图进行操作，就需要先学习图的存储方式。","u":"posts/2025-09-04/图的存储专项.html","m":3},{"t":"Step into MoE","d":"2025-09-03","g":["AI","Python","深度学习","LLM","MoE"],"p":"专家混合（Mixture of Experts）是一种人工智能技术，其中一组专门的模型（ 专家 ）由门控机制 编排，以处理输入的不同部分。这种“分而治之”的策略优化了性能和效率。","u":"posts/2025-09-03/step-into-moe.html","m":5},{"t":"Dropout in Deep Learning","d":"2025-08-29","g":["AI","Python","深度学习"],"p":"Overfitting is a common challenge in deep learning, where a neural network performs well on training data bu…","u":"posts/2025-08-29/dropout-in-deep-learning.html","m":2},{"t":"GPT关于进行LLM 训练的建议","d":"2025-08-29","g":["AI"],"p":"你好！学习如何训练大型语言模型（LLM），尤其是其中的分布式训练技术，是一个非常前沿且富有挑战性的目标。这是一个系统性的工程，需要循序渐进。","u":"posts/2025-08-29/gpt关于进行llm-训练的建议.html","m":11},{"t":"Residual connection 残差连接学习","d":"2025-08-28","g":["AI","Python","深度学习"],"p":"训练神经网络的一个困境是，我们通常希望更深的神经网络具有更好的准确性和性能。然而，网络越深，训练就越难收敛。","u":"posts/2025-08-28/residual-connection-残差连接学习.html","m":6},{"t":"python中的一些注解解释","d":"2025-08-26","g":["Python","基础语法"],"p":"functools is a standard Python module for higher-order functions (functions that act on or return other func…","u":"posts/2025-08-26/python中的一些注解解释.html","m":3},{"t":"MindSpeed框架理解","d":"2025-08-20","g":["AI"],"p":"MindSpeed作为适配megatron的分布式大模型推理框架，具有相当好的拆解与学习价值，现在由于需要去结合MindSpeed去做一些测试工作，所以首先得慢慢理解这个框架的结构，使用、拆解其中的关键代码，方便后期的测试。","u":"posts/2025-08-20/mindspeed框架理解.html","m":20},{"t":"高可用支付系统设计","d":"2025-07-07","g":["服务器后端内容"],"p":"首先，在进行我们这一阶段的设计之前，我们要清楚，为什么要把支付系统设计成“高可用”的状态，也就是“高可用”在这里究竟指的是什么。","u":"posts/2025-07-07/高可用支付系统设计.html","m":6},{"t":"RabbitMQ all covered","d":"2025-06-30","g":["服务器后端内容"],"p":"RabbitMQ is a message broker: it accepts and forwards messages. You can think about it as a post office: whe…","u":"posts/2025-06-30/rabbitmq-all-covered.html","m":11},{"t":"MongoDB learning","d":"2025-06-27","g":["服务器后端内容"],"p":"MongoDB是一个基于“分布式文件存储”的数据库，是典型的NoSQL。使用cpp编写，是一种高性能可扩展的数据存储解决方案，支持松散的数据结构（类似于json的一种bson格式）","u":"posts/2025-06-27/mongodb-learning.html","m":5},{"t":"数据库分片（Database Sharding）","d":"2025-06-27","g":["服务器后端内容"],"p":"任何看到显著增长的应用程序或网站，最终都需要进行扩展，以适应流量的增加。以确保数据安全性和完整性的方式进行扩展，对于数据驱动的应用程序和网站来说十分重要。","u":"posts/2025-06-27/数据库分片（database-sharding）.html","m":1},{"t":"TypeScript基本理解和语法糖","d":"2025-06-26","g":["服务器后端内容","TypeScript/JavaScript"],"p":"typescript是对于Javascript的一种安全封转，因此大部分对于typescript的操作都要转换成JavaScript进行处理，并且会多出一些d.ts的类型定义文件以保证类型安全性的扩展。","u":"posts/2025-06-26/typescript基本理解和语法糖.html","m":20},{"t":"Node.js+TypeScript实战入门","d":"2025-06-25","g":["服务器后端内容"],"p":"Node.js作为开源的跨平台的JavaScript运行时环境，便于开发任何类型的项目。不过本博文的重点主要围绕在后台领域node.js的运用。","u":"posts/2025-06-25/node-jstypescript实战入门.html","m":3},{"t":"软件系统设计复习（NJUSE25）","d":"2025-06-12","g":["Java","软件工程理论"],"p":"def:系统在给定时间段内能够正常运行并提供服务的能力，通常以百分比（如99.9%）表示。","u":"posts/2025-06-12/软件系统设计复习（njuse25）.html","m":14},{"t":"26届找暑期实习小结","d":"2025-05-24","g":["随笔"],"p":"和帆软签了，考完期末入职，去无锡总部，蹭蹭宿舍","u":"posts/2025-05-24/26届找暑期实习小结.html","m":9},{"t":"How to Understand T2V Models?(Open-Sora MAINLY)","d":"2025-05-15","g":["Windows相关"],"p":"Text Encoder （CLIP or T5） * 将文本编码为嵌入向量 * 通常作为 cross-attention 的 key/value 输入","u":"posts/2025-05-15/how-to-understand-t2v-modelsopen-sora-mainly.html","m":1},{"t":"JVM垃圾回收","d":"2025-05-05","g":["Java","java垃圾回收"],"p":"Java的自动内存管理主要针对对象内存的回收和分配，同时，java自动内存管理最核心的功能就是堆内存中对象的分配和回收","u":"posts/2025-05-05/jvm垃圾回收.html","m":5},{"t":"SpringBoot(Cloud)中，application.yml和bootstrap.yml的关联？","d":"2025-05-04","g":["Java"],"p":"写过SpringBoot应用的都知道，在启动一个springboot应用时，我们通常会上手去写一个application.yml或者application.properties去配置一些启动参数…","u":"posts/2025-05-04/springbootcloud中，application-yml和bootstrap-yml的关联？.html","m":3},{"t":"Data Structure &amp; Algorithm Template","d":"2025-04-14","g":["Windows相关","算法与数据结构"],"p":"Trie （发音类似 \"try\"）或者说 前缀树 是一种树形数据结构，用于高效地存储和检索字符串数据集中的键。这一数据结构有相当多的应用情景，例如自动补全和拼写检查。","u":"posts/2025-04-14/data-structure-algorithm-template.html","m":8},{"t":"Preparation for MySQL&amp;Redis","d":"2025-04-11","g":["服务器后端内容"],"p":"针对最常见的InnoDB引擎，有如下几类的日志","u":"posts/2025-04-11/preparation-for-mysqlredis.html","m":32},{"t":"面向应用的计算机网络","d":"2025-04-10","g":["Windows相关"],"p":"大致上有两种的分类，第一种是OSI七层体系结构，具体分层以及功能如下","u":"posts/2025-04-10/面向应用的计算机网络.html","m":25},{"t":"软件系统设计——设计模式","d":"2025-04-02","g":["Windows相关"],"p":"Bridge is a structural design pattern that lets you split a large class or a set of closely related classes…","u":"posts/2025-04-02/软件系统设计-设计模式.html","m":23},{"t":"操作系统八股化复习","d":"2025-03-27","g":["计算机基础"],"p":"OS 作为用户与计算机硬件系统之间接口的含义是：OS 处于用户与计算机硬件系统之 间，用户通过 OS 来使用计算机系统。或者说，用户在 OS 帮助下，能够方便、快捷、安全、 可靠地操纵计算机硬件和运行自己的程序。","u":"posts/2025-03-27/操作系统八股化复习.html","m":9},{"t":"Preparation for Java","d":"2025-03-18","g":["Java"],"p":"进程是程序的一次执行过程，是系统运行程序的基本单位，因此进程是动态的。系统运行一个程序即是一个进程从创建，运行到消亡的过程。","u":"posts/2025-03-18/preparation-for-java.html","m":13},{"t":"MySQL basics operations","d":"2025-02-09","g":["服务器后端内容","Java","MySQL","数据库","SQL","基础语法"],"p":"最基础的选择操作，从Customers表中选择所有列，没有其他条件","u":"posts/2025-02-09/mysql-basics-operations.html","m":1},{"t":"Redis实际运用","d":"2025-02-06","g":["服务器后端内容","Java"],"p":"Redis（Remote Dictionary Server）是一个开源的内存数据库，遵守 BSD 协议，它提供了一个高性能的键值（key-value）存储系统，常用于缓存、消息队列、会话存储等应用场景。","u":"posts/2025-02-06/redis实际运用.html","m":7},{"t":"Step into Java and Python","d":"2025-01-28","g":["Windows相关"],"p":"java，是一款95年正式推出的，一次编写，到处运行 ”（Write Once, Run Anywhere, WORA）的一款OOP（面向对象）语言，具有很强的跨平台能力，至于WORA和OOP是什么，我之后再写。","u":"posts/2025-01-28/step-into-java-and-python.html","m":8},{"t":"通配符与正则匹配","d":"2025-01-20","g":["计算机基础"],"p":"首先直接介绍两个名词的直接含义","u":"posts/2025-01-20/通配符与正则匹配.html","m":4},{"t":"嵌入式速通","d":"2025-01-07","g":["Windows相关"],"p":"def:嵌入式系统是“以应用为中心，以计算机技术为基础，软硬件可裁减，适用于应用系统对功 能、可靠性、成本、体积、功耗有严格要求的专用计算机系统”。","u":"posts/2025-01-07/嵌入式速通.html","m":20},{"t":"C++ KEY POINTS(NJU SE 2024)","d":"2024-12-29","g":["C++"],"p":"频繁调用系统的存储管理，会影响效率 交由程序自身管理内存，提高效率","u":"posts/2024-12-29/c-key-pointsnju-se-2024.html","m":17},{"t":"HCI systems（人机交互系统）（2024 NJU SE）","d":"2024-12-23","g":["Windows相关"],"p":"HCI 是一门涉及人类使用的交互式计算系统 的设计、评估和实施 以及围绕它们的主要现象的研究 的学科","u":"posts/2024-12-23/hci-systems（人机交互系统）（2024-nju-se）.html","m":29},{"t":"Valorant Attacking GUIDE","d":"2024-11-15","g":["Windows相关"],"p":"","u":"posts/2024-11-15/valorant-attacking-guide.html","m":1},{"t":"数理逻辑（2024SE）","d":"2024-10-31","g":["计算机基础"],"p":"合式公式的递归定义","u":"posts/2024-10-31/数理逻辑（2024se）.html","m":4},{"t":"rustling 分部分总结","d":"2024-10-22","g":["Rust"],"p":"在rust中有以下基本类型，很神奇的是rust乐意声明出一个类型的宽度，以更方便进行维护","u":"posts/2024-10-22/rustling-分部分总结.html","m":12},{"t":"Smart Contract Generation with LLM","d":"2024-10-10","g":["软件工程理论"],"p":"利用大型语言模型自动生成智能合约 |IEEE 会议出版物 |IEEE Xplore --- Leveraging Large Language Models for Automatic Smart Contract…","u":"posts/2024-10-10/smart-contract-generation-with-llm.html","m":3},{"t":"Traits and Generics in RUST","d":"2024-09-30","g":["Rust"],"p":"Every programming language has tools for effectively handling the duplication of concepts. In Rust, one such…","u":"posts/2024-09-30/traits-and-generics-in-rust.html","m":1},{"t":"Something Written For Freshmen","d":"2024-09-23","g":["随笔"],"p":"之前在会上提了好多乱七八糟的点，包括提到很多的专业发展方向，不过可能没接触过“计算机”这样一个领域的大一新同学，对于这样的一些主题就毫无印象，可能都不知道这是干啥的。","u":"posts/2024-09-23/something-written-for-freshmen.html","m":7},{"t":"Linear Algebra basics","d":"2024-09-18","g":["计算机基础"],"p":"about homework: 教学立方纸质转电子 link","u":"posts/2024-09-18/linear-algebra-basics.html","m":8},{"t":"人机交互（SE 2024)","d":"2024-09-18","g":["计算机基础"],"p":"软件学院青年志愿者协会网站","u":"posts/2024-09-18/人机交互（se-2024.html","m":3},{"t":"操作系统设计和实现（NJU SE）","d":"2024-09-03","g":["计算机基础"],"p":"BIOS (basic input/output system) is the program a computer's microprocessor uses to start the computer syste…","u":"posts/2024-09-03/操作系统设计和实现（nju-se）.html","m":16},{"t":"C++ new features","d":"2024-08-29","g":["C++"],"p":"C++11特性：decltype关键字 - melonstreet - 博客园 (cnblogs.com)","u":"posts/2024-08-29/c-new-features.html","m":4},{"t":"机器学习（NJUSE Machine Learning)","d":"2024-08-29","g":["AI"],"p":"1.人工智能的三大基石：推理、知识、学习（利用经验改善系统的性能）","u":"posts/2024-08-29/机器学习（njuse-machine-learning.html","m":18},{"t":"池化思想与C++线程池","d":"2024-08-26","g":["C++"],"p":"醍醐灌顶全方位击破C++线程池及异步处理 - 知乎 (zhihu.com)","u":"posts/2024-08-26/池化思想与c线程池.html","m":5},{"t":"数学建模——2023年C题解析","d":"2024-08-19","g":["data science"],"p":"C2023国赛下载","u":"posts/2024-08-19/数学建模-2023年c题解析.html","m":4},{"t":"pedal to the metal——HLSL","d":"2024-08-18","g":["CG"],"p":"HLSL 是与 DirectX 中的可编程着色器一起使用的类似 C 的高级着色器语言。","u":"posts/2024-08-18/pedal-to-the-metal-hlsl.html","m":11},{"t":"How to use Conan2——the perfect package manager for c++","d":"2024-08-05","g":["C++"],"p":"安装的方式很简单，无非两种：去官网找下载器（msi&exe）或者使用pip命令行安装（官网推荐的办法，方便持续更新版本）","u":"posts/2024-08-05/how-to-use-conan2-the-perfect-package-manager-for-c.html","m":3},{"t":"AHP层次分析法","d":"2024-07-24","g":["data science"],"p":"层次分析法，即所谓的Analytic Hierarchy Process，是通过分解决策相关元素为目标、准则方案等多个层次来进行定量和定性分析","u":"posts/2024-07-24/ahp层次分析法.html","m":4},{"t":"Basics of C++ (including OOP and Standard Library)","d":"2024-07-20","g":["C++"],"p":"static_cast 可以在指向相关类的指针之间执行转换，不仅可以执行上行转换（从指针到派生到指针到基），还可以执行下转换（从指针到基到指针到派生）。在运行时不执行任何检查来保证正在转换的对象实际上是目标类型的完整对象。","u":"posts/2024-07-20/basics-of-c-including-oop-and-standard-library.html","m":39},{"t":"数学建模——2020年C题解析","d":"2024-07-15","g":["data science"],"p":"2020年国赛C题下载","u":"posts/2024-07-15/数学建模-2020年c题解析.html","m":3},{"t":"数学建模——2019C题解析","d":"2024-07-02","g":["data science"],"p":"2019年国赛C题下载","u":"posts/2024-07-02/数学建模-2019c题解析.html","m":3},{"t":"软工二总结（缩略答案）","d":"2024-06-14","g":["软件工程理论"],"p":"1.软件开发活动中，软件解决方案是哪个活动的结果？ A : 需求开发 B : 软件设计 C : 软件构造 D : 软件测试","u":"posts/2024-06-14/软工二总结（缩略答案）.html","m":49},{"t":"NJU SE OS","d":"2024-06-04","g":["计算机基础"],"p":"关键词：南京大学 软件学院 操作系统 期末复习 homework 作业 2024 22级","u":"posts/2024-06-04/nju-se-os.html","m":3},{"t":"经典并发处理问题的多种解法","d":"2024-06-04","g":["计算机基础"],"p":"首先阐释一下并发进程判断的基本原理","u":"posts/2024-06-04/经典并发处理问题的多种解法.html","m":9},{"t":"PV信号量与管程操作","d":"2024-05-27","g":["Windows相关","计算机基础"],"p":"一些关于PV信号量以及常见的并发调度例题和理论","u":"posts/2024-05-27/pv信号量与管程操作.html","m":12},{"t":"高级纹理技术","d":"2024-05-20","g":["CG"],"p":"纹理过滤 是渲染中常用的方法，其在光栅化渲染和光线追踪渲染中都有应用，用于减少使用 低频信号对高频信息进行采样时出现的走样。 我们可以通过一个较为直观的方法理解为什么要做纹理过滤。","u":"posts/2024-05-20/高级纹理技术.html","m":1},{"t":"特征工程（Feature Engineering）","d":"2024-05-17","g":["data science"],"p":"Feature Engineering is the process of creating new features or transforming existing features to improve the…","u":"posts/2024-05-17/特征工程（feature-engineering）.html","m":17},{"t":"决策树（decision tree）","d":"2024-05-16","g":["data science"],"p":"决策树是一个预测模型，它代表的是对象属性与对象值之间的一种映射关系。树中每个节点表示某个对象，而每个分叉路径则代表某个可能的属性值，而每个叶节点则对应从根节点到该叶节点所经历的路径所表示的对象的值。","u":"posts/2024-05-16/决策树（decision-tree）.html","m":8},{"t":"Ray Marching","d":"2024-05-15","g":["CG"],"p":"//TODO: ray marching in volumetric lighting and shadows","u":"posts/2024-05-15/ray-marching.html","m":3},{"t":"体积光渲染","d":"2024-05-15","g":["CG"],"p":"在现实环境中，我们有时候会看到光路从云之间洒下来，在带有一些烟雾的舞台上可以看到聚光灯下具有“体积”的光，这种现象名为丁达尔效应Tyndall effect ，又称丁达尔现象…","u":"posts/2024-05-15/体积光渲染.html","m":6},{"t":"Mathsmatics Modeling","d":"2024-05-12","g":["data science"],"p":"蒙特卡洛方法的理论支撑其实是概率论或统计学中的大数定律。基本原理简单描述是先大量模拟，然后计算一个事件发生的次数","u":"posts/2024-05-12/mathsmatics-modeling.html","m":13},{"t":"C++ templates精粹","d":"2024-05-09","g":["C++"],"p":"这篇文章主要来源于C++ Templates一书，英文为《C++ Templates: The Complete Guide》","u":"posts/2024-05-09/c-templates精粹.html","m":6},{"t":"深度探索c++对象模型","d":"2024-05-02","g":["C++"],"p":"11年侯捷老师翻译的大师Lippman的经典作品，至少到现在还有一定的价值在，做一些简单的总结记录，提升一下自己的cpp理解","u":"posts/2024-05-02/深度探索c对象模型.html","m":4},{"t":"CG专栏之——菲涅尔方程与折射率","d":"2024-04-27","g":["CG"],"p":"研究这个内容的契机在于应学长的指导我先去理解dieletric material相关的代码内容，即导体材料的渲染。","u":"posts/2024-04-27/cg专栏之-菲涅尔方程与折射率.html","m":6},{"t":"CG专栏之——加速结构","d":"2024-04-18","g":["CG"],"p":"在图形学中，尤其是使用光线追踪技术时，比较重要、并且也必须要处理的问题就是：如何以比较快的速度求出光线与渲染物体之间的交点,在简单的一些光追场景这自然是无需担心的。","u":"posts/2024-04-18/cg专栏之-加速结构.html","m":1},{"t":"Moer框架解析与材质实现","d":"2024-04-18","g":["CG","C++"],"p":"Moer的框架很大，其中包含必要的多种工具链，除了渲染的多层之外的依赖全都放在ext中，包含FastMath（数学库很显然）、json（JSON化数据交换格式库）、nanovdb（稀释体积数据处理工具）…","u":"posts/2024-04-18/moer框架解析与材质实现.html","m":5},{"t":"C++中的几个“左与右”","d":"2024-04-12","g":["C++"],"p":"在 C++ 或者 C 语言中，一个表达式（可以是字面量、变量、对象、函数的返回值等）根据其使用场景不同，分为左值表达式 和右值表达式 。确切的说 C++ 中左值和右值的概念是从 C 语言继承过来的。","u":"posts/2024-04-12/c中的几个左与右.html","m":30},{"t":"重构：改善既有代码的设计","d":"2024-04-11","g":["Java","C++"],"p":"按照章节的演进逐步了解一些基本的重构技巧，顺序大多是乱的，不过蕴含了大量的经验技巧，可以闲杂时候读读写写。","u":"posts/2024-04-11/重构：改善既有代码的设计.html","m":1},{"t":"虚函数in cpp","d":"2024-04-01","g":["C++"],"p":"在研究虚函数之前，首先我们需要了解多态的概念","u":"posts/2024-04-01/虚函数in-cpp.html","m":4},{"t":"60MIN 熟悉pytorch基础","d":"2024-03-31","g":["AI"],"p":"鸣谢@Leonard的倾情分享","u":"posts/2024-03-31/60min-熟悉pytorch基础.html","m":8},{"t":"数据管理基础","d":"2024-03-27","g":["计算机基础"],"p":"文件相比于人为管理更有组织性，不过由于文件格式与内容的差异所以具有比较大的隔裂性","u":"posts/2024-03-27/数据管理基础.html","m":19},{"t":"SpringBoot key parts","d":"2024-03-26","g":["Java"],"p":"","u":"posts/2024-03-26/springboot-key-parts.html","m":1},{"t":"BxDFs","d":"2024-03-21","g":["CG"],"p":"BRDF的全称是Bidirectional reflectance distribution function，表示的一半是在同一个界面的一个点上发生的光的折射、散射等变换","u":"posts/2024-03-21/layered-bsdfs.html","m":11},{"t":"GAMES001 图形学数学基础","d":"2024-03-12","g":["CG"],"p":"","u":"posts/2024-03-12/games001-图形学数学基础.html","m":1},{"t":"真实感图形学专题整理","d":"2024-03-11","g":["CG"],"p":"真实感渲染(photorealistic rendering)的目标是创建出3D场景的图像(image)，且无法区分出(indistinguishable )这些电脑生成的图像与同一场景相机拍出的相片的差异。","u":"posts/2024-03-11/真实感图形学专题整理.html","m":11},{"t":"STL库解析","d":"2024-03-08","g":["C++"],"p":"The Standard Template Library(STL) is a (language built in) library for C++. This means, that C++ Standard d…","u":"posts/2024-03-08/stl库解析与手搓.html","m":10},{"t":"GAMES202记录","d":"2024-03-06","g":["CG"],"p":"Recap: shadow mapping 在101中闫老师已经介绍股了shadow mapping，这是一个2pass的算法，即我们会对场景渲染两次","u":"posts/2024-03-06/games202记录.html","m":4},{"t":"Ray Tracing in a weekend","d":"2024-01-29","g":["Windows相关"],"p":"Ray Tracing in One Weekend","u":"posts/2024-01-29/ray-tracing-in-a-weekend.html","m":10},{"t":"Solidity智能合约编写学习(含prompt构建)","d":"2024-01-20","g":["Windows相关"],"p":"根据例子学习solidity","u":"posts/2024-01-20/solidity智能合约编写学习含prompt构建.html","m":10},{"t":"操作系统","d":"2024-01-16","g":["计算机基础"],"p":"one of THE MOST FUNDAMENTAL ABSTRACTIONS—— the process","u":"posts/2024-01-16/操作系统.html","m":23},{"t":"数据结构Final汇总","d":"2024-01-08","g":["算法与数据结构"],"p":"线性表、树、图必有题。散列表、并查集、优先队列每次不一定","u":"posts/2024-01-08/数据结构final汇总.html","m":20},{"t":"COA23 homework","d":"2024-01-07","g":["计算机基础"],"p":"冯·诺依曼模型:最重要思想就是把数据和程序进行存储。","u":"posts/2024-01-07/coa23-homework.html","m":40},{"t":"ICS Notes","d":"2023-12-22","g":["计算机基础"],"p":"why version","u":"posts/2023-12-22/ics-notes.html","m":13},{"t":"计组机试盘点","d":"2023-12-07","g":["Windows相关"],"p":"实验要求是分别实现实模式、分段式、段页式三种内存的地址转换与数据加载功能","u":"posts/2023-12-07/计组机试盘点.html","m":9},{"t":"LATEX入门","d":"2023-11-25","g":["Windows相关"],"p":"by 朱雅江（bu shi, 其实是朱江云）","u":"posts/2023-11-25/latex入门.html","m":1},{"t":"计算几何","d":"2023-11-24","g":["Windows相关"],"p":"1.Convex Hull","u":"posts/2023-11-24/计算几何.html","m":1},{"t":"GAMES101框架代码与作业解析","d":"2023-11-23","g":["Windows相关"],"p":"简单的Eigen库中的向量、矩阵运算，贴一点代码","u":"posts/2023-11-23/games101框架代码与作业解析.html","m":6},{"t":"Computer Graphics","d":"2023-10-11","g":["CG"],"p":"GAMES 101","u":"posts/2023-10-11/computer-graphics.html","m":9},{"t":"背包问题全解","d":"2023-09-25","g":["Windows相关"],"p":"我们通常使用一个二维数组表示这个背包的内容状态，比如f[num][weight]对应一定数量与重量的背包内容，然后遍历，从背包满载开始倒推。这里我们先采用二维DP的方式，虽然但是有的时候会引起MLE","u":"posts/2023-09-25/背包问题全解.html","m":6},{"t":"软件分析（退不了课了）","d":"2023-09-15","g":["PL理论"],"p":"Tian Tan &Yue Li","u":"posts/2023-09-15/软件分析（看看能写多久退课）.html","m":14},{"t":"What is GDB and how to use it","d":"2023-09-12","g":["Windows相关"],"p":"（翻译来自How to Debug C Program using gdb in 6 Simple Steps (osu.edu)）","u":"posts/2023-09-12/what-is-gdb-and-how-to-use-it.html","m":3},{"t":"编译原理","d":"2023-09-09","g":["PL理论"],"p":"基础的正则表达式。L（r）表示正则表达式r所表述的语言","u":"posts/2023-09-09/编译原理.html","m":37},{"t":"计算机组织结构","d":"2023-09-05","g":["Windows相关"],"p":"课程回顾：什么是计算机？","u":"posts/2023-09-05/计算机组织结构.html","m":22},{"t":"How to write makefile and CMakeLists.txt","d":"2023-08-27","g":["tools"],"p":"充分借鉴网络资源","u":"posts/2023-08-27/how-to-write-a-makefile-and-cmakelists.html","m":14},{"t":"C PLUS PLUS(OOP part)","d":"2023-08-14","g":["Windows相关"],"p":"定义一个类，本质上是定义一个数据类型的蓝图。这实际上并没有定义任何数据，但它定义了类的名称意味着什么，也就是说，它定义了类的对象包括了什么，以及可以在这个对象上执行哪些操作。","u":"posts/2023-08-14/c-plus-plusoop-part.html","m":4},{"t":"计算机网络","d":"2023-08-11","g":["计网"],"p":"LAN/WAN LAN:error rate is easier controlled WAN: 多个公司分段运营","u":"posts/2023-08-11/计算机网络.html","m":56},{"t":"VScode的一些使用技巧","d":"2023-08-08","g":["Windows相关"],"p":"在使用vscode 这一款极其受欢迎的免费IDE的时候，也有必要注意一些必要的快捷键以及使用/调节操作，用以优化你的使用体验与写码效率，避免一些不必要的麻烦。","u":"posts/2023-08-08/vscode的一些使用技巧.html","m":1},{"t":"Java进阶模块","d":"2023-08-05","g":["Java"],"p":"I/O进阶（加速）（来自OIwiki Java 进阶 - OI Wiki (oi-wiki.org)）","u":"posts/2023-08-05/java进阶模块.html","m":1},{"t":"捣鼓一台Chromebook","d":"2023-08-05","g":["Windows相关"],"p":"hp chromebook13 g1 16+32版配置流程","u":"posts/2023-08-05/捣鼓一台chromebook.html","m":2},{"t":"关于脚本权限的问题","d":"2023-07-30","g":["Windows相关"],"p":"若要更改执行策略，请执行以下操作","u":"posts/2023-07-30/关于脚本权限的问题.html","m":3},{"t":"Data Structure in Java&Cpp","d":"2023-07-26","g":["算法与数据结构"],"p":"mainly based on YDJSIR-NJU/NJUSE-20-DataStructure: Collection of Data Structure & Algorithm @ Software Insti…","u":"posts/2023-07-26/data-structure-in-java.html","m":62},{"t":"Leetcode刷题笔记","d":"2023-07-16","g":["算法与数据结构"],"p":"解决策略：基于回文字符串的长度，从短到长动态规划，然后给出对应的状态转移方程降低时间复杂度，注意状态转移的边界","u":"posts/2023-07-16/leetcode刷题笔记.html","m":12},{"t":"线性代数笔记","d":"2023-07-08","g":["Windows相关"],"p":"一、线性方程组解的结构","u":"posts/2023-07-08/线性代数笔记.html","m":4},{"t":"Nginx专栏","d":"2023-06-29","g":["服务器后端内容"],"p":"stimulated by https setting","u":"posts/2023-06-29/nginx专栏.html","m":4},{"t":"成型！论SSL协议配置https","d":"2023-06-29","g":["服务器后端内容"],"p":"但是很失败，nginx.config改了无数遍不行，最后退回初始，然后用宝塔内置的SSL证书功能一键搞定了。","u":"posts/2023-06-29/成型！论ssl协议配置https.html","m":2},{"t":"VScode WSL配置","d":"2023-06-28","g":["Windows相关","Linux相关"],"p":"关于WSL2的配置，根据官方的教程没有遇到什么阻碍，寒假就完成了。","u":"posts/2023-06-28/vscode-wsl配置.html","m":1}]</script>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="assets/site.js" defer></script>
+<script src="assets/blog-index.js" defer></script>
 </body>
 </html>

@@ -1,42 +1,78 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="@triton.autotune 看起来只是加个 decorator，实际踩了四个坑。">
   <title>Triton Autotune 实战踩坑笔记 | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2026-06-11</p>
-        <h1>Triton Autotune 实战踩坑笔记</h1>
-        <div class="post-meta">
-          <span>2026-06-11</span>
-          <span class="tag">triton</span><span class="tag">gpu</span><span class="tag">autotune</span><span class="tag">debugging</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <p><code>@triton.autotune</code> 看起来只是加个 decorator，实际踩了四个坑。</p>
-<h2 id="背景：ex06-autotune-matmul">背景：Ex06 Autotune Matmul</h2>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2026">2026</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">Triton Autotune 实战踩坑笔记</h1>
+          <div class="article-meta"><time datetime="2026-06-11">2026-06-11</time><span class="dot" aria-hidden="true">·</span><span>约 3 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=Triton">Triton</a><a class="text-tag-link" href="../../posts/index.html?tag=GPU">GPU</a><a class="text-tag-link" href="../../posts/index.html?tag=autotune">autotune</a><a class="text-tag-link" href="../../posts/index.html?tag=debugging">debugging</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（8）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#背景-ex06-autotune-matmul">背景：Ex06 Autotune Matmul</a><a class="toc-h2" href="#bug-1-fp16-误差阈值过严">Bug 1：fp16 误差阈值过严</a><a class="toc-h2" href="#bug-2-grid-硬编码-致命">Bug 2：grid 硬编码（致命）</a><a class="toc-h2" href="#bug-3-prune-函数签名">Bug 3：prune 函数签名</a><a class="toc-h2" href="#bug-4-config-空间只有一个配置">Bug 4：config 空间只有一个配置</a><a class="toc-h2" href="#不同-shape-为什么选不同-config">不同 Shape 为什么选不同 Config</a><a class="toc-h2" href="#最终性能">最终性能</a><a class="toc-h2" href="#要点总结">要点总结</a></div>
+        </details>
+
+        <article class="prose">
+<p><code>@triton.autotune</code> 看起来只是加个 decorator，实际踩了四个坑。</p>
+<h2 id="背景-ex06-autotune-matmul">背景：Ex06 Autotune Matmul</h2>
 <p>给之前的 tiled matmul kernel 加 autotune，扫描 BLOCK_M/N/K、num_warps、num_stages 的组合空间，让 Triton 自动给不同 shape 选最优配置。</p>
 <p>写完一跑，1024² 和 4096² 报 ✗，只有 2048² 通过。以为是 kernel 算错了，其实 kernel 没问题。</p>
-<hr>
-<h2 id="bug-1：fp16-误差阈值过严">Bug 1：fp16 误差阈值过严</h2>
+<h2 id="bug-1-fp16-误差阈值过严">Bug 1：fp16 误差阈值过严</h2>
 <pre><code class="hljs language-python"><span class="hljs-comment"># 原始代码 — 对 fp16 太紧</span>
 status = <span class="hljs-string">&quot;✓&quot;</span> <span class="hljs-keyword">if</span> max_err &lt; <span class="hljs-number">0.02</span> <span class="hljs-keyword">else</span> <span class="hljs-string">&quot;✗&quot;</span>
 </code></pre>
@@ -48,8 +84,7 @@ status = <span class="hljs-string">&quot;✓&quot;</span> <span class="hljs-keyw
   值 ≈ 1024  → 1 ULP ≈ 1.0
   值 ≈ 65504 → 1 ULP ≈ 64  (fp16 最大值附近)
 </code></pre>
-<hr>
-<h2 id="bug-2：grid-硬编码（致命）">Bug 2：grid 硬编码（致命）</h2>
+<h2 id="bug-2-grid-硬编码-致命">Bug 2：grid 硬编码（致命）</h2>
 <pre><code class="hljs language-python"><span class="hljs-comment"># 错误：grid 在调用前算好，不知道 autotune 选了什么</span>
 grid = (triton.cdiv(M, <span class="hljs-number">64</span>), triton.cdiv(N, <span class="hljs-number">64</span>))
 matmul_autotuned_kernel[grid](a, b, c, M, N, K, ...)
@@ -64,8 +99,7 @@ matmul_autotuned_kernel[grid](a, b, c, M, N, K, ...)
 <p><strong>原理：</strong> <code>@triton.autotune</code> 在运行时会选中 best config，把 BLOCK_M/N/K 等参数通过 <code>META</code> 字典注入。如果 grid 硬编码 64，而 autotune 选了 BLOCK_M=128，则只覆盖一半的行/列——mask 挡住溢出的部分，但会有大片输出区域完全没被计算。</p>
 <p>之前只有 <code>BLOCK_M=64</code> 一个 config 才碰巧对。</p>
 <p><strong>这是 autotune 跟普通 <code>@triton.jit</code> 最大的区别：约束参数不再由调用者传递，而是 autotune 注入。grid 必须跟着变。</strong></p>
-<hr>
-<h2 id="bug-3：prune-函数签名">Bug 3：prune 函数签名</h2>
+<h2 id="bug-3-prune-函数签名">Bug 3：prune 函数签名</h2>
 <pre><code class="hljs language-python"><span class="hljs-comment"># 错误 — Triton 3.6 实际调用为 prune(configs, named_args, **kwargs)</span>
 <span class="hljs-keyword">def</span> <span class="hljs-title function_">prune_config</span>(<span class="hljs-params">configs</span>):
     ...
@@ -82,8 +116,7 @@ matmul_autotuned_kernel[grid](a, b, c, M, N, K, ...)
 </code></pre>
 <p><code>self.nargs</code> 是包含 M/N/K 的 dict，<code>**kwargs</code> 含 grid 等运行时参数。</p>
 <p>不同 Triton 版本的 API 有差异，报错时直接去看 <code>triton/runtime/autotuner.py</code> 的调用处最稳。</p>
-<hr>
-<h2 id="bug-4：config-空间只有一个配置">Bug 4：config 空间只有一个配置</h2>
+<h2 id="bug-4-config-空间只有一个配置">Bug 4：config 空间只有一个配置</h2>
 <p>autotune = 扫描多个 config → 给每个 shape 选最佳。只有一个 config 等于没 autotune。</p>
 <p><strong>Config 空间应该覆盖：</strong></p>
 <div class="table-wrap"><table>
@@ -121,7 +154,6 @@ matmul_autotuned_kernel[grid](a, b, c, M, N, K, ...)
 </tr>
 </tbody></table></div>
 <p>最终用了 10 个 config，组合以上维度。</p>
-<hr>
 <h2 id="不同-shape-为什么选不同-config">不同 Shape 为什么选不同 Config</h2>
 <pre><code>1024³ → BLOCK_M=64, BLOCK_N=128, BLOCK_K=32, num_warps=4, stages=3
 2048³ → BLOCK_M=64, BLOCK_N=64,  BLOCK_K=64, num_warps=4, stages=3
@@ -135,7 +167,6 @@ matmul_autotuned_kernel[grid](a, b, c, M, N, K, ...)
 <li><strong>大矩阵（4096³）</strong>：4096/64 = 64 个 CTA/维，共 4096 个 CTA。每个 SM 跑 ~73 个 CTA，非常密集。回归 N=128 减少 half 的 CTA，此时 <strong>减少 grid launch 又变得重要</strong>。</li>
 </ul>
 <p><strong>规律：中等规模的矩阵 compute-bound 靠 K loop 优化，小/大矩阵偏向减少 grid launch overhead。</strong></p>
-<hr>
 <h2 id="最终性能">最终性能</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -166,7 +197,6 @@ matmul_autotuned_kernel[grid](a, b, c, M, N, K, ...)
 </tr>
 </tbody></table></div>
 <p>小矩阵甚至反超 cuBLAS（47.5 vs 43.1），中大矩阵持平。</p>
-<hr>
 <h2 id="要点总结">要点总结</h2>
 <ol>
 <li><strong>fp16 精度别用绝对误差阈值</strong> — <code>allclose</code> 是标准做法</li>
@@ -176,21 +206,59 @@ matmul_autotuned_kernel[grid](a, b, c, M, N, K, ...)
 <li><strong>autotune 的价值在于 shape 选择不同 config</strong> — 没有万能配置，不同规模各有最优</li>
 </ol>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=Triton">Triton</a><a class="text-tag-link" href="../../posts/index.html?tag=GPU">GPU</a><a class="text-tag-link" href="../../posts/index.html?tag=autotune">autotune</a><a class="text-tag-link" href="../../posts/index.html?tag=debugging">debugging</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2026-06-11/triton-fused-mlp.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">Fused MLP — Operator Fusion 的思想与实践</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2026-06-14-pythagoras-prover/pythagoras-prover.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">Pythagoras-Prover 深度解读：4B 小模型如何在定理证明上击败 671B 巨兽</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#背景-ex06-autotune-matmul">背景：Ex06 Autotune Matmul</a><a class="toc-h2" href="#bug-1-fp16-误差阈值过严">Bug 1：fp16 误差阈值过严</a><a class="toc-h2" href="#bug-2-grid-硬编码-致命">Bug 2：grid 硬编码（致命）</a><a class="toc-h2" href="#bug-3-prune-函数签名">Bug 3：prune 函数签名</a><a class="toc-h2" href="#bug-4-config-空间只有一个配置">Bug 4：config 空间只有一个配置</a><a class="toc-h2" href="#不同-shape-为什么选不同-config">不同 Shape 为什么选不同 Config</a><a class="toc-h2" href="#最终性能">最终性能</a><a class="toc-h2" href="#要点总结">要点总结</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

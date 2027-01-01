@@ -1,37 +1,74 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="typescript是对于Javascript的一种安全封转，因此大部分对于typescript的操作都要转换成JavaScript进行处理，并且会多出一些d.ts的类型定义文件以保证类型安全性的扩展。">
   <title>TypeScript基本理解和语法糖 | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2025-06-26</p>
-        <h1>TypeScript基本理解和语法糖</h1>
-        <div class="post-meta">
-          <span>2025-06-26</span>
-          <span class="tag">服务器后端内容</span><span class="tag">TypeScript/JavaScript</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <p>typescript是对于Javascript的一种安全封转，因此大部分对于typescript的操作都要转换成JavaScript进行处理，并且会多出一些d.ts的类型定义文件以保证类型安全性的扩展。</p>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2025">2025</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">TypeScript基本理解和语法糖</h1>
+          <div class="article-meta"><time datetime="2025-06-26">2025-06-26</time><span class="dot" aria-hidden="true">·</span><span>约 20 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=%E6%9C%8D%E5%8A%A1%E5%99%A8%E5%90%8E%E7%AB%AF%E5%86%85%E5%AE%B9">服务器后端内容</a><a class="text-tag-link" href="../../posts/index.html?tag=TypeScript%2FJavaScript">TypeScript/JavaScript</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（20）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#一-声明部分-declarations">一、声明部分（Declarations）</a><a class="toc-h3" href="#类型守卫">类型守卫</a><a class="toc-h3" href="#类型擦除">类型擦除</a><a class="toc-h3" href="#反射-reflection">反射（reflection）</a><a class="toc-h2" href="#二-类型">二、类型</a><a class="toc-h3" href="#基元类型-primitives">基元类型（PRIMITIVES）</a><a class="toc-h3" href="#array">Array</a><a class="toc-h3" href="#any">any</a><a class="toc-h3" href="#object-types对象类型">Object Types对象类型</a><a class="toc-h3" href="#union-types联合类型">Union Types联合类型</a><a class="toc-h3" href="#类型别名-type-aliases">类型别名（Type Aliases）</a><a class="toc-h3" href="#类型别名和接口-interface-的区别">类型别名和接口（Interface）的区别</a><a class="toc-h3" href="#类型断言">类型断言</a><a class="toc-h3" href="#再叙类型守卫">再叙类型守卫</a><a class="toc-h3" href="#可区分联合">可区分联合</a><a class="toc-h2" href="#函数functions">函数Functions</a><a class="toc-h3" href="#调用签名-call-signatures">调用签名（Call Signatures）</a><a class="toc-h3" href="#构造签名-construct-signature">构造签名（Construct Signature）</a><a class="toc-h3" href="#泛型函数">泛型函数</a><a class="toc-h3" href="#specifying-type-arguments">Specifying Type Arguments</a></div>
+        </details>
+
+        <article class="prose">
+<p>typescript是对于Javascript的一种安全封转，因此大部分对于typescript的操作都要转换成JavaScript进行处理，并且会多出一些d.ts的类型定义文件以保证类型安全性的扩展。</p>
 <p>对于ts来说，有如下这一些基本的结构会出现：</p>
 <ul>
 <li><p><strong>声明部分</strong> ：包括类型声明、接口声明等。</p>
@@ -62,7 +99,7 @@
 </li>
 </ul>
 <p>我们按章节处理这些基本的定义，其实在Java这种更加OOP的语言中，以上情况也是常见的，不过作为多线程的语言，Java和js的核心理念还是有所区别的，并且js,ts在类型上是独特于Java的一种动态类型，ts在保证安全性的情况下有更安全的类型扩展，比Python的超级弱类型更加的容易管理一些，不过也会出现一些静态检查上的分析误差，这些都要在开发的时候要注意。</p>
-<h2 id="一、声明部分（declarations）">一、声明部分（Declarations）</h2>
+<h2 id="一-声明部分-declarations">一、声明部分（Declarations）</h2>
 <p><strong>类型声明：</strong> TypeScript 是一种静态类型的语言，可以通过类型声明来定义变量、函数、类等的类型。类型声明可以帮助代码更具可维护性和可读性。</p>
 <p><strong>接口声明：</strong> 用于定义对象的结构，包括对象的属性和方法。</p>
 <pre><code>interface Person {
@@ -149,7 +186,7 @@ logName(obj);</p>
 <p>因此，推荐我们用集合论的观点去看类型（types），我们可以将 <code>obj</code> 视为 <code>Pointlike</code> 值集和 <code>Named</code> 值集的成员。TypeScript 的类型系统也没有 _具体化  _：运行时没有任何东西可以告诉我们 <code>obj</code> 是 <code>Pointlike</code>。事实上，<code>Pointlike</code> 类型在运行时不 <em>以任何形式</em> 存在。</p>
 <p>BUT REMEMBER:</p>
 <p><strong>Remember</strong> : Type annotations never change the runtime behavior of your program.<br>**请记住  **：类型注释永远不会更改程序的运行时行为。</p>
-<h4 id="empty-types--空类型">Empty Types  空类型</h4>
+<h4 id="empty-types-空类型">Empty Types  空类型</h4>
 <p>The first is that the <em>empty type</em>  seems to defy expectation:<br>首先是 <em>empty 类型</em> 似乎出乎意料：</p>
 <pre><code>class Car {
 </code></pre>
@@ -179,7 +216,7 @@ class Golfer {
 }
 // No error?
 let w: Car = new Golfer();</p>
-<h3 id="反射（reflection）">反射（reflection）</h3>
+<h3 id="反射-reflection">反射（reflection）</h3>
 <p>OOP 程序员习惯于能够查询任何值的类型，甚至是通用值：</p>
 <pre><code>static void LogType&lt;T&gt;() {
 Console.WriteLine(typeof(T).Name);
@@ -271,11 +308,11 @@ Console.WriteLine(typeof(T).Name);
 <td></td>
 </tr>
 </tbody></table></div>
-<h2 id="二、类型">二、类型</h2>
+<h2 id="二-类型">二、类型</h2>
 <p>\n\n\n\n</p>
 <p>在声明一块中已经强调了大部分的类型相关的内容，JavaScript也是需要“先声明后使用”的，这点非常重要。</p>
 <p>\n\n\n\n</p>
-<h3 id="基元类型（primitives）">基元类型（PRIMITIVES）</h3>
+<h3 id="基元类型-primitives">基元类型（PRIMITIVES）</h3>
 <p>\n\n\n\n</p>
 <p>JavaScript 有三个非常常用<a href="https://developer.mozilla.org/en-US/docs/Glossary/Primitive">的原语 </a>：<code>string</code>、<code>number</code> 和 <code>boolean</code>。每个在 TypeScript 中都有相应的类型。正如你所料，如果你对这些类型的值使用 JavaScript <code>typeof</code> 运算符，这些名称与你看到的名称相同：</p>
 <p>\n\n\n\n</p>
@@ -300,7 +337,7 @@ Console.WriteLine(typeof(T).Name);
 <p>\n\n\n\n</p>
 <p>在这里，我们使用具有两个属性（<code>x</code> 和 <code>y</code>）的类型对参数进行批注，这两个属性都是 <code>number</code> 类型。您可以使用 <code>，</code> 或 <code>;</code> 来分隔属性，并且最后一个分隔符是可选的。</p>
 <p>\n\n\n\n</p>
-<h4 id="optional-properties--可选属性">Optional Properties  可选属性</h4>
+<h4 id="optional-properties-可选属性">Optional Properties  可选属性</h4>
 <p>\n\n\n\n</p>
 <p>对象类型还可以指定其部分或全部属性 _是可选的  _。为此，请在属性名称后添加 <code>？</code>：</p>
 <p>\n\n\n\n</p>
@@ -347,14 +384,14 @@ Console.WriteLine(typeof(T).Name);
 <p>类型 <em>联合</em> 似乎具有这些类型属性的 _交集  _，这可能会令人困惑。这不是偶然的 - <em>union</em>  这个名字来自类型理论。 <em>union</em><code>number | string</code> 是通过获取每种类型的 _值的  _union 组成的。请注意，给定两个集合，每个集合都有相应的事实，只有这些事实的 <em>交集</em> 适用于集合本身的 _并集  _。例如，如果我们有一个房间是戴帽子的高个子，另一个房间是戴着帽子的讲西班牙语的人，那么把这些房间合并后，我们对 <em>每个人</em> 的唯一了解就是他们一定戴着帽子。</p>
 </blockquote>
 <p>\n\n\n\n</p>
-<h3 id="类型别名（type-aliases）">类型别名（Type Aliases）</h3>
+<h3 id="类型别名-type-aliases">类型别名（Type Aliases）</h3>
 <p>\n\n\n\n</p>
 <p>其实很像是有名的union，或者把“像”去掉也对， <em>类型别名</em> 就是 _- 任何类型的名称  _。类型别名的语法为：</p>
 <p>\n\n\n\n</p>
 <pre><code>type Point = {\n  x: number;\n  y: number;\n};\n \n// Exactly the same as the earlier example\nfunction printCoord(pt: Point) {\n  console.log(&quot;The coordinate&#x27;s x value is &quot; + pt.x);\n  console.log(&quot;The coordinate&#x27;s y value is &quot; + pt.y);\n}\n \nprintCoord({ x: 100, y: 100 });
 </code></pre>
 <p>\n\n\n\n</p>
-<h3 id="类型别名和接口（interface）的区别">类型别名和接口（Interface）的区别</h3>
+<h3 id="类型别名和接口-interface-的区别">类型别名和接口（Interface）的区别</h3>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -534,14 +571,14 @@ Console.WriteLine(typeof(T).Name);
 <pre><code>type GreetFunction = (a: string) =&gt; void;\nfunction greeter(fn: GreetFunction) {\n  // ...\n}
 </code></pre>
 <p>\n\n\n\n</p>
-<h3 id="调用签名（call-signatures）">调用签名（Call Signatures）</h3>
+<h3 id="调用签名-call-signatures">调用签名（Call Signatures）</h3>
 <p>\n\n\n\n</p>
 <p>作为一门类型语言，typescript中的函数还有一个神奇特性，你可以把函数概括出一种类型，函数可以有其属性，并且此时函数的参数也是属性的一部分。但是，函数类型表达式语法不允许声明属性。如果我们想用属性来描述可调用的东西，我们可以在对象类型中编写 _一个调用签名  _：</p>
 <p>\n\n\n\n</p>
 <pre><code>type DescribableFunction = {\n  description: string;\n  (someArg: number): boolean;\n};\nfunction doSomething(fn: DescribableFunction) {\n  console.log(fn.description + &quot; returned &quot; + fn(6));\n}\n \nfunction myFunc(someArg: number) {\n  return someArg &gt; 3;\n}\nmyFunc.description = &quot;default description&quot;;\n \ndoSomething(myFunc);
 </code></pre>
 <p>\n\n\n\n</p>
-<h3 id="构造签名（construct-signature）">构造签名（Construct Signature）</h3>
+<h3 id="构造签名-construct-signature">构造签名（Construct Signature）</h3>
 <p>\n\n\n\n</p>
 <p>typescript函数特别的另一点是可以使用new运算符调用，也被称为构造函数，通常会创建一个新对象</p>
 <p>\n\n\n\n</p>
@@ -549,7 +586,7 @@ Console.WriteLine(typeof(T).Name);
 </code></pre>
 <p>\n\n\n\n</p>
 <p>某些对象（如 JavaScript 的 <code>Date</code> 对象）可以在有或没有 <code>new</code> 的情况下调用。您可以任意组合同一类型的 call 和 construct 签名：</p>
-<p>\n\n\n\n<img src="../../assets/images/2025/06/image-12.png" alt="">\n\n\n\n</p>
+<p>\n\n\n\n<img loading="lazy" decoding="async" src="../../assets/images/2025/06/image-12.png" alt="">\n\n\n\n</p>
 <h3 id="泛型函数">泛型函数</h3>
 <p>\n\n\n\n</p>
 <p>在 TypeScript 中，当我们想要描述两个值之间的对应关系时，会使用 <em>泛型</em> 。我们通过在函数签名中声明一个 <em>类型参数</em> 来实现这一点：</p>
@@ -602,21 +639,59 @@ Console.WriteLine(typeof(T).Name);
 <p>\n\n\n\n</p>
 <p>乍一看，这些似乎是相同的，但 <code>firstElement1</code> 是编写此函数的更好方法。其推断的返回类型是 <code>Type</code>，但 <code>firstElement2</code> 推断的返回类型是 <code>any</code>，因为 TypeScript 必须使用约束类型解析 <code>arr[0]</code> 表达式，而不是在调用期间“等待”解析元素。</p>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=%E6%9C%8D%E5%8A%A1%E5%99%A8%E5%90%8E%E7%AB%AF%E5%86%85%E5%AE%B9">服务器后端内容</a><a class="text-tag-link" href="../../posts/index.html?tag=TypeScript%2FJavaScript">TypeScript/JavaScript</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2025-06-25/node-jstypescript实战入门.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">Node.js+TypeScript实战入门</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2025-06-27/数据库分片（database-sharding）.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">数据库分片（Database Sharding）</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#一-声明部分-declarations">一、声明部分（Declarations）</a><a class="toc-h3" href="#类型守卫">类型守卫</a><a class="toc-h3" href="#类型擦除">类型擦除</a><a class="toc-h3" href="#反射-reflection">反射（reflection）</a><a class="toc-h2" href="#二-类型">二、类型</a><a class="toc-h3" href="#基元类型-primitives">基元类型（PRIMITIVES）</a><a class="toc-h3" href="#array">Array</a><a class="toc-h3" href="#any">any</a><a class="toc-h3" href="#object-types对象类型">Object Types对象类型</a><a class="toc-h3" href="#union-types联合类型">Union Types联合类型</a><a class="toc-h3" href="#类型别名-type-aliases">类型别名（Type Aliases）</a><a class="toc-h3" href="#类型别名和接口-interface-的区别">类型别名和接口（Interface）的区别</a><a class="toc-h3" href="#类型断言">类型断言</a><a class="toc-h3" href="#再叙类型守卫">再叙类型守卫</a><a class="toc-h3" href="#可区分联合">可区分联合</a><a class="toc-h2" href="#函数functions">函数Functions</a><a class="toc-h3" href="#调用签名-call-signatures">调用签名（Call Signatures）</a><a class="toc-h3" href="#构造签名-construct-signature">构造签名（Construct Signature）</a><a class="toc-h3" href="#泛型函数">泛型函数</a><a class="toc-h3" href="#specifying-type-arguments">Specifying Type Arguments</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

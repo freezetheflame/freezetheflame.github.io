@@ -1,53 +1,90 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="我在思考一个问题：现在有很多用 LLM Agent 自动生成测试用例的研究，但大部分都是在调优 Agent 策略来提升质量。能不能反过来——用 Agentless（固定流程） 的思路，通过定义清晰的测试生成流水线，既保证效果、又避免 Agent 过度调用工具的 Token 成本？">
   <title>LLM 自动化测试用例生成：Agentless 思路的背景调研 | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2026-06-25</p>
-        <h1>LLM 自动化测试用例生成：Agentless 思路的背景调研</h1>
-        <div class="post-meta">
-          <span>2026-06-25</span>
-          <span class="tag">测试生成</span><span class="tag">Agentless</span><span class="tag">LLM</span><span class="tag">软件工程</span><span class="tag">研究综述</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <h2 id="缘起">缘起</h2>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2026">2026</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">LLM 自动化测试用例生成：Agentless 思路的背景调研</h1>
+          <div class="article-meta"><time datetime="2026-06-25">2026-06-25</time><span class="dot" aria-hidden="true">·</span><span>约 6 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=%E6%B5%8B%E8%AF%95%E7%94%9F%E6%88%90">测试生成</a><a class="text-tag-link" href="../../posts/index.html?tag=Agentless">Agentless</a><a class="text-tag-link" href="../../posts/index.html?tag=LLM">LLM</a><a class="text-tag-link" href="../../posts/index.html?tag=%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B">软件工程</a><a class="text-tag-link" href="../../posts/index.html?tag=%E7%A0%94%E7%A9%B6%E7%BB%BC%E8%BF%B0">研究综述</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（16）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#缘起">缘起</a><a class="toc-h2" href="#一-当前的方法格局">一、当前的方法格局</a><a class="toc-h3" href="#1-纯-llm-提示-zero-shot-few-shot">1. 纯 LLM 提示（Zero-shot / Few-shot）</a><a class="toc-h3" href="#2-生成-验证-修复循环">2. 生成-验证-修复循环</a><a class="toc-h3" href="#3-sbst-llm-混合">3. SBST + LLM 混合</a><a class="toc-h3" href="#4-程序分析-覆盖率引导">4. 程序分析 / 覆盖率引导</a><a class="toc-h3" href="#5-变异测试引导">5. 变异测试引导</a><a class="toc-h3" href="#6-agent-自主探索">6. Agent 自主探索</a><a class="toc-h3" href="#7-swe-bench-生态">7. SWE-bench 生态</a><a class="toc-h2" href="#二-反直觉的发现">二、反直觉的发现</a><a class="toc-h2" href="#三-为什么这是个有趣的研究方向">三、为什么这是个有趣的研究方向？</a><a class="toc-h3" href="#agent-的已知痛点">Agent 的已知痛点</a><a class="toc-h3" href="#为什么-agentless-在测试生成上可能天然合适">为什么 Agentless 在测试生成上可能天然合适？</a><a class="toc-h2" href="#四-研究空白">四、研究空白</a><a class="toc-h2" href="#五-论文清单">五、论文清单</a><a class="toc-h2" href="#六-下一步">六、下一步</a></div>
+        </details>
+
+        <article class="prose">
+<h2 id="缘起">缘起</h2>
 <p>我在思考一个问题：现在有很多用 LLM Agent 自动生成测试用例的研究，但大部分都是在调优 Agent 策略来提升质量。能不能反过来——用 <strong>Agentless（固定流程）</strong> 的思路，通过定义清晰的测试生成流水线，既保证效果、又避免 Agent 过度调用工具的 Token 成本？</p>
 <p>带着这个想法做了一轮背景调研，以下是核心发现。</p>
 <!--more-->
 
-<h2 id="一、当前的方法格局">一、当前的方法格局</h2>
+<h2 id="一-当前的方法格局">一、当前的方法格局</h2>
 <p>LLM 测试生成领域在过去两年经历了爆炸式增长。按技术路线可以分成这几类：</p>
-<h3 id="1-纯-llm-提示（zero-shot--few-shot）">1. 纯 LLM 提示（Zero-shot / Few-shot）</h3>
+<h3 id="1-纯-llm-提示-zero-shot-few-shot">1. 纯 LLM 提示（Zero-shot / Few-shot）</h3>
 <p>早期工作，直接将被测函数丢给 LLM 让它生成测试。</p>
 <p><strong>ChatTester</strong>（Yuan et al., arXiv 2023）最早系统评估了 ChatGPT 的单元测试生成能力。发现生成的测试可读性不错，但 50%+ 存在编译或执行错误。他们提出了迭代精化策略——让 LLM 自我修复——把可编译测试量提升了 34.3%。</p>
 <h3 id="2-生成-验证-修复循环">2. 生成-验证-修复循环</h3>
 <p><strong>ChatUniTest</strong>（Chen et al., FSE 2024 Demo）用自适应焦点上下文机制筛选有用上下文，配合生成-验证-修复的流水线。本质上是固定流程。</p>
 <p><strong>TestPilot</strong>（Schäfer et al., TSE 2024, Microsoft Research）针对 JS/TS API 函数生成单元测试，中位语句覆盖率 70.2%。核心是把函数签名、实现、文档中的使用示例拼成 prompt，测试失败后用错误信息再提示 LLM 修复。<strong>这其实是一个典型的 Agentless 风格方案</strong>——没有工具调用，没有 Agent 决策。</p>
-<h3 id="3-sbst--llm-混合">3. SBST + LLM 混合</h3>
+<h3 id="3-sbst-llm-混合">3. SBST + LLM 混合</h3>
 <p><strong>CodaMOSA</strong>（Lemieux et al., ICSE 2023, Microsoft Research）在经典的 SBST 工具 Pynguin 覆盖率停滞时，调 Codex 生成示例测试注入搜索空间。SBST 主导，LLM 辅助跳出局部最优。</p>
 <p><strong>TELPA</strong>（Yang et al., TOSEM 2025, 天津大学）针对「难覆盖分支」，通过程序分析提取对象构造信息和分支依赖，引导 LLM 生成能覆盖复杂分支的测试。分支覆盖率比 Pynguin 高 31%、比 CodaMOSA 高 22%。<strong>这是一个典型的固定流程 + 程序分析方案。</strong></p>
-<h3 id="4-程序分析--覆盖率引导">4. 程序分析 / 覆盖率引导</h3>
+<h3 id="4-程序分析-覆盖率引导">4. 程序分析 / 覆盖率引导</h3>
 <p><strong>ASTER</strong>（Pan et al., ICSE-SEIP 2025, IBM Research）通过静态分析提取方法签名、调用层级和依赖，构建 prompt 引导 LLM 生成测试，再做后处理修复编译错误。支持 Java 和 Python，覆盖率比 EvoSuite 高 26.4%。<strong>关键：这是一个固定流程方案，不是 Agent。</strong> 另外发现 GPT-4 不是最优的——Granite-34B、甚至 Llama3-8B 在测试生成上也很有竞争力。</p>
 <p><strong>CoverUp</strong>（Altmayer Pizzorno &amp; Berger, FSE 2025, UMass Amherst）将覆盖率分析、代码上下文和错误反馈组合进 prompt，迭代引导 LLM 生成测试。中位 line+branch 覆盖率 80%（CodaMOSA 47%）。<strong>迭代式固定流程，无 Agent 自主探索。</strong></p>
 <p><strong>HITS</strong>（ASE 2024）把复杂方法切成切片（slice），逐个切片引导 LLM 生成测试。</p>
@@ -60,7 +97,7 @@
 <h3 id="7-swe-bench-生态">7. SWE-bench 生态</h3>
 <p><strong>SWE-Dev</strong>（Wang et al., ACL 2025 Findings, THU）构建了可扩展的测试生成流水线，从 38,000 个 issue 中过滤出 2,000 个可执行测试用例用于训练 SWE Agent。<strong>固定流程方案。</strong></p>
 <p><strong>Agentless</strong> 中的 reproduction tests（Xia et al., FSE 2025）在 patch 生成阶段生成能复现 bug 的测试用例用于验证。<strong>这是 Agentless 思路在测试生成上最直接的应用，但目标是服务 bug fix，不是独立的测试生成方法论。</strong></p>
-<h2 id="二、反直觉的发现">二、反直觉的发现</h2>
+<h2 id="二-反直觉的发现">二、反直觉的发现</h2>
 <p>做完整轮调研，最大的发现是：</p>
 <blockquote>
 <p><strong>目前没有以「Agentless 测试生成」为独立命题的论文。</strong></p>
@@ -116,10 +153,10 @@
 <li><strong>流程是预定好的</strong>（preprocess → generate → validate → repair → augment）</li>
 <li><strong>LLM 仅用作生成引擎，而非决策者</strong></li>
 </ol>
-<h2 id="三、为什么这是个有趣的研究方向？">三、为什么这是个有趣的研究方向？</h2>
+<h2 id="三-为什么这是个有趣的研究方向">三、为什么这是个有趣的研究方向？</h2>
 <h3 id="agent-的已知痛点">Agent 的已知痛点</h3>
 <p>Token 成本高——Agent 需要维护完整交互历史，上下文快速膨胀。Agent 方法的路径不确定性（LLM 推理 + 工具调用路径双重随机性）导致结果不可复现。此外，测试生成中的幻觉问题严重——50%+ 的 LLM 生成测试存在编译/执行错误。</p>
-<h3 id="为什么-agentless-在测试生成上可能天然合适？">为什么 Agentless 在测试生成上可能天然合适？</h3>
+<h3 id="为什么-agentless-在测试生成上可能天然合适">为什么 Agentless 在测试生成上可能天然合适？</h3>
 <p><strong>1. 测试生成是「结构明确」的任务</strong></p>
 <p>不同于 bug fix 需要探索定位，测试生成的目标函数是确定的。所需信息（源码、依赖）通过静态分析可以一次性获取，不需要 Agent 自主探索。</p>
 <p><strong>2. CoverUp 和 ASTER 已经证明</strong></p>
@@ -128,7 +165,7 @@
 <p>Agentless 在 bug fix 上每 issue 只要 $0.70（用 GPT-4），Agent 方案要高出几倍甚至几十倍。在测试生成上这个差距只会更大，因为测试生成不需要漫长的 bug 定位过程。</p>
 <p><strong>4. 可复现性和 CI/CD 集成</strong></p>
 <p>固定流程天然适合流水线化、可审计、可复现——这些对于回归测试来说至关重要。</p>
-<h2 id="四、研究空白">四、研究空白</h2>
+<h2 id="四-研究空白">四、研究空白</h2>
 <p>具体来说，有五个明确的空白点：</p>
 <div class="table-wrap"><table>
 <thead>
@@ -164,7 +201,7 @@
 <td>$0.70/issue 级别的方案如果能做到，就是杀手锏</td>
 </tr>
 </tbody></table></div>
-<h2 id="五、论文清单">五、论文清单</h2>
+<h2 id="五-论文清单">五、论文清单</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -259,7 +296,7 @@
 <td>固定流程修复（含 reproduction tests）</td>
 </tr>
 </tbody></table></div>
-<h2 id="六、下一步">六、下一步</h2>
+<h2 id="六-下一步">六、下一步</h2>
 <p>这份调研确认了方向的价值。接下来可以：</p>
 <ol>
 <li><strong>设计 Agentless 测试生成的流程框架</strong>——细化每个阶段的输入输出</li>
@@ -268,21 +305,59 @@
 </ol>
 <p>以上是背景调研的全部内容。原文 18KB 的完整报告存在本地，感兴趣的细节可以继续深挖。</p>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=%E6%B5%8B%E8%AF%95%E7%94%9F%E6%88%90">测试生成</a><a class="text-tag-link" href="../../posts/index.html?tag=Agentless">Agentless</a><a class="text-tag-link" href="../../posts/index.html?tag=LLM">LLM</a><a class="text-tag-link" href="../../posts/index.html?tag=%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B">软件工程</a><a class="text-tag-link" href="../../posts/index.html?tag=%E7%A0%94%E7%A9%B6%E7%BB%BC%E8%BF%B0">研究综述</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2026-06-24-llm-eval-column/llm-eval-column-1.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">LLM 评估体系专栏 #1：从「凭感觉」到自动化 Eval 管道</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2026-06-29-quantization-deep-dive/quantization-deep-dive.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">量化算子从入门到实践：INT8/INT4/FP8 全面指南</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#缘起">缘起</a><a class="toc-h2" href="#一-当前的方法格局">一、当前的方法格局</a><a class="toc-h3" href="#1-纯-llm-提示-zero-shot-few-shot">1. 纯 LLM 提示（Zero-shot / Few-shot）</a><a class="toc-h3" href="#2-生成-验证-修复循环">2. 生成-验证-修复循环</a><a class="toc-h3" href="#3-sbst-llm-混合">3. SBST + LLM 混合</a><a class="toc-h3" href="#4-程序分析-覆盖率引导">4. 程序分析 / 覆盖率引导</a><a class="toc-h3" href="#5-变异测试引导">5. 变异测试引导</a><a class="toc-h3" href="#6-agent-自主探索">6. Agent 自主探索</a><a class="toc-h3" href="#7-swe-bench-生态">7. SWE-bench 生态</a><a class="toc-h2" href="#二-反直觉的发现">二、反直觉的发现</a><a class="toc-h2" href="#三-为什么这是个有趣的研究方向">三、为什么这是个有趣的研究方向？</a><a class="toc-h3" href="#agent-的已知痛点">Agent 的已知痛点</a><a class="toc-h3" href="#为什么-agentless-在测试生成上可能天然合适">为什么 Agentless 在测试生成上可能天然合适？</a><a class="toc-h2" href="#四-研究空白">四、研究空白</a><a class="toc-h2" href="#五-论文清单">五、论文清单</a><a class="toc-h2" href="#六-下一步">六、下一步</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

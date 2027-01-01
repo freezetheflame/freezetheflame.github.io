@@ -1,37 +1,74 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Java的自动内存管理主要针对对象内存的回收和分配，同时，java自动内存管理最核心的功能就是堆内存中对象的分配和回收">
   <title>JVM垃圾回收 | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2025-05-05</p>
-        <h1>JVM垃圾回收</h1>
-        <div class="post-meta">
-          <span>2025-05-05</span>
-          <span class="tag">Java</span><span class="tag">java垃圾回收</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <p>Java的自动内存管理主要针对对象内存的回收和分配，同时，java自动内存管理最核心的功能就是堆内存中对象的分配和回收</p>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2025">2025</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">JVM垃圾回收</h1>
+          <div class="article-meta"><time datetime="2025-05-05">2025-05-05</time><span class="dot" aria-hidden="true">·</span><span>约 5 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=Java">Java</a><a class="text-tag-link" href="../../posts/index.html?tag=java%E5%9E%83%E5%9C%BE%E5%9B%9E%E6%94%B6">java垃圾回收</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（7）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#内存分配">内存分配</a><a class="toc-h2" href="#主要回收算法-判断垃圾">主要回收算法（判断垃圾）</a><a class="toc-h3" href="#1-引用计数法">1.引用计数法</a><a class="toc-h3" href="#2-可达性分析算法-实际使用的gc">2.可达性分析算法（实际使用的GC）</a><a class="toc-h2" href="#垃圾回收算法">垃圾回收算法</a><a class="toc-h3" href="#标记-清除算法">标记-清除算法 ：</a><a class="toc-h3" href="#复制算法">复制算法</a></div>
+        </details>
+
+        <article class="prose">
+<p>Java的自动内存管理主要针对对象内存的回收和分配，同时，java自动内存管理最核心的功能就是堆内存中对象的分配和回收</p>
 <p>Java 堆是垃圾收集器管理的主要区域，因此也被称作 <strong>GC 堆（Garbage Collected Heap）</strong> 。</p>
 <p>垃圾回收可以通过很多种方式触发：</p>
 <ul>
@@ -55,25 +92,25 @@
 </li>
 </ol>
 <p>在JDK8之后，永久代被元空间取代，具体示意图如下：</p>
-<p class="img-wrap"><a href="../../assets/images/2025/05/image-2.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/05/image-2.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/05/image-2.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/05/image-2.png" alt=""></a></p>
 <h2 id="内存分配">内存分配</h2>
 <p>在考虑垃圾回收之前，我们首先来接触一下对象内存的分配规则以及转化</p>
 <p>大多数情况下，<strong>对象优先在eden（新生代）中进行分配。</strong> 当Eden区没有足够空间分配时，虚拟机会发起一次Minor GC。</p>
 <p>如果是足够大的对象（大数组、字符串等需要大量连续空间的对象），<strong>系统会直接分配到老年代</strong> 。</p>
 <p>并且伴随着对象存活时间，虚拟机给每个对象设置一个对象年龄计数器，如果在第一次minor GC后仍然可以存货，系统会把这些对象移动到survivor空间中。对象在 Survivor 中每熬过一次 MinorGC,年龄就增加 1 岁，当它的年龄增加到一定程度（默认为 15 岁），就会被晋升到老年代中。</p>
-<h2 id="主要回收算法（判断垃圾）">主要回收算法（判断垃圾）</h2>
-<h3 id="1引用计数法">1.引用计数法</h3>
+<h2 id="主要回收算法-判断垃圾">主要回收算法（判断垃圾）</h2>
+<h3 id="1-引用计数法">1.引用计数法</h3>
 <ul>
 <li><p><strong>原理</strong> ：为每个对象分配一个引用计数器，每当有一个地方引用它时，计数器加1；当引用失效时，计数器减1。当计数器为0时，表示对象不再被任何变量引用，可以被回收。</p>
 </li>
 <li><p><strong>缺点</strong> ：不能解决循环引用的问题，即两个对象相互引用，但不再被其他任何对象引用，这时引用计数器不会为0，导致对象无法被回收。</p>
 </li>
 </ul>
-<p class="img-wrap"><a href="../../assets/images/2025/05/image-3.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/05/image-3.png" alt=""></a></p>
-<h3 id="2可达性分析算法（实际使用的gc）">2.可达性分析算法（实际使用的GC）</h3>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/05/image-3.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/05/image-3.png" alt=""></a></p>
+<h3 id="2-可达性分析算法-实际使用的gc">2.可达性分析算法（实际使用的GC）</h3>
 <p>这个算法的基本思想就是通过一系列的称为 <strong>“GC Roots”</strong>  的对象作为起点，从这些节点开始向下搜索，节点所走过的路径称为引用链，当一个对象到 GC Roots 没有任何引用链相连的话，则证明此对象是不可用的，需要被回收。</p>
 <p>下图中的 <code>Object 6 ~ Object 10</code> 之间虽有引用关系，但它们到 GC Roots 不可达，因此为需要被回收的对象。</p>
-<p class="img-wrap"><a href="../../assets/images/2025/05/image-4.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/05/image-4.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/05/image-4.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/05/image-4.png" alt=""></a></p>
 <p><strong>哪些对象可以作为 GC Roots 呢？</strong></p>
 <ul>
 <li><p>虚拟机栈(栈帧中的局部变量表)中引用的对象</p>
@@ -89,17 +126,17 @@
 <li><p>JNI（Java Native Interface）引用的对象</p>
 </li>
 </ul>
-<h4 id="tip：对象可以被回收，代表一定会被回收吗？">tip：对象可以被回收，代表一定会被回收吗？</h4>
+<h4 id="tip-对象可以被回收-代表一定会被回收吗">tip：对象可以被回收，代表一定会被回收吗？</h4>
 <p>即使在可达性分析法中不可达的对象，也并非是“非死不可”的，这时候它们暂时处于“缓刑阶段”，要真正宣告一个对象死亡，至少要经历两次标记过程；可达性分析法中不可达的对象被第一次标记并且进行一次筛选，筛选的条件是此对象是否有必要执行 <code>finalize</code> 方法。当对象没有覆盖 <code>finalize</code> 方法，或 <code>finalize</code> 方法已经被虚拟机调用过时，虚拟机将这两种情况视为没有必要执行。</p>
 <p>被判定为需要执行的对象将会被放在一个队列中进行第二次标记，除非这个对象与引用链上的任何一个对象建立关联，否则就会被真的回收。</p>
 <p>、、<code>Object</code> 类中的 <code>finalize</code> 方法一直被认为是一个糟糕的设计，成为了 Java 语言的负担，影响了 Java 语言的安全和 GC 的性能。JDK9 版本及后续版本中各个类中的 <code>finalize</code> 方法会被逐渐弃用移除。忘掉它的存在吧！<a href="https://mp.weixin.qq.com/s/LW-paZAMD08DP_3-XCUxmg">https://mp.weixin.qq.com/s/LW-paZAMD08DP_3-XCUxmg</a></p>
 <h2 id="垃圾回收算法">垃圾回收算法</h2>
-<h3 id="标记-清除算法-："><strong>标记-清除算法</strong> ：</h3>
+<h3 id="标记-清除算法"><strong>标记-清除算法</strong> ：</h3>
 <p>标记-清除算法分为“标记”和“清除”两个阶段，首先通过可达性分析，标记出所有需要回收的对象，然后统一回收所有被标记的对象。标记-清除算法有两个缺陷，一个是效率问题，标记和清除的过程效率都不高，另外一个就是，清除结束后会造成大量的碎片空间。有可能会造成在申请大块内存的时候因为没有足够的连续空间导致再次 GC。</p>
 <p>问题：</p>
 <p><strong>效率问题</strong> ：标记和清除两个过程效率都不高。</p>
 <p><strong>空间问题</strong> ：标记清除后会产生大量不连续的内存碎片。</p>
-<p class="img-wrap"><a href="../../assets/images/2025/05/image-5.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/05/image-5.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/05/image-5.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/05/image-5.png" alt=""></a></p>
 <p>如果按照前者的理解，整个标记-清除过程大致是这样的：</p>
 <ol>
 <li><p>当一个对象被创建时，给一个标记位，假设为 0 (false)；</p>
@@ -118,23 +155,61 @@
 <li><p><strong>不适合老年代</strong> ：如果存活对象数量比较大，复制性能会变得很差。</p>
 </li>
 </ul>
-<p class="img-wrap"><a href="../../assets/images/2025/05/image-6.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/05/image-6.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/05/image-6.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/05/image-6.png" alt=""></a></p>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=Java">Java</a><a class="text-tag-link" href="../../posts/index.html?tag=java%E5%9E%83%E5%9C%BE%E5%9B%9E%E6%94%B6">java垃圾回收</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2025-05-04/springbootcloud中，application-yml和bootstrap-yml的关联？.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">SpringBoot(Cloud)中，application.yml和bootstrap.yml的关联？</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2025-05-15/how-to-understand-t2v-modelsopen-sora-mainly.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">How to Understand T2V Models?(Open-Sora MAINLY)</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#内存分配">内存分配</a><a class="toc-h2" href="#主要回收算法-判断垃圾">主要回收算法（判断垃圾）</a><a class="toc-h3" href="#1-引用计数法">1.引用计数法</a><a class="toc-h3" href="#2-可达性分析算法-实际使用的gc">2.可达性分析算法（实际使用的GC）</a><a class="toc-h2" href="#垃圾回收算法">垃圾回收算法</a><a class="toc-h3" href="#标记-清除算法">标记-清除算法 ：</a><a class="toc-h3" href="#复制算法">复制算法</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

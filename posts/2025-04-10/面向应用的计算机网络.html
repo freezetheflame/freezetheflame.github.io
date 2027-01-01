@@ -1,40 +1,77 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="大致上有两种的分类，第一种是OSI七层体系结构，具体分层以及功能如下">
   <title>面向应用的计算机网络 | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2025-04-10</p>
-        <h1>面向应用的计算机网络</h1>
-        <div class="post-meta">
-          <span>2025-04-10</span>
-          <span class="tag">Windows相关</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <h2 id="计算机网络基础：">计算机网络基础：</h2>
-<h3 id="网络分层模型：">网络分层模型：</h3>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2025">2025</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">面向应用的计算机网络</h1>
+          <div class="article-meta"><time datetime="2025-04-10">2025-04-10</time><span class="dot" aria-hidden="true">·</span><span>约 25 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=Windows%E7%9B%B8%E5%85%B3">Windows相关</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（16）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#计算机网络基础">计算机网络基础：</a><a class="toc-h3" href="#网络分层模型">网络分层模型：</a><a class="toc-h3" href="#为什么要分层">为什么要分层？</a><a class="toc-h2" href="#应用层">应用层：</a><a class="toc-h2" href="#网络层">网络层</a><a class="toc-h3" href="#http">HTTP</a><a class="toc-h3" href="#http-是不保存状态的协议-如何保存用户状态">HTTP 是不保存状态的协议, 如何保存用户状态?</a><a class="toc-h3" href="#dns-的作用是什么">DNS 的作用是什么？</a><a class="toc-h3" href="#tcp-udp区别">TCP/UDP区别</a><a class="toc-h2" href="#传输层">传输层：</a><a class="toc-h3" href="#tcp-三次握手和四次挥手-传输层">TCP 三次握手和四次挥手（传输层）</a><a class="toc-h3" href="#为什么不能把服务端发送的-ack-和-fin-合并起来-变成三次挥手">为什么不能把服务端发送的 ACK 和 FIN 合并起来，变成三次挥手？</a><a class="toc-h3" href="#tcp-如何保证传输的可靠性">TCP 如何保证传输的可靠性？</a><a class="toc-h3" href="#tcp-如何实现流量控制">TCP 如何实现流量控制？</a><a class="toc-h3" href="#section"></a><a class="toc-h3" href="#什么是tcp粘包">什么是TCP粘包？</a></div>
+        </details>
+
+        <article class="prose">
+<h2 id="计算机网络基础">计算机网络基础：</h2>
+<h3 id="网络分层模型">网络分层模型：</h3>
 <p>大致上有两种的分类，第一种是OSI七层体系结构，具体分层以及功能如下：</p>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-20.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-20.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-20.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-20.png" alt=""></a></p>
 <p>第二种是简化的TCP/IP分层，具体分层如下：</p>
 <ol>
 <li><p>应用层</p>
@@ -46,8 +83,8 @@
 <li><p>网络接口层</p>
 </li>
 </ol>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-21.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-21.png" alt=""></a></p>
-<h3 id="为什么要分层？">为什么要分层？</h3>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-21.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-21.png" alt=""></a></p>
+<h3 id="为什么要分层">为什么要分层？</h3>
 <ol>
 <li><p><strong>各层之间相互独立</strong> ：各层之间相互独立，各层之间不需要关心其他层是如何实现的，只需要知道自己如何调用下层提供好的功能就可以了（可以简单理解为接口调用）<strong>。这个和我们对开发时系统进行分层是一个道理。</strong></p>
 </li>
@@ -56,8 +93,8 @@
 <li><p><strong>大问题化小</strong> ：分层可以将复杂的网络问题分解为许多比较小的、界线比较清晰简单的小问题来处理和解决。这样使得复杂的计算机网络系统变得易于设计，实现和标准化。 <strong>这个和我们平时开发的时候，一般会将系统功能分解，然后将复杂的问题分解为容易理解的更小的问题是相对应的，这些较小的问题具有更好的边界（目标和接口）定义。</strong></p>
 </li>
 </ol>
-<h2 id="应用层：">应用层：</h2>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-22.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-22.png" alt=""></a></p>
+<h2 id="应用层">应用层：</h2>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-22.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-22.png" alt=""></a></p>
 <ul>
 <li><p><strong>HTTP（Hypertext Transfer Protocol，超文本传输协议）</strong> ：基于 TCP 协议，是一种用于传输超文本和多媒体内容的协议，主要是为 Web 浏览器与 Web 服务器之间的通信而设计的。当我们使用浏览器浏览网页的时候，我们网页就是通过 HTTP 请求进行加载的。</p>
 </li>
@@ -77,7 +114,7 @@
 </li>
 </ul>
 <h2 id="网络层">网络层</h2>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-23.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-23.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-23.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-23.png" alt=""></a></p>
 <ul>
 <li><p><strong>IP（Internet Protocol，网际协议）</strong> ：TCP/IP 协议中最重要的协议之一，属于网络层的协议，主要作用是定义数据包的格式、对数据包进行路由和寻址，以便它们可以跨网络传播并到达正确的目的地。目前 IP 协议主要分为两种，一种是过去的 IPv4，另一种是较新的 IPv6，目前这两种协议都在使用，但后者已经被提议来取代前者。</p>
 </li>
@@ -95,8 +132,8 @@
 </li>
 </ul>
 <h3 id="http">HTTP</h3>
-<h4 id="从输入url到展示页面到底发生了什么？">从输入URL到展示页面到底发生了什么？</h4>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-24.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-24.png" alt=""></a></p>
+<h4 id="从输入url到展示页面到底发生了什么">从输入URL到展示页面到底发生了什么？</h4>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-24.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-24.png" alt=""></a></p>
 <ol>
 <li><p>在浏览器中输入指定网页的 URL。</p>
 </li>
@@ -284,7 +321,7 @@
 </tr>
 </tbody></table></div>
 <p><a href="https://javaguide.cn/cs-basics/network/other-network-questions.html#http-1-1-%E5%92%8C-http-2-0-%E6%9C%89%E4%BB%80%E4%B9%88%E5%8C%BA%E5%88%AB"><strong>HTTP/1.1 和 HTTP/2.0 有什么区别？</strong></a></p>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-25.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-25.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-25.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-25.png" alt=""></a></p>
 <ul>
 <li><p><strong>多路复用（Multiplexing）</strong> ：HTTP/2.0 在同一连接上可以同时传输多个请求和响应（可以看作是 HTTP/1.1 中长链接的升级版本），互不干扰。HTTP/1.1 则使用串行方式，每个请求和响应都需要独立的连接，而浏览器为了控制资源会有 6-8 个 TCP 连接的限制。这使得 HTTP/2.0 在处理多个请求时更加高效，减少了网络延迟和提高了性能。</p>
 </li>
@@ -297,9 +334,9 @@
 <li><p><strong>服务器推送（Server Push）</strong> ：HTTP/2.0 支持服务器推送，可以在客户端请求一个资源时，将其他相关资源一并推送给客户端，从而减少了客户端的请求次数和延迟。而 HTTP/1.1 需要客户端自己发送请求来获取相关资源。</p>
 </li>
 </ul>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-26.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-26.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-26.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-26.png" alt=""></a></p>
 <p><a href="https://javaguide.cn/cs-basics/network/other-network-questions.html#http-2-0-%E5%92%8C-http-3-0-%E6%9C%89%E4%BB%80%E4%B9%88%E5%8C%BA%E5%88%AB">HTTP/2.0 和 HTTP/3.0 有什么区别？</a></p>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-27.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-27.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-27.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-27.png" alt=""></a></p>
 <ul>
 <li><p><strong>传输协议</strong> ：HTTP/2.0 是基于 TCP 协议实现的，HTTP/3.0 <strong>新增了 QUIC（Quick UDP Internet Connections） 协议来实现可靠的传输</strong> ，提供与 TLS/SSL 相当的安全性，具有较低的连接和传输延迟。你可以将 QUIC 看作是 UDP 的升级版本，在其基础上新增了很多功能比如加密、重传等等。HTTP/3.0 之前名为 HTTP-over-QUIC，从这个名字中我们也可以发现，HTTP/3 最大的改造就是使用了 QUIC。</p>
 </li>
@@ -316,12 +353,12 @@
 <li><p><strong>安全性</strong> ：在 HTTP/2.0 中，TLS 用于加密和认证整个 HTTP 会话，包括所有的 HTTP 头部和数据负载。TLS 的工作是在 TCP 层之上，它加密的是在 TCP 连接中传输的应用层的数据，并不会对 TCP 头部以及 TLS 记录层头部进行加密，所以在传输的过程中 TCP 头部可能会被攻击者篡改来干扰通信。而 HTTP/3.0 的 QUIC 对整个数据包（包括报文头和报文体）进行了加密与认证处理，保障安全性。</p>
 </li>
 </ul>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-28.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-28.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-28.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-28.png" alt=""></a></p>
 <h3 id="http-是不保存状态的协议-如何保存用户状态"><a href="https://javaguide.cn/cs-basics/network/other-network-questions.html#http-%E6%98%AF%E4%B8%8D%E4%BF%9D%E5%AD%98%E7%8A%B6%E6%80%81%E7%9A%84%E5%8D%8F%E8%AE%AE-%E5%A6%82%E4%BD%95%E4%BF%9D%E5%AD%98%E7%94%A8%E6%88%B7%E7%8A%B6%E6%80%81">HTTP 是不保存状态的协议, 如何保存用户状态?</a></h3>
 <p>HTTP 是一种不保存状态，即无状态（stateless）协议。也就是说 HTTP 协议自身不对请求和响应之间的通信状态进行保存。那么我们如何保存用户状态呢？Session 机制的存在就是为了解决这个问题，Session 的主要作用就是通过服务端记录用户的状态。典型的场景是购物车，当你要添加商品到购物车的时候，系统不知道是哪个用户操作的，因为 HTTP 协议是无状态的。服务端给特定的用户创建特定的 Session 之后就可以标识这个用户并且跟踪这个用户了（一般情况下，服务器会在一定时间内保存这个 Session，过了时间限制，就会销毁这个 Session）。</p>
 <p>在服务端保存 Session 的方法很多，最常用的就是内存和数据库(比如是使用内存数据库 redis 保存)。既然 Session 存放在服务器端，那么我们如何实现 Session 跟踪呢？大部分情况下，我们都是通过在 Cookie 中附加一个 Session ID 来方式来跟踪。</p>
-<h3 id="dns-的作用是什么？"><a href="https://javaguide.cn/cs-basics/network/other-network-questions.html#dns-%E7%9A%84%E4%BD%9C%E7%94%A8%E6%98%AF%E4%BB%80%E4%B9%88">DNS 的作用是什么？</a></h3>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-29.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-29.png" alt=""></a></p>
+<h3 id="dns-的作用是什么"><a href="https://javaguide.cn/cs-basics/network/other-network-questions.html#dns-%E7%9A%84%E4%BD%9C%E7%94%A8%E6%98%AF%E4%BB%80%E4%B9%88">DNS 的作用是什么？</a></h3>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-29.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-29.png" alt=""></a></p>
 <p>DNS 服务器自底向上可以依次分为以下几个层级(所有 DNS 服务器都属于以下四个类别之一):</p>
 <ul>
 <li><p>根 DNS 服务器。根 DNS 服务器提供 TLD 服务器的 IP 地址。目前世界上只有 13 组根服务器，我国境内目前仍没有根服务器。</p>
@@ -335,7 +372,7 @@
 </ul>
 <p>世界上并不是只有 13 台根服务器，这是很多人普遍的误解，网上很多文章也是这么写的。实际上，现在根服务器数量远远超过这个数量。最初确实是为 DNS 根服务器分配了 13 个 IP 地址，每个 IP 地址对应一个不同的根 DNS 服务器。然而，由于互联网的快速发展和增长，这个原始的架构变得不太适应当前的需求。为了提高 DNS 的可靠性、安全性和性能，目前这 13 个 IP 地址中的每一个都有多个服务器，截止到 2023 年底，所有根服务器之和达到了 1700 多台，未来还会继续增加。</p>
 <p>tip:在实际使用中，有一种情况下，浏览器是可以不必动用 DNS 就可以获知域名和 IP 地址的映射的。浏览器在本地会维护一个<code>hosts</code>列表，一般来说浏览器要先查看要访问的域名是否在<code>hosts</code>列表中，如果有的话，直接提取对应的 IP 地址记录，就好了。如果本地<code>hosts</code>列表内没有域名-IP 对应记录的话，那么 DNS 就闪亮登场了。</p>
-<h3 id="tcpudp区别">TCP/UDP区别</h3>
+<h3 id="tcp-udp区别">TCP/UDP区别</h3>
 <ol>
 <li><p><strong>是否面向连接</strong> ：UDP 在传送数据之前不需要先建立连接。而 TCP 提供面向连接的服务，在传送数据之前必须先建立连接，数据传送结束后要释放连接。</p>
 </li>
@@ -352,9 +389,9 @@
 <li><p><strong>是否提供广播或多播服务</strong> ：TCP 只支持点对点通信，UDP 支持一对一、一对多、多对一、多对多；</p>
 </li>
 </ol>
-<h2 id="传输层：">传输层：</h2>
-<h3 id="tcp-三次握手和四次挥手（传输层）">TCP 三次握手和四次挥手（传输层）</h3>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-30.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-30.png" alt=""></a></p>
+<h2 id="传输层">传输层：</h2>
+<h3 id="tcp-三次握手和四次挥手-传输层">TCP 三次握手和四次挥手（传输层）</h3>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-30.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-30.png" alt=""></a></p>
 <ul>
 <li><p><strong>一次握手</strong> :客户端发送带有 SYN（SEQ=x） 标志的数据包 -&gt; 服务端，然后客户端进入 <strong>SYN_SEND</strong> 状态，等待服务端的确认；</p>
 </li>
@@ -371,7 +408,7 @@
 <li><p><strong>全连接队列</strong> （也称 Accept Queue）：当服务端收到客户端对 ACK 响应时，意味着三次握手成功完成，服务端会将该连接从半连接队列移动到全连接队列。如果未收到客户端的 ACK 响应，会进行重传，重传的等待时间通常是指数增长的。如果重传次数超过系统规定的最大重传次数，系统将从半连接队列中删除该连接信息。</p>
 </li>
 </ol>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-31.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-31.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-31.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-31.png" alt=""></a></p>
 <ol>
 <li><p><strong>第一次挥手</strong> ：客户端发送一个 FIN（SEQ=x） 标志的数据包-&gt;服务端，用来关闭客户端到服务端的数据传送。然后客户端进入 <strong>FIN-WAIT-1</strong> 状态。</p>
 </li>
@@ -383,9 +420,9 @@
 </li>
 </ol>
 <p><strong>只要四次挥手没有结束，客户端和服务端就可以继续传输数据！</strong></p>
-<h3 id="为什么不能把服务端发送的-ack-和-fin-合并起来，变成三次挥手？"><a href="https://javaguide.cn/cs-basics/network/tcp-connection-and-disconnection.html#%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E8%83%BD%E6%8A%8A%E6%9C%8D%E5%8A%A1%E7%AB%AF%E5%8F%91%E9%80%81%E7%9A%84-ack-%E5%92%8C-fin-%E5%90%88%E5%B9%B6%E8%B5%B7%E6%9D%A5-%E5%8F%98%E6%88%90%E4%B8%89%E6%AC%A1%E6%8C%A5%E6%89%8B">为什么不能把服务端发送的 ACK 和 FIN 合并起来，变成三次挥手？</a></h3>
+<h3 id="为什么不能把服务端发送的-ack-和-fin-合并起来-变成三次挥手"><a href="https://javaguide.cn/cs-basics/network/tcp-connection-and-disconnection.html#%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E8%83%BD%E6%8A%8A%E6%9C%8D%E5%8A%A1%E7%AB%AF%E5%8F%91%E9%80%81%E7%9A%84-ack-%E5%92%8C-fin-%E5%90%88%E5%B9%B6%E8%B5%B7%E6%9D%A5-%E5%8F%98%E6%88%90%E4%B8%89%E6%AC%A1%E6%8C%A5%E6%89%8B">为什么不能把服务端发送的 ACK 和 FIN 合并起来，变成三次挥手？</a></h3>
 <p>因为服务端收到客户端断开连接的请求时，可能还有一些数据没有发完，这时先回复 ACK，表示接收到了断开连接的请求。等到数据发完之后再发 FIN，断开服务端到客户端的数据传送。</p>
-<h3 id="tcp-如何保证传输的可靠性？"><a href="https://javaguide.cn/cs-basics/network/tcp-reliability-guarantee.html#tcp-%E5%A6%82%E4%BD%95%E4%BF%9D%E8%AF%81%E4%BC%A0%E8%BE%93%E7%9A%84%E5%8F%AF%E9%9D%A0%E6%80%A7">TCP 如何保证传输的可靠性？</a></h3>
+<h3 id="tcp-如何保证传输的可靠性"><a href="https://javaguide.cn/cs-basics/network/tcp-reliability-guarantee.html#tcp-%E5%A6%82%E4%BD%95%E4%BF%9D%E8%AF%81%E4%BC%A0%E8%BE%93%E7%9A%84%E5%8F%AF%E9%9D%A0%E6%80%A7">TCP 如何保证传输的可靠性？</a></h3>
 <ol>
 <li><p><strong>基于数据块传输</strong> ：应用数据被分割成 TCP 认为最适合发送的数据块，再传输给网络层，数据块被称为报文段或段。</p>
 </li>
@@ -400,7 +437,7 @@
 <li><p><strong>拥塞控制</strong> : 当网络拥塞时，减少数据的发送。TCP 在发送数据的时候，需要考虑两个因素：一是接收方的接收能力，二是网络的拥塞程度。接收方的接收能力由滑动窗口表示，表示接收方还有多少缓冲区可以用来接收数据。网络的拥塞程度由拥塞窗口表示，它是发送方根据网络状况自己维护的一个值，表示发送方认为可以在网络中传输的数据量。发送方发送数据的大小是滑动窗口和拥塞窗口的最小值，这样可以保证发送方既不会超过接收方的接收能力，也不会造成网络的过度拥塞。</p>
 </li>
 </ol>
-<h3 id="tcp-如何实现流量控制？"><a href="https://javaguide.cn/cs-basics/network/tcp-reliability-guarantee.html#tcp-%E5%A6%82%E4%BD%95%E5%AE%9E%E7%8E%B0%E6%B5%81%E9%87%8F%E6%8E%A7%E5%88%B6">TCP 如何实现流量控制？</a></h3>
+<h3 id="tcp-如何实现流量控制"><a href="https://javaguide.cn/cs-basics/network/tcp-reliability-guarantee.html#tcp-%E5%A6%82%E4%BD%95%E5%AE%9E%E7%8E%B0%E6%B5%81%E9%87%8F%E6%8E%A7%E5%88%B6">TCP 如何实现流量控制？</a></h3>
 <p><strong>TCP 利用滑动窗口实现流量控制。流量控制是为了控制发送方发送速率，保证接收方来得及接收。</strong>  接收方发送的确认报文中的窗口字段可以用来控制发送方窗口大小，从而影响发送方的发送速率。将窗口字段设置为 0，则发送方不能发送数据。</p>
 <p><strong>为什么需要流量控制?</strong>  这是因为双方在通信的时候，发送方的速率与接收方的速率是不一定相等，如果发送方的发送速率太快，会导致接收方处理不过来。如果接收方处理不过来的话，就只能把处理不过来的数据存在 <strong>接收缓冲区(Receiving Buffers)</strong>  里（失序的数据包也会被存放在缓存区里）。如果缓存区满了发送方还在狂发数据的话，接收方只能把收到的数据包丢掉。出现丢包问题的同时又疯狂浪费着珍贵的网络资源。因此，我们需要控制发送方的发送速率，让接收方与发送方处于一种动态平衡才好。</p>
 <p>这里需要注意的是（常见误区）：</p>
@@ -423,7 +460,7 @@
 </li>
 </ol>
 <p><strong>TCP 发送窗口结构图示</strong> ：</p>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-32.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-32.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-32.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-32.png" alt=""></a></p>
 <p><strong>TCP 接收窗口可以划分成三个部分</strong> ：</p>
 <ol>
 <li><p>已经接收并且已经确认的 TCP 段（已经接收并确认）；</p>
@@ -433,11 +470,11 @@
 <li><p>不可接收且不允许发送方发送 TCP 段（不可接收）。</p>
 </li>
 </ol>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-33.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-33.png" alt=""></a></p>
-<h3 id=""></h3>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-33.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-33.png" alt=""></a></p>
+<h3 id="section"></h3>
 <p>http 断点重传是什么？  </p>
 <p>断点续传是HTTP/1.1协议支持的特性。实现断点续传的功能，需要客户端记录下当前的下载进度，并在需要续传的时候通知服务端本次需要下载的内容片段。</p>
-<p><img src="https://cdn.xiaolincoding.com//picgo/1737790649434-0bb21e8e-faae-44c7-9f7b-2f677c38b39d.webp" alt="img">一个最简单的断点续传流程如下：</p>
+<p><img loading="lazy" decoding="async" src="https://cdn.xiaolincoding.com//picgo/1737790649434-0bb21e8e-faae-44c7-9f7b-2f677c38b39d.webp" alt="img">一个最简单的断点续传流程如下：</p>
 <ol>
 <li><p>客户端开始下载一个1024K的文件，服务端发送Accept-Ranges: bytes来告诉客户端，其支持带Range的请求</p>
 </li>
@@ -453,13 +490,13 @@
 <li><p><strong>Range: bytes=开始位置-结束位置：</strong>Range是浏览器告知服务器所需分部分内容范围的消息头。</p>
 </li>
 </ul>
-<h3 id="什么是tcp粘包？">什么是TCP粘包？</h3>
+<h3 id="什么是tcp粘包">什么是TCP粘包？</h3>
 <p>TCP协议中，发送方发送的若干包数据到接收方接收时粘成一包，从接收缓冲区看，后一包数据的头紧接着前一包数据的尾。</p>
 <p>因为TCP是面向流，没有边界，而操作系统在发送TCP数据时，会通过缓冲区来进行优化，例如缓冲区为1024个字节大小。</p>
 <p>如果一次请求发送的数据量比较小，没达到缓冲区大小，TCP则会将多个请求合并为同一个请求进行发送，这就形成了粘包问题。</p>
 <p>如果一次请求发送的数据量比较大，超过了缓冲区大小，TCP就会将其拆分为多次发送，这就是拆包。</p>
 <p>关于粘包和拆包可以参考下图的几种情况</p>
-<p class="img-wrap"><a href="../../assets/images/2025/04/image-34.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2025/04/image-34.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2025/04/image-34.png"><img loading="lazy" decoding="async" src="../../assets/images/2025/04/image-34.png" alt=""></a></p>
 <ul>
 <li><p>正常的理想情况，两个包恰好满足TCP缓冲区的大小或达到TCP等待时长，分别发送两个包；</p>
 </li>
@@ -484,21 +521,59 @@
 </li>
 </ul>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=Windows%E7%9B%B8%E5%85%B3">Windows相关</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2025-04-02/软件系统设计-设计模式.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">软件系统设计——设计模式</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2025-04-11/preparation-for-mysqlredis.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">Preparation for MySQL&amp;amp;Redis</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#计算机网络基础">计算机网络基础：</a><a class="toc-h3" href="#网络分层模型">网络分层模型：</a><a class="toc-h3" href="#为什么要分层">为什么要分层？</a><a class="toc-h2" href="#应用层">应用层：</a><a class="toc-h2" href="#网络层">网络层</a><a class="toc-h3" href="#http">HTTP</a><a class="toc-h3" href="#http-是不保存状态的协议-如何保存用户状态">HTTP 是不保存状态的协议, 如何保存用户状态?</a><a class="toc-h3" href="#dns-的作用是什么">DNS 的作用是什么？</a><a class="toc-h3" href="#tcp-udp区别">TCP/UDP区别</a><a class="toc-h2" href="#传输层">传输层：</a><a class="toc-h3" href="#tcp-三次握手和四次挥手-传输层">TCP 三次握手和四次挥手（传输层）</a><a class="toc-h3" href="#为什么不能把服务端发送的-ack-和-fin-合并起来-变成三次挥手">为什么不能把服务端发送的 ACK 和 FIN 合并起来，变成三次挥手？</a><a class="toc-h3" href="#tcp-如何保证传输的可靠性">TCP 如何保证传输的可靠性？</a><a class="toc-h3" href="#tcp-如何实现流量控制">TCP 如何实现流量控制？</a><a class="toc-h3" href="#section"></a><a class="toc-h3" href="#什么是tcp粘包">什么是TCP粘包？</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

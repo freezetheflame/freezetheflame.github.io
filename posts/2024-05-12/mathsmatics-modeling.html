@@ -1,37 +1,75 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="蒙特卡洛方法的理论支撑其实是概率论或统计学中的大数定律。基本原理简单描述是先大量模拟，然后计算一个事件发生的次数">
   <title>Mathsmatics Modeling | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2024-05-12</p>
-        <h1>Mathsmatics Modeling</h1>
-        <div class="post-meta">
-          <span>2024-05-12</span>
-          <span class="tag">data science</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <h2 id="1蒙特卡罗方法">1.蒙特卡罗方法</h2>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2024">2024</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">Mathsmatics Modeling</h1>
+          <div class="article-meta"><time datetime="2024-05-12">2024-05-12</time><span class="dot" aria-hidden="true">·</span><span>约 13 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=data%20science">data science</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（20）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#1-蒙特卡罗方法">1.蒙特卡罗方法</a><a class="toc-h2" href="#2-非线性规划以及其他规划方式">2.非线性规划以及其他规划方式</a><a class="toc-h3" href="#2-1非线性规划">2.1非线性规划</a><a class="toc-h3" href="#主程序">主程序：</a><a class="toc-h3" href="#2-2整数规划">2.2整数规划</a><a class="toc-h2" href="#3-聚类分析">3.聚类分析</a><a class="toc-h3" href="#文章解读">文章解读</a><a class="toc-h3" href="#全文概述-by-kimi-ai">全文概述（by kimi AI）</a><a class="toc-h3" href="#模型分解">模型分解：</a><a class="toc-h3" href="#算法原理">算法原理：</a><a class="toc-h3" href="#算法步骤">算法步骤：</a><a class="toc-h3" href="#文章中的应用">文章中的应用：</a><a class="toc-h3" href="#聚类分析详解">聚类分析详解</a><a class="toc-h3" href="#箱线图补充">箱线图补充</a><a class="toc-h3" href="#fcm算法的原理和步骤">FCM算法的原理和步骤：</a><a class="toc-h3" href="#fcm算法的数学表达">FCM算法的数学表达：</a><a class="toc-h3" href="#更新规则">更新规则：</a><a class="toc-h3" href="#fcm算法的特点">FCM算法的特点：</a><a class="toc-h2" href="#4-启发式算法">4.启发式算法</a><a class="toc-h2" href="#5-gradient-boosting">5.Gradient Boosting</a></div>
+        </details>
+
+        <article class="prose">
+<h2 id="1-蒙特卡罗方法">1.蒙特卡罗方法</h2>
 <p><a href="https://so.csdn.net/so/search?q=%E8%92%99%E7%89%B9%E5%8D%A1%E6%B4%9B%E6%96%B9%E6%B3%95&spm=1001.2101.3001.7020">蒙特卡洛方法</a>的理论支撑其实是概率论或统计学中的大数定律。基本原理简单描述是先大量模拟，然后计算一个事件发生的次数</p>
 <p>例一：计算圆周率pi（π）值<br>实验原理</p>
 <p>在正方形内部有一个相切的圆，圆面积/正方形面积之比是(PixRxR)/(2Rx2R)= Pi/4。在这个正方形内随机产生n个点，假设点落在圆内的概率为P，那么P=圆面积/正方形面积，则P= Pi/4。如何计算点落在圆内的概率P？可以计算点与中心点的距离，判断是否落在圆的内部，若这些点均匀分布，用M表示落到圆内投点数 ， N表示总的投点数，则圆周率Pi=4P=4xM/N。</p>
@@ -52,18 +90,18 @@
  return (m / float(n)) * 4</p>
 <p>从我的理解来看，在CG中，蒙特卡罗方法常常用于随机选取光线与采样点，便于以尽可能低的时间复杂度得到一个区域的大致（光照）情况，所以在建模领域，蒙特卡洛应该多用于一些&quot;图形化&quot;或者离散的数据处理，比如说有一些已有的函数中获得一些特定散点，估计一些区域分布图，蒙特卡罗是合适的办法</p>
 <p>回到线性规划，当题目中体积“怎样安排”，“尽量多、少”“利润最大”等等求最优值之类的东西</p>
-<h2 id="2非线性规划以及其他规划方式">2.非线性规划以及其他规划方式</h2>
-<h3 id="21非线性规划">2.1非线性规划</h3>
+<h2 id="2-非线性规划以及其他规划方式">2.非线性规划以及其他规划方式</h2>
+<h3 id="2-1非线性规划">2.1非线性规划</h3>
 <p>非线性规划即规划的函数非线性的意思</p>
-<p class="img-wrap"><a href="../../assets/images/2024/05/image-21.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/05/image-21.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/05/image-21.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/05/image-21.png" alt=""></a></p>
 <p>调用格式：</p>
 <p>[x, fval, exitflag, output, lambda, grad,<br>hessian]=fmincon(‘fun’, X0, A, b, Aeq, beq, VLB, VUB, ‘nonlcon’, options)</p>
 <p>其中，大部分参数同线性规划；</p>
 <p>‘fun’为用M-文件定义的目标函数F(x)；</p>
 <p>‘nonlcon’为用M-文件定义的非线性向量函数[ C(x), Ceq(x) ]</p>
 <p>举个建模的例子：</p>
-<p class="img-wrap"><a href="../../assets/images/2024/05/image-22.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/05/image-22.png" alt=""></a></p>
-<h3 id="主程序：">主程序：</h3>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/05/image-22.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/05/image-22.png" alt=""></a></p>
+<h3 id="主程序">主程序：</h3>
 <pre><code>x0 = rand(2,1);
 </code></pre>
 <p>VLB = zeros(2,1);
@@ -89,12 +127,12 @@ end</p>
 <p>Variable Value</p>
 <p>X1 1.000000</p>
 <p>X2 1.000000</p>
-<h3 id="22整数规划">2.2整数规划</h3>
-<h2 id="3聚类分析">3.聚类分析</h2>
+<h3 id="2-2整数规划">2.2整数规划</h3>
+<h2 id="3-聚类分析">3.聚类分析</h2>
 <p><a href="https://blog.csdn.net/weixin_43584807/article/details/105539675">聚类分析（超全超详细版）-CSDN博客</a></p>
 <p><a href="../../assets/images/2024/05/1032%E9%98%9F-C%E9%A2%98.pdf">1032队-C题</a><a href="../../assets/images/2024/05/1032%E9%98%9F-C%E9%A2%98.pdf">下载</a></p>
 <h3 id="文章解读">文章解读</h3>
-<h3 id="全文概述（by-kimi-ai）">全文概述（by kimi AI）</h3>
+<h3 id="全文概述-by-kimi-ai">全文概述（by kimi AI）</h3>
 <p>这篇文章的主题是关于网络行为评估模型在反恐领域的应用。主要内容涉及以下几个方面：</p>
 <ol>
 <li><p><strong>问题描述</strong> ：文章提出了三个任务，包括构建数学模型来获取风险指数评估监控对象的情况，开发统计技术对大量监控数据进行有效、快速和自动化的分类，以及如果美国总统奥巴马就反恐问题征求意见，作者会给出什么建议。</p>
@@ -118,13 +156,13 @@ end</p>
 <p>文章中还提到了使用C++编写程序来实现这些模型，并使用了二进制枚举子集算法来降低程序复杂性。此外，文章讨论了模型的优势和局限性，优势包括模型的详细性、客观性和清晰性，以及使用蒙特卡洛方法进行风险指标模拟的合理性。局限性包括模型权重的主观性和对原始中心值的依赖性。</p>
 <p>总的来说，这篇文章提出了一个结合互联网行为分析和风险评估的综合性模型，旨在为反恐提供科学依据和技术支持。</p>
 <p>所以我们可以看一下这篇文章构建均值聚类分析和蒙特卡洛风险评估模型的流程</p>
-<h3 id="模型分解：">模型分解：</h3>
+<h3 id="模型分解">模型分解：</h3>
 <h4 id="蒙特卡洛风险评估模型">蒙特卡洛风险评估模型</h4>
 <p>其中首先运用二进制枚举子集算法BinaryEnumeration Subset ，生成了足量的数据模式，具体解释如下</p>
 <p>Binary Enumeration Subset Algorithm（二进制枚举子集算法）是一种组合算法，它用于生成一个集合的所有可能子集的枚举。在很多问题中，我们需要考虑一个集合的所有子集，例如在组合优化问题、某些类型的搜索算法或者在计算资源有限的情况下评估所有可能的候选解时。</p>
-<h3 id="算法原理：">算法原理：</h3>
+<h3 id="算法原理">算法原理：</h3>
 <p>给定一个集合<code>S</code>，它包含<code>n</code>个元素，我们可以将这个集合的每个元素对应到一个二进制数的位，其中元素与位的对应关系是固定的。集合<code>S</code>的一个子集可以由一个二进制数表示，如果子集中包含<code>S</code>的第<code>i</code>个元素，则二进制数的第<code>i</code>位为1，否则为0。</p>
-<h3 id="算法步骤：">算法步骤：</h3>
+<h3 id="算法步骤">算法步骤：</h3>
 <p>  1. </p>
 <p>初始化：创建一个长度为<code>n</code>的二进制数序列，其中<code>n</code>是集合<code>S</code>中元素的数量。</p>
 <p>  2. </p>
@@ -133,7 +171,7 @@ end</p>
 <p>生成子集：对于每个生成的二进制数，将其转换为集合的子集。例如，如果集合<code>S = {a, b, c}</code>，则二进制数<code>101</code>表示子集<code>{a, c}</code>。</p>
 <p>  4. </p>
 <p>应用子集：将每个生成的子集应用到具体的问题中，例如计算风险指数、评估解的质量等。</p>
-<h3 id="文章中的应用：">文章中的应用：</h3>
+<h3 id="文章中的应用">文章中的应用：</h3>
 <p>在文章中，Binary Enumeration Subset Algorithm 被用来生成所有可能的网络活动组合，以便于模拟用户的网络行为。具体步骤如下：</p>
 <p>  1. </p>
 <p>定义活动：定义了六种网络活动，分别用<code>Email</code>, <code>Web</code>, <code>Game</code>, <code>YouTube</code>, <code>Bank</code>, <code>Gps</code>表示。</p>
@@ -148,14 +186,14 @@ end</p>
 <p>聚类分析的实质是根据多种因素，根据在数据中发现的描述对象及其关系的信息，将数据对象分组。目的是，组内的对象相互之间是相似的（相关的），而不同组中的对象是不同的（不相关的）。组内相似性越大，组间差距越大，说明聚类效果越好。</p>
 <p>我们很多时候逛电商网站都会收到一些推销活动的通知，但是我们之前也没关注过那个商品，这些电商网站是为什么决定给我们推销这个商品的呢？这是因为电商网站，可以根据用户的年龄、性别、地址以及历史数据等等信息，将其分为，比如“年轻白领”、“一家三口”、“家有一老”、”初得子女“等等类型，然后你属于其中的某一类，电商网站根据这类用户的特征向其发起不同的优惠活动。那在利用用户的这些数据将用户分为不同的类别时，就会用到聚类分析。</p>
 <p>每个聚类中的都具有“一组”相似的特征，摆脱了单个特征分类的交错与不足，聚类效果的好坏依赖于两个因素：<strong>1.衡量距离的方法（distance measurement）</strong>  2.<strong>聚类算法（algorithm）</strong></p>
-<p class="img-wrap"><a href="../../assets/images/2024/05/image-23.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/05/image-23.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2024/05/image-24.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/05/image-24.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2024/05/image-25.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/05/image-25.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2024/05/image-26.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/05/image-26.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2024/05/image-27.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/05/image-27.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2024/05/image-28.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/05/image-28.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2024/05/image-29.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/05/image-29.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2024/05/image-30.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/05/image-30.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/05/image-23.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/05/image-23.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/05/image-24.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/05/image-24.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/05/image-25.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/05/image-25.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/05/image-26.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/05/image-26.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/05/image-27.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/05/image-27.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/05/image-28.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/05/image-28.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/05/image-29.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/05/image-29.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/05/image-30.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/05/image-30.png" alt=""></a></p>
 <p><strong>2.1K-均值聚类(k-means)</strong></p>
 <p>2.1.1算法</p>
 <blockquote>
@@ -163,12 +201,12 @@ end</p>
 <blockquote>
 <p>1. 选择 K 个初始质心，初始质心<strong>随机选择</strong> 即可，每一个质心为一个类（除了第一次的知心，剩下的质心都是求出来的）<br>2. 把每个观测指派到离它最近的质心，与质心形成新的类<br>3. 重新计算每个类的质心，<strong>所谓质心就是一个类中的所有观测的平均向量</strong> （这里称为向量，是因为每一个观测都包含很多变量，所以我们把一个观测视为一个多维向量，维数由变量数决定）。<br>4. 重复2. 和 3.<br>5. 直到质心不在发生变化时或者到达<strong>最大迭代次数</strong> 时</p>
 </blockquote>
-<p class="img-wrap"><a href="https://pic1.zhimg.com/80/v2-c36eeda092af902403e8b0abe5d23f08_720w.webp" target="_blank" title="点击查看大图"><img src="https://pic1.zhimg.com/80/v2-c36eeda092af902403e8b0abe5d23f08_720w.webp" alt=""></a></p>
-<p class="img-wrap"><a href="https://pic3.zhimg.com/80/v2-ff3d2534de29a141623689a36a113abe_720w.webp" target="_blank" title="点击查看大图"><img src="https://pic3.zhimg.com/80/v2-ff3d2534de29a141623689a36a113abe_720w.webp" alt=""></a></p>
-<p class="img-wrap"><a href="https://pic4.zhimg.com/80/v2-31f13cfc67e3e85dec3e1ed1009c1d03_720w.webp" target="_blank" title="点击查看大图"><img src="https://pic4.zhimg.com/80/v2-31f13cfc67e3e85dec3e1ed1009c1d03_720w.webp" alt=""></a></p>
-<p class="img-wrap"><a href="https://pic4.zhimg.com/80/v2-b8a8070f3de949e37e77af1a44f014ef_720w.webp" target="_blank" title="点击查看大图"><img src="https://pic4.zhimg.com/80/v2-b8a8070f3de949e37e77af1a44f014ef_720w.webp" alt=""></a></p>
-<p class="img-wrap"><a href="https://pic1.zhimg.com/80/v2-89a7686f84cb57c3f04ae2d315411748_720w.webp" target="_blank" title="点击查看大图"><img src="https://pic1.zhimg.com/80/v2-89a7686f84cb57c3f04ae2d315411748_720w.webp" alt=""></a></p>
-<p class="img-wrap"><a href="https://pic1.zhimg.com/80/v2-d6454524962a012b0a4451970b3f9b30_720w.webp" target="_blank" title="点击查看大图"><img src="https://pic1.zhimg.com/80/v2-d6454524962a012b0a4451970b3f9b30_720w.webp" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="https://pic1.zhimg.com/80/v2-c36eeda092af902403e8b0abe5d23f08_720w.webp"><img loading="lazy" decoding="async" src="https://pic1.zhimg.com/80/v2-c36eeda092af902403e8b0abe5d23f08_720w.webp" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="https://pic3.zhimg.com/80/v2-ff3d2534de29a141623689a36a113abe_720w.webp"><img loading="lazy" decoding="async" src="https://pic3.zhimg.com/80/v2-ff3d2534de29a141623689a36a113abe_720w.webp" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="https://pic4.zhimg.com/80/v2-31f13cfc67e3e85dec3e1ed1009c1d03_720w.webp"><img loading="lazy" decoding="async" src="https://pic4.zhimg.com/80/v2-31f13cfc67e3e85dec3e1ed1009c1d03_720w.webp" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="https://pic4.zhimg.com/80/v2-b8a8070f3de949e37e77af1a44f014ef_720w.webp"><img loading="lazy" decoding="async" src="https://pic4.zhimg.com/80/v2-b8a8070f3de949e37e77af1a44f014ef_720w.webp" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="https://pic1.zhimg.com/80/v2-89a7686f84cb57c3f04ae2d315411748_720w.webp"><img loading="lazy" decoding="async" src="https://pic1.zhimg.com/80/v2-89a7686f84cb57c3f04ae2d315411748_720w.webp" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="https://pic1.zhimg.com/80/v2-d6454524962a012b0a4451970b3f9b30_720w.webp"><img loading="lazy" decoding="async" src="https://pic1.zhimg.com/80/v2-d6454524962a012b0a4451970b3f9b30_720w.webp" alt=""></a></p>
 <p><strong>2.2层次聚类(Hierarchical)</strong></p>
 <p>其核心思想是，把每一个单个的观测都视为一个类，而后计算各类之间的距离，选取最相近的两个类，将它们合并为一个类。新的这些类再继续计算距离，合并到最近的两个类。如此往复，最后就只有一个类。然后用<strong>树状图</strong> 记录这个过程，这个树状图就包含了我们所需要的信息。</p>
 <p>2.2.1算法</p>
@@ -180,10 +218,10 @@ end</p>
 <p>2.2.2例子</p>
 <p>有一组数据D={a,b,c,d,e} 给了它们之间的距离矩阵。</p>
 <p>首先，每一个例子都是一个类：</p>
-<p class="img-wrap"><a href="https://pic2.zhimg.com/80/v2-03c82301082aa96acab1cd4be3d14b99_720w.webp" target="_blank" title="点击查看大图"><img src="https://pic2.zhimg.com/80/v2-03c82301082aa96acab1cd4be3d14b99_720w.webp" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2024/05/image-31.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/05/image-31.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2024/05/image-32.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/05/image-32.png" alt=""></a></p>
-<p class="img-wrap"><a href="../../assets/images/2024/05/image-33.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/05/image-33.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="https://pic2.zhimg.com/80/v2-03c82301082aa96acab1cd4be3d14b99_720w.webp"><img loading="lazy" decoding="async" src="https://pic2.zhimg.com/80/v2-03c82301082aa96acab1cd4be3d14b99_720w.webp" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/05/image-31.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/05/image-31.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/05/image-32.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/05/image-32.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/05/image-33.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/05/image-33.png" alt=""></a></p>
 <p><strong>2.3根据密度的聚类</strong></p>
 <p>其核心思想是在数据空间中找到分散开的密集区域，简单来说就是<strong>画圈</strong> ，其中要定义两个参数，一个是圈的最大半径，<strong>一个是一个圈里面最少应该容纳多少个点</strong> 。</p>
 <p>2.3.1算法</p>
@@ -195,7 +233,7 @@ end</p>
 <p>剩下的用的少一些的聚类算法：<a href="https://zhuanlan.zhihu.com/p/37856153">一篇文章透彻解读聚类分析（附数据和R代码） - 知乎 (zhihu.com)</a></p>
 <h3 id="箱线图补充">箱线图补充</h3>
 <p><a href="https://so.csdn.net/so/search?q=%E7%AE%B1%E7%BA%BF%E5%9B%BE&spm=1001.2101.3001.7020">箱线图</a>（Boxplot）也称<strong>箱须图</strong> （Box-whisker <a href="https://so.csdn.net/so/search?q=Plot&spm=1001.2101.3001.7020">Plot</a>），是利用数据中的五个统计量：最小值、第一四分位数、中位数、第三四分位数与最大值来描述数据的一种方法，它也可以粗略地看出数据是否具有有对称性，分布的分散程度等信息，特别可以用于对几个样本的比较。<strong>箱形图最大的优点就是不受异常值的影响，能够准确稳定地描绘出数据的离散分布情况，同时也利于数据的清洗。</strong></p>
-<p class="img-wrap"><a href="../../assets/images/2024/05/image-34.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/05/image-34.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/05/image-34.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/05/image-34.png" alt=""></a></p>
 <p>绘制方式：</p>
 <pre><code># 绘制箱线图
 </code></pre>
@@ -205,11 +243,11 @@ fig_ratings.add_trace(go.Box(y=restaurants_df[&#39;aggregated_rating_count&#39;]
 fig_ratings.update_layout(title=&#39;Statistical Summary of Restaurant Ratings&#39;, 
                           yaxis_title=&#39;Value&#39;, xaxis_title=&#39;Rating Type&#39;)
 fig_ratings.show()</p>
-<p class="img-wrap"><a href="../../assets/images/2024/05/image-35.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/05/image-35.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/05/image-35.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/05/image-35.png" alt=""></a></p>
 <p>学会了聚类分析方法咱接着看论文</p>
 <p>论文里面通过BES得到了网络浏览的数据，我们将针对这些数据进行聚类分析<br>论文采取的是一种优化的Kmeans聚类算法，称为FCM</p>
 <p>FCM（Fuzzy C-Means，模糊C均值）算法是一种用于数据聚类的模糊逻辑方法。它是一种改进的K-均值聚类算法，允许一个数据点以不同的概率属于多个类别。FCM算法在许多领域都有应用，包括图像分割、模式识别、数据分析等。</p>
-<h3 id="fcm算法的原理和步骤：">FCM算法的原理和步骤：</h3>
+<h3 id="fcm算法的原理和步骤">FCM算法的原理和步骤：</h3>
 <ol>
 <li><p><strong>初始化</strong> ：选择聚类的数量C，并随机选择C个对象作为初始聚类中心。</p>
 </li>
@@ -222,7 +260,7 @@ fig_ratings.show()</p>
 <li><p><strong>得到聚类结果</strong> ：最终的聚类中心和数据点的隶属度表示了数据的聚类结果。</p>
 </li>
 </ol>
-<h3 id="fcm算法的数学表达：">FCM算法的数学表达：</h3>
+<h3 id="fcm算法的数学表达">FCM算法的数学表达：</h3>
 <p>FCM的目标是最小化以下目标函数：</p>
 <p>[latex]
 <span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.109em;">U</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span></span><span class="mspace newline"></span><span class="base"><span class="strut" style="height:2.9291em;vertical-align:-1.2777em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6514em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.2777em;"><span></span></span></span></span></span></span><span class="mspace newline"></span><span class="base"><span class="strut" style="height:3.0652em;vertical-align:-1.4138em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6514em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">e</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.4138em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">u</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.7144em;"><span style="top:-2.453em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">ij</span></span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">m</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3831em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-2.453em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">ij</span></span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3831em;"><span></span></span></span></span></span></span></span></span></span></span></p>
@@ -241,7 +279,7 @@ fig_ratings.show()</p>
 <li><p>𝐶 是聚类中心的集合。</p>
 </li>
 </ul>
-<h3 id="更新规则：">更新规则：</h3>
+<h3 id="更新规则">更新规则：</h3>
 <ol>
 <li><strong>隶属度更新</strong> ：使用以下公式计算隶属度：</li>
 </ol>
@@ -253,7 +291,7 @@ fig_ratings.show()</p>
 <p>[latex]
 <span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span></span><span class="mspace newline"></span><span class="base"><span class="strut" style="height:2.7463em;vertical-align:-1.1572em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.5891em;"><span style="top:-2.2558em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mspace newline"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8043em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.2029em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">u</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8542em;"><span style="top:-2.4231em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">ij</span></span></span></span><span style="top:-3.1031em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">m</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.413em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.7848em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mspace newline"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8043em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.2029em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">u</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-2.4413em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">ij</span></span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">m</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3948em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1572em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
 <p>其中 𝑥𝑖​ 是原始数据空间中的第 𝑖 个数据点。</p>
-<h3 id="fcm算法的特点：">FCM算法的特点：</h3>
+<h3 id="fcm算法的特点">FCM算法的特点：</h3>
 <ul>
 <li><p><strong>模糊聚类</strong> ：允许数据点<strong>以不同的概率属于多个聚类</strong> 。</p>
 </li>
@@ -265,32 +303,70 @@ fig_ratings.show()</p>
 </li>
 </ul>
 <p>在文章中，FCM算法被用于分析用户的<strong>风险指数</strong> ，通过模糊聚类的方式将用户分为不同的风险等级，这有助于更细致地区分用户的潜在风险，并为反恐措施提供数据支持。</p>
-<p class="img-wrap"><a href="../../assets/images/2024/05/image-36.png" target="_blank" title="点击查看大图"><img src="../../assets/images/2024/05/image-36.png" alt=""></a></p>
+<p class="img-wrap"><a class="img-link" href="../../assets/images/2024/05/image-36.png"><img loading="lazy" decoding="async" src="../../assets/images/2024/05/image-36.png" alt=""></a></p>
 <p><a href="https://www.kaggle.com/code/prateekk94/fuzzy-c-means-clustering-on-iris-dataset/notebook">Fuzzy C-Means Clustering on Iris Dataset (kaggle.com)</a></p>
 <p>这边是Kaggle上面基于Fuzzy C-Means Clustering的一篇实战，这一篇的分析更加深入本质，以此为结</p>
-<h2 id="4启发式算法">4.启发式算法</h2>
+<h2 id="4-启发式算法">4.启发式算法</h2>
 <p><strong>遗传算法(GA)：</strong> 用于解决各种规划问题优化算法，模拟物竞天择的生物进化过程，通过维护一个潜在解的群体执行了多方向的搜索，并支持这些方向上的信息构成和交换。</p>
 <p><strong>粒子群算法(PSO)：</strong> 用于解决各种规划问题优化算法，将每个解看作搜索空间中的一个粒子。每个粒子都有一定的速度，其大小根据自身历史经验和种群经验进行动态调整，通过不断地迭代飞行来寻找空间中最优解的位置。</p>
 <p><strong>模拟退火算法(SA)：</strong> 用于解决各种规划问题优化算法，其出发点是基于物理中固体物质的退火过程与一般组合优化问题之间的相似性。从某一较高初温出发，伴随温度参数的不断下降,结合概率突跳特性在解空间中随机寻找目标函数的全局最优解。</p>
 <p><strong>蒙特卡洛算法：</strong> 用于解决各种规划问题优化算法，是一种使用随机数来解决规划问题的方法，其精确度很大程度取决于实验次数。</p>
-<h2 id="5gradient-boosting">5.Gradient Boosting</h2>
+<h2 id="5-gradient-boosting">5.Gradient Boosting</h2>
 <p><a href="https://www.freezetheflame.cc/2024/05/16/%e5%86%b3%e7%ad%96%e6%a0%91%ef%bc%88decision-tree%ef%bc%89">https://www.freezetheflame.cc/2024/05/16/%e5%86%b3%e7%ad%96%e6%a0%91%ef%bc%88decision-tree%ef%bc%89</a></p>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=data%20science">data science</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2024-05-09/c-templates精粹.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">C++ templates精粹</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2024-05-15/体积光渲染.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">体积光渲染</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#1-蒙特卡罗方法">1.蒙特卡罗方法</a><a class="toc-h2" href="#2-非线性规划以及其他规划方式">2.非线性规划以及其他规划方式</a><a class="toc-h3" href="#2-1非线性规划">2.1非线性规划</a><a class="toc-h3" href="#主程序">主程序：</a><a class="toc-h3" href="#2-2整数规划">2.2整数规划</a><a class="toc-h2" href="#3-聚类分析">3.聚类分析</a><a class="toc-h3" href="#文章解读">文章解读</a><a class="toc-h3" href="#全文概述-by-kimi-ai">全文概述（by kimi AI）</a><a class="toc-h3" href="#模型分解">模型分解：</a><a class="toc-h3" href="#算法原理">算法原理：</a><a class="toc-h3" href="#算法步骤">算法步骤：</a><a class="toc-h3" href="#文章中的应用">文章中的应用：</a><a class="toc-h3" href="#聚类分析详解">聚类分析详解</a><a class="toc-h3" href="#箱线图补充">箱线图补充</a><a class="toc-h3" href="#fcm算法的原理和步骤">FCM算法的原理和步骤：</a><a class="toc-h3" href="#fcm算法的数学表达">FCM算法的数学表达：</a><a class="toc-h3" href="#更新规则">更新规则：</a><a class="toc-h3" href="#fcm算法的特点">FCM算法的特点：</a><a class="toc-h2" href="#4-启发式算法">4.启发式算法</a><a class="toc-h2" href="#5-gradient-boosting">5.Gradient Boosting</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

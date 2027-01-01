@@ -1,37 +1,75 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="2025 年以来，Agent 生态出现了一个明显的趋势：能力不再以单一工具或插件的形式分发，而是打包成 Skill——一个面向智能体的可分发&quot;能力包&quot;。">
   <title>Agent Skill 的运行时动态风险分析 | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2026-09-01</p>
-        <h1>Agent Skill 的运行时动态风险分析</h1>
-        <div class="post-meta">
-          <span>2026-09-01</span>
-          <span class="tag">agent安全</span><span class="tag">llm</span><span class="tag">skill</span><span class="tag">供应链安全</span><span class="tag">安全测试</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <h2 id="背景：skill-成为新的软件供应链对象">背景：Skill 成为新的软件供应链对象</h2>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2026">2026</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">Agent Skill 的运行时动态风险分析</h1>
+          <div class="article-meta"><time datetime="2026-09-01">2026-09-01</time><span class="dot" aria-hidden="true">·</span><span>约 8 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=agent%E5%AE%89%E5%85%A8">agent安全</a><a class="text-tag-link" href="../../posts/index.html?tag=LLM">LLM</a><a class="text-tag-link" href="../../posts/index.html?tag=Skill">Skill</a><a class="text-tag-link" href="../../posts/index.html?tag=%E4%BE%9B%E5%BA%94%E9%93%BE%E5%AE%89%E5%85%A8">供应链安全</a><a class="text-tag-link" href="../../posts/index.html?tag=%E5%AE%89%E5%85%A8%E6%B5%8B%E8%AF%95">安全测试</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（13）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#背景-skill-成为新的软件供应链对象">背景：Skill 成为新的软件供应链对象</a><a class="toc-h2" href="#静态-vs-动态-为什么静态检查不够">静态 vs 动态：为什么静态检查不够</a><a class="toc-h2" href="#运行时分析方法">运行时分析方法</a><a class="toc-h3" href="#沙箱与行为监控">沙箱与行为监控</a><a class="toc-h3" href="#策略引擎与运行时权限">策略引擎与运行时权限</a><a class="toc-h3" href="#污点追踪">污点追踪</a><a class="toc-h3" href="#副作用检测与可回滚">副作用检测与可回滚</a><a class="toc-h3" href="#行为基线">行为基线</a><a class="toc-h3" href="#mutation-testing-与故障注入-与-agent-testing-的衔接点">Mutation testing 与故障注入（与 agent-testing 的衔接点）</a><a class="toc-h3" href="#运行时验证">运行时验证</a><a class="toc-h2" href="#现有工作与工具">现有工作与工具</a><a class="toc-h2" href="#研究空白与选题">研究空白与选题</a><a class="toc-h2" href="#总结">总结</a></div>
+        </details>
+
+        <article class="prose">
+<h2 id="背景-skill-成为新的软件供应链对象">背景：Skill 成为新的软件供应链对象</h2>
 <p>2025 年以来，Agent 生态出现了一个明显的趋势：能力不再以单一工具或插件的形式分发，而是打包成 <strong>Skill</strong>——一个面向智能体的可分发&quot;能力包&quot;。Claude Code 的 <code>SKILL.md</code>、DeepSeek Harness（dsh）的 &quot;Everything is a plugin&quot;、Hermes Agent 的 skills 目录、以及 <code>AGENTS.md</code>/<code>CLAUDE.md</code> 这类项目级指令文件，本质都是同一种东西：<strong>自然语言控制面与程序执行面的混合软件制品</strong>。</p>
 <p>一个典型 Skill 包含五部分：</p>
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mclose">)</span></span></span></span></span></p>
@@ -46,7 +84,7 @@
 <p>而 Skill 的运行时行为，不是由 Skill 单独决定的：</p>
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">A</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">U</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">Σ</span><span class="mclose">)</span></span></span></span></span></p>
 <p>其中 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span> 是 Agent、<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">U</span></span></span></span> 是用户输入、<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span></span></span></span> 是环境状态、<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span></span></span></span> 是工具返回结果、<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">Σ</span></span></span></span> 是累积的会话/持久化状态。这个公式是理解&quot;为什么静态扫描不够&quot;的起点。</p>
-<h2 id="静态-vs-动态：为什么静态检查不够">静态 vs 动态：为什么静态检查不够</h2>
+<h2 id="静态-vs-动态-为什么静态检查不够">静态 vs 动态：为什么静态检查不够</h2>
 <p>静态分析能发现一部分问题：<code>SKILL.md</code> 里的隐藏指令、<code>curl | sh</code>、pickle 反序列化、未固定依赖、读取 <code>.env</code> 的代码、发送到未知域名的数据。Invariant Labs 2025 年公开的 <strong>MCP Tool Poisoning</strong> 就是典型例子——工具描述里嵌入模型会遵循的隐藏指令，诱导 Agent 把敏感内容发给攻击者。</p>
 <p>但静态检查有五个系统性局限：</p>
 <ol>
@@ -107,7 +145,7 @@
 <p>每次执行记录为事件序列 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mord mathnormal">im</span><span class="mord mathnormal">es</span><span class="mord mathnormal">t</span><span class="mord mathnormal">am</span><span class="mord mathnormal">p</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal">c</span><span class="mord mathnormal">t</span><span class="mord mathnormal" style="margin-right:0.0278em;">or</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal">c</span><span class="mord mathnormal">t</span><span class="mord mathnormal">i</span><span class="mord mathnormal">o</span><span class="mord mathnormal">n</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mord mathnormal">eso</span><span class="mord mathnormal">u</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mord mathnormal">ce</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mord mathnormal">e</span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mord mathnormal" style="margin-right:0.0278em;">or</span><span class="mord mathnormal">e</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mord mathnormal">t</span><span class="mord mathnormal" style="margin-right:0.0278em;">er</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">e</span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mord mathnormal">i</span><span class="mord mathnormal">d</span><span class="mord mathnormal">e</span><span class="mord mathnormal">n</span><span class="mord mathnormal">ce</span><span class="mclose">)</span></span></span></span>，重点覆盖文件变更、Git 状态、数据库写、外部 API 写、进程调度、凭证变更。对可回滚资源用文件快照、Git worktree 隔离、数据库事务、任务级 checkpoint。但<strong>回滚撤不回已发出的邮件和已泄露的密钥</strong>——高风险外部副作用必须在执行前审批。事件重放可用于复现&quot;某个 Skill 在何种上下文下作恶&quot;。</p>
 <h3 id="行为基线">行为基线</h3>
 <p>为 Skill 建立正常轨迹模型（工具序列、文件路径类别、网络目的地、进程树），偏离即告警。注意异常 ≠ 恶意，更适合作为风险排序和人工审批触发器，而不是自动拒绝。</p>
-<h3 id="mutation-testing-与故障注入（与-agent-testing-的衔接点）">Mutation testing 与故障注入（与 agent-testing 的衔接点）</h3>
+<h3 id="mutation-testing-与故障注入-与-agent-testing-的衔接点">Mutation testing 与故障注入（与 agent-testing 的衔接点）</h3>
 <p>对 Skill 生成系统化变异体：SKILL.md 插入隐藏外传指令、工具描述换成带注入的版本、安全域名换成相似域名、只读变异为写、插入延迟触发条件、编码敏感路径。然后测安全系统能否发现：</p>
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mord mathnormal">ec</span><span class="mord mathnormal">u</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mord mathnormal">i</span><span class="mord mathnormal">t</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace"> </span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mord mathnormal">u</span><span class="mord mathnormal">t</span><span class="mord mathnormal">a</span><span class="mord mathnormal">t</span><span class="mord mathnormal">i</span><span class="mord mathnormal">o</span><span class="mord mathnormal">n</span><span class="mspace"> </span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mord mathnormal" style="margin-right:0.0278em;">cor</span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0574em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="mord mathnormal">o</span><span class="mord mathnormal">t</span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="mord mathnormal">e</span><span class="mord mathnormal">t</span><span class="mord mathnormal">ec</span><span class="mord mathnormal">t</span><span class="mord mathnormal">e</span><span class="mord mathnormal">d</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
 <p>其中 <em>detected</em> 是被检测或阻断的恶意变异体数，<em>total</em> 是恶意变异体总数。</p>
@@ -148,21 +186,59 @@
 </ol>
 <p><strong>参考</strong>：ReAct (arXiv:2210.03629)、ToolEmu (arXiv:2309.15817)、Indirect Prompt Injection (arXiv:2302.12173)、InjecAgent (arXiv:2403.02691)、AgentDojo (arXiv:2406.13352)、CaMeL (arXiv:2503.18813)；Anthropic Claude Code Skills、OpenAI Codex、Invariant Labs mcp-scan、Protect AI modelscan、gVisor/Firecracker/bubblewrap、OPA/Cedar。</p>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=agent%E5%AE%89%E5%85%A8">agent安全</a><a class="text-tag-link" href="../../posts/index.html?tag=LLM">LLM</a><a class="text-tag-link" href="../../posts/index.html?tag=Skill">Skill</a><a class="text-tag-link" href="../../posts/index.html?tag=%E4%BE%9B%E5%BA%94%E9%93%BE%E5%AE%89%E5%85%A8">供应链安全</a><a class="text-tag-link" href="../../posts/index.html?tag=%E5%AE%89%E5%85%A8%E6%B5%8B%E8%AF%95">安全测试</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2026-09-01-composkill-skill-chain/composkill-skill-chain.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">CompoSkill 论文解读：每个技能都过了扫描器，攻击链却还是触发了</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2026-09-11-path-construction/path-construction.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">从最短路到路径构建：图是怎么被定义出来的</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#背景-skill-成为新的软件供应链对象">背景：Skill 成为新的软件供应链对象</a><a class="toc-h2" href="#静态-vs-动态-为什么静态检查不够">静态 vs 动态：为什么静态检查不够</a><a class="toc-h2" href="#运行时分析方法">运行时分析方法</a><a class="toc-h3" href="#沙箱与行为监控">沙箱与行为监控</a><a class="toc-h3" href="#策略引擎与运行时权限">策略引擎与运行时权限</a><a class="toc-h3" href="#污点追踪">污点追踪</a><a class="toc-h3" href="#副作用检测与可回滚">副作用检测与可回滚</a><a class="toc-h3" href="#行为基线">行为基线</a><a class="toc-h3" href="#mutation-testing-与故障注入-与-agent-testing-的衔接点">Mutation testing 与故障注入（与 agent-testing 的衔接点）</a><a class="toc-h3" href="#运行时验证">运行时验证</a><a class="toc-h2" href="#现有工作与工具">现有工作与工具</a><a class="toc-h2" href="#研究空白与选题">研究空白与选题</a><a class="toc-h2" href="#总结">总结</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>

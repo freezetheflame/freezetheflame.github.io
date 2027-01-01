@@ -1,42 +1,79 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="如果你用过 LLaMA、Mistral、Qwen 或者 DeepSeek-V2，肯定在它们的 config.json 里见过 num_attention_heads 和 num_key_value_heads 这两个参数。">
   <title>多头注意力完全图解：MHA/MQA/GQA/MLA的头部关系与数量约束 | Freeze the Flame</title>
+  <script>(function(){try{var s=localStorage.getItem('ftf-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
+<body data-root="../../">
+  <header class="site-header">
+    <div class="site-header-inner">
       <a class="brand" href="../../index.html" aria-label="Freeze the Flame 首页">
-        <span class="brand-mark">F</span>
-        <span>Freeze the Flame</span>
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6" transform="rotate(45 12 12)" fill="var(--accent)"/></svg>
+        <span class="brand-name">Freeze the Flame</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="../../index.html">首页</a>
-        <a href="../../posts/index.html">文章</a>
-        <a href="../../llm-wiki/index.html">LLM Wiki</a>
-        <a href="../../chatbot.html" class="bot-link">Blog Bot</a>
-      </nav>
-    </header>
-
-    <main>
-      <article class="panel article">
-        <p class="eyebrow">2026-06-29</p>
-        <h1>多头注意力完全图解：MHA/MQA/GQA/MLA的头部关系与数量约束</h1>
-        <div class="post-meta">
-          <span>2026-06-29</span>
-          <span class="tag">注意力机制</span><span class="tag">Transformer</span><span class="tag">MHA</span><span class="tag">GQA</span><span class="tag">MLA</span><span class="tag">推理优化</span><span class="tag">KV Cache</span>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../index.html">首页</a>
+          <a href="../../posts/index.html" aria-current="page">文章</a>
+          <a href="../../llm-wiki/index.html">LLM Wiki</a>
+          <a href="../../chatbot.html">Blog Bot</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="search-trigger" data-search-open aria-label="搜索全站文章" title="搜索全站文章 (Ctrl/⌘ + K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-trigger-text">搜索</span>
+            <kbd class="search-kbd" data-search-kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="切换深浅色主题" title="切换深浅色主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          </button>
+          <button type="button" class="icon-button menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开导航菜单">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
-        <p>如果你用过 LLaMA、Mistral、Qwen 或者 DeepSeek-V2，肯定在它们的 config.json 里见过 <code>num_attention_heads</code> 和 <code>num_key_value_heads</code> 这两个参数。前者等于 32 或 64，后者可能是 8、16 或者跟前者一样——这<strong>不是随便选的数字</strong>，这两者的关系直接决定了推理时的 KV Cache 大小和加速比。</p>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" data-mobile-nav aria-label="移动端导航" hidden>
+      <a href="../../index.html">首页</a>
+      <a href="../../posts/index.html" aria-current="page">文章</a>
+      <a href="../../llm-wiki/index.html">LLM Wiki</a>
+      <a href="../../chatbot.html">Blog Bot</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <nav class="article-breadcrumb" aria-label="面包屑">
+      <a href="../../posts/index.html">文章</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="../../posts/index.html?year=2026">2026</a>
+    </nav>
+
+    <div class="article-layout has-toc">
+      <div class="article-main">
+        <header class="article-header">
+          <h1 class="article-title">多头注意力完全图解：MHA/MQA/GQA/MLA的头部关系与数量约束</h1>
+          <div class="article-meta"><time datetime="2026-06-29">2026-06-29</time><span class="dot" aria-hidden="true">·</span><span>约 8 分钟阅读</span></div>
+        <div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B6">注意力机制</a><a class="text-tag-link" href="../../posts/index.html?tag=Transformer">Transformer</a><a class="text-tag-link" href="../../posts/index.html?tag=MHA">MHA</a><a class="text-tag-link" href="../../posts/index.html?tag=GQA">GQA</a><a class="text-tag-link" href="../../posts/index.html?tag=MLA">MLA</a><a class="text-tag-link" href="../../posts/index.html?tag=%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96">推理优化</a><a class="text-tag-link" href="../../posts/index.html?tag=KV%20Cache">KV Cache</a></div>
+        </header>
+
+        <details class="toc-mobile">
+          <summary>本文目录（34）</summary>
+          <div class="toc-mobile-body"><a class="toc-h2" href="#引子-注意力-头-到底是什么">📐 引子：注意力「头」到底是什么？</a><a class="toc-h2" href="#第一章-标准多头注意力-mha">🧩 第一章：标准多头注意力 (MHA)</a><a class="toc-h3" href="#基本概念">基本概念</a><a class="toc-h3" href="#数量关系">数量关系</a><a class="toc-h3" href="#参数规模">参数规模</a><a class="toc-h3" href="#推理瓶颈">推理瓶颈</a><a class="toc-h2" href="#第二章-多查询注意力-mqa">🔗 第二章：多查询注意力 (MQA)</a><a class="toc-h3" href="#动机">动机</a><a class="toc-h3" href="#数量关系-1">数量关系</a><a class="toc-h3" href="#kv-cache-节省">KV Cache 节省</a><a class="toc-h3" href="#代价">代价</a><a class="toc-h2" href="#第三章-分组查询注意力-gqa">👥 第三章：分组查询注意力 (GQA)</a><a class="toc-h3" href="#gqa-的折中方案">GQA 的折中方案</a><a class="toc-h3" href="#数量关系-2">数量关系</a><a class="toc-h3" href="#边界情况">边界情况</a><a class="toc-h3" href="#工业界实践">工业界实践</a><a class="toc-h3" href="#为什么是-g-8-最流行">为什么是 G=8 最流行？</a><a class="toc-h2" href="#第四章-数值约束详解">🔢 第四章：数值约束详解</a><a class="toc-h3" href="#4-1-整除约束">4.1 整除约束</a><a class="toc-h3" href="#4-2-head-维度约束">4.2 Head 维度约束</a><a class="toc-h3" href="#4-3-kv-cache-大小的精确公式">4.3 KV Cache 大小的精确公式</a><a class="toc-h3" href="#4-4-节省率公式">4.4 节省率公式</a><a class="toc-h2" href="#第五章-多头潜在注意力-mla">🧪 第五章：多头潜在注意力 (MLA)</a><a class="toc-h3" href="#deepseek-的创新">DeepSeek 的创新</a><a class="toc-h3" href="#与传统-gqa-的关键区别">与传统 GQA 的关键区别</a><a class="toc-h3" href="#数学原理">数学原理</a><a class="toc-h3" href="#matrix-absorption">Matrix Absorption</a><a class="toc-h3" href="#kv-cache-对比-deepseek-v2-参数">KV Cache 对比（DeepSeek-V2 参数）</a><a class="toc-h2" href="#第六章-总结与速查">📊 第六章：总结与速查</a><a class="toc-h3" href="#核心公式速查">核心公式速查</a><a class="toc-h3" href="#选择指南">选择指南</a><a class="toc-h3" href="#推荐阅读">推荐阅读</a><a class="toc-h2" href="#下一步">🚀 下一步</a><a class="toc-h3" href="#本文配套图解">📊 本文配套图解</a></div>
+        </details>
+
+        <article class="prose">
+<p>如果你用过 LLaMA、Mistral、Qwen 或者 DeepSeek-V2，肯定在它们的 config.json 里见过 <code>num_attention_heads</code> 和 <code>num_key_value_heads</code> 这两个参数。前者等于 32 或 64，后者可能是 8、16 或者跟前者一样——这<strong>不是随便选的数字</strong>，这两者的关系直接决定了推理时的 KV Cache 大小和加速比。</p>
 <p>本文用三张 Excalidraw 图解，把 MHA（标准多头注意力）、MQA（多查询注意力）、GQA（分组查询注意力）和 MLA（多头潜在注意力）的<strong>头部数量关系、整除约束和数值例子</strong>讲清楚。</p>
 <!--more-->
 
-<hr>
-<h2 id="📐-引子：注意力「头」到底是什么？">📐 引子：注意力「头」到底是什么？</h2>
+<h2 id="引子-注意力-头-到底是什么">📐 引子：注意力「头」到底是什么？</h2>
 <p>在 Transformer 中，每个 attention head 是一个独立的&quot;视角&quot;：</p>
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord text"><span class="mord">Head</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">Attention</span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">Q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4684em;vertical-align:-0.95em;"></span><span class="mord text"><span class="mord">softmax</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.5183em;"><span style="top:-2.2528em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8572em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-2.8172em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
 c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
@@ -59,8 +96,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>多个 attention head 的结果拼接后通过输出投影融合：</p>
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">MultiHead</span></span><span class="mopen">(</span><span class="mord mathnormal">Q</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">Concat</span></span><span class="mopen">(</span><span class="mord"><span class="mord text"><span class="mord">Head</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord text"><span class="mord">Head</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">...</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord text"><span class="mord">Head</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0813em;">H</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">O</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span></p>
 <p>所有变体（MHA/MQA/GQA/MLA）的区别，本质上是 <strong>Q、K、V 的头数关系不同</strong>。</p>
-<hr>
-<h2 id="🧩-第一章：标准多头注意力-mha">🧩 第一章：标准多头注意力 (MHA)</h2>
+<h2 id="第一章-标准多头注意力-mha">🧩 第一章：标准多头注意力 (MHA)</h2>
 <h3 id="基本概念">基本概念</h3>
 <p>MHA（Multi-Head Attention）是 Transformer 原始论文中提出的方案。每个 attention head 拥有<strong>独立的 Q、K、V 投影矩阵</strong>。</p>
 <h3 id="数量关系">数量关系</h3>
@@ -105,8 +141,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ul>
 <h3 id="推理瓶颈">推理瓶颈</h3>
 <p>MHA 每生成一个 token 都需要缓存<strong>所有 H 个头的 K 和 V 矩阵</strong>。当 batch size 和序列长度增加时，KV Cache 占用线性增长，成为推理时的主要显存瓶颈。</p>
-<hr>
-<h2 id="🔗-第二章：多查询注意力-mqa">🔗 第二章：多查询注意力 (MQA)</h2>
+<h2 id="第二章-多查询注意力-mqa">🔗 第二章：多查询注意力 (MQA)</h2>
 <h3 id="动机">动机</h3>
 <p>MQA（Multi-Query Attention）由 Shazeer 在 2019 年提出，核心观察是：<strong>解码时 K/V 缓存的带宽压力远大于计算压力</strong>。如果能减少 K/V 头数，KV Cache 就能大幅缩减。</p>
 <h3 id="数量关系-1">数量关系</h3>
@@ -143,8 +178,7 @@ MQA KV Cache / 层 = 2 × 1 × d_h × seq_len × 2 bytes
 <p>以 H=32 为例，MQA 的 KV Cache 仅为 MHA 的 **3.125%**。</p>
 <h3 id="代价">代价</h3>
 <p>共享 K/V 会降低模型的表达能力。在大模型场景下，MQA 的质量损失显著——尤其在不同 head 需要关注不同语义特征时，强制所有 head 共享同一个 K/V 过于激进。</p>
-<hr>
-<h2 id="👥-第三章：分组查询注意力-gqa">👥 第三章：分组查询注意力 (GQA)</h2>
+<h2 id="第三章-分组查询注意力-gqa">👥 第三章：分组查询注意力 (GQA)</h2>
 <h3 id="gqa-的折中方案">GQA 的折中方案</h3>
 <p>GQA（Grouped Query Attention）由 Ainslie 等人 2023 年提出，是 MHA 和 MQA 的<strong>中间地带</strong>。</p>
 <h3 id="数量关系-2">数量关系</h3>
@@ -310,15 +344,14 @@ MQA KV Cache / 层 = 2 × 1 × d_h × seq_len × 2 bytes
 </tr>
 </tbody></table></div>
 <p>可以看到，<strong>G=8 是目前最流行的配置</strong>——LLaMA 70B、Mistral、Mixtral 都选了它。LLaMA 3.1 405B 进一步把 G 降到 8（H=128→每组 16 个 Q 头），以照顾超大规模推理的 KV Cache 开销。</p>
-<h3 id="为什么是-g8-最流行？">为什么是 G=8 最流行？</h3>
+<h3 id="为什么是-g-8-最流行">为什么是 G=8 最流行？</h3>
 <p>这是一个经验权衡：</p>
 <pre><code>G 越小 → KV Cache 越小 → 推理越快 → 但质量越差
 G 越大 → 质量越好 → 但 KV Cache 越大 → 推理越慢
 </code></pre>
 <p>G=8 在质量和速度之间找到了一个较好的平衡点。</p>
-<hr>
-<h2 id="🔢-第四章：数值约束详解">🔢 第四章：数值约束详解</h2>
-<h3 id="41-整除约束">4.1 整除约束</h3>
+<h2 id="第四章-数值约束详解">🔢 第四章：数值约束详解</h2>
+<h3 id="4-1-整除约束">4.1 整除约束</h3>
 <p><strong>硬性要求</strong>：<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9805em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.0556em;"></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin"><span class="mord"><span class="mord mathrm">mod</span></span></span><span class="mspace" style="margin-right:0.0556em;"></span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span><span class="mord mathnormal mtight" style="margin-right:0.0359em;">v</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span></p>
 <p>为什么？因为注意力计算中，Q 需要按组与 K 做带 batch 维度的矩阵乘法：</p>
 <pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">gqa_attention</span>(<span class="hljs-params">Q, K, V, H_q, H_kv</span>):
@@ -335,7 +368,7 @@ G 越大 → 质量越好 → 但 KV Cache 越大 → 推理越慢
     <span class="hljs-comment"># 这里要求 H_q // H_kv 是整数</span>
 </code></pre>
 <p>如果 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span></span></span></span> 不是整数，就会产生&quot;不均匀分组&quot;——有些组多一个 Q head，有些组少一个。这会破坏计算图的规则性，导致无法用统一的 batch matmul 实现。</p>
-<h3 id="42-head-维度约束">4.2 Head 维度约束</h3>
+<h3 id="4-2-head-维度约束">4.2 Head 维度约束</h3>
 <p>每个 attention head 的维度：</p>
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.3435em;vertical-align:-0.9721em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">m</span><span class="mord mathnormal mtight">o</span><span class="mord mathnormal mtight">d</span><span class="mord mathnormal mtight">e</span><span class="mord mathnormal mtight" style="margin-right:0.0197em;">l</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9721em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
 <p>常见取值：64、96、128。</p>
@@ -344,7 +377,7 @@ G 越大 → 质量越好 → 但 KV Cache 越大 → 推理越慢
 <li>K 的总维度：<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">m</span><span class="mord mathnormal mtight">o</span><span class="mord mathnormal mtight">d</span><span class="mord mathnormal mtight">e</span><span class="mord mathnormal mtight" style="margin-right:0.0197em;">l</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span></li>
 <li>V 的总维度：同上</li>
 </ul>
-<h3 id="43-kv-cache-大小的精确公式">4.3 KV Cache 大小的精确公式</h3>
+<h3 id="4-3-kv-cache-大小的精确公式">4.3 KV Cache 大小的精确公式</h3>
 <pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">kv_cache_size</span>(<span class="hljs-params">
     num_layers: <span class="hljs-built_in">int</span>,
     batch_size: <span class="hljs-built_in">int</span>,
@@ -368,7 +401,7 @@ num_layers = 32
 总 KV Cache = 32 × 4 × 32 MB ≈ 4 GB
 </code></pre>
 <p>如果换成 MHA（H_kv=32），总 KV Cache 将变成 16 GB——4 倍差距。</p>
-<h3 id="44-节省率公式">4.4 节省率公式</h3>
+<h3 id="4-4-节省率公式">4.4 节省率公式</h3>
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord text"><span class="mord">KV Cache </span><span class="mord cjk_fallback">节省倍数</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.1963em;vertical-align:-0.836em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
 <div class="table-wrap"><table>
 <thead>
@@ -404,8 +437,7 @@ num_layers = 32
 <td>32×</td>
 </tr>
 </tbody></table></div>
-<hr>
-<h2 id="🧪-第五章：多头潜在注意力-mla">🧪 第五章：多头潜在注意力 (MLA)</h2>
+<h2 id="第五章-多头潜在注意力-mla">🧪 第五章：多头潜在注意力 (MLA)</h2>
 <h3 id="deepseek-的创新">DeepSeek 的创新</h3>
 <p>MLA（Multi-head Latent Attention）是 DeepSeek-V2 提出的 KV Cache 压缩方案。它的核心思想是：<strong>对 KV 进行低秩压缩，只缓存压缩后的 latent 表示，在计算时再展开</strong>。</p>
 <h3 id="与传统-gqa-的关键区别">与传统 GQA 的关键区别</h3>
@@ -459,7 +491,7 @@ A = Q @ K^T          # 注意力计算
 A = Q_absorbed @ C_KV^T     # 在 latent space 计算
 </code></pre>
 <p>这样<strong>无需显式展开 latent KV</strong>——计算的中间状态在更低的 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0197em;">l</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 维空间中就完成了。这需要自定义 CUDA kernel 来实现，但能带来显著的带宽节省。</p>
-<h3 id="kv-cache-对比（deepseek-v2-参数）">KV Cache 对比（DeepSeek-V2 参数）</h3>
+<h3 id="kv-cache-对比-deepseek-v2-参数">KV Cache 对比（DeepSeek-V2 参数）</h3>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -485,8 +517,7 @@ A = Q_absorbed @ C_KV^T     # 在 latent space 计算
 </tr>
 </tbody></table></div>
 <p>DeepSeek-V2 实测 MLA 可减少约 <strong>75%</strong> 的 KV Cache 占用，同时保持与全注意力相当的质量。</p>
-<hr>
-<h2 id="📊-第六章：总结与速查">📊 第六章：总结与速查</h2>
+<h2 id="第六章-总结与速查">📊 第六章：总结与速查</h2>
 <h3 id="核心公式速查">核心公式速查</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -568,8 +599,7 @@ A = Q_absorbed @ C_KV^T     # 在 latent space 计算
 <li>📖 <a href="https://arxiv.org/abs/2405.04434">DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model</a> — MLA 论文</li>
 <li>📖 <a href="https://arxiv.org/abs/2205.14135">FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness</a> — IO-aware 注意力计算的基础</li>
 </ul>
-<hr>
-<h2 id="🚀-下一步">🚀 下一步</h2>
+<h2 id="下一步">🚀 下一步</h2>
 <p>理解头部关系后，你可以：</p>
 <ol>
 <li><strong>动手改 config</strong>：试试把一个 MHA 模型改为 GQA（通过平均池化合并 K/V head），感受质量损失和速度提升</li>
@@ -577,7 +607,7 @@ A = Q_absorbed @ C_KV^T     # 在 latent space 计算
 <li><strong>用代码验证</strong>：在推理引擎（vLLM / llama.cpp）中比较 MHA/GQA/MQA 的实际吞吐差异</li>
 </ol>
 <p>理解了&quot;头&quot;的关系，你就能在模型配置层面做出明智的推理优化决策——而不是只知道&quot;跑起来&quot;。</p>
-<h3 id="📊-本文配套图解">📊 本文配套图解</h3>
+<h3 id="本文配套图解">📊 本文配套图解</h3>
 <blockquote>
 <p><strong>图1：MHA vs MQA vs GQA 对比图</strong> — Q/K/V 头数和映射关系
 在线查看：<a href="https://excalidraw.com/#json=0osGQ_FXYcqF7-T9nZMRR,Ys0w7R8wGVTctOOLQnh00A">https://excalidraw.com/#json=0osGQ_FXYcqF7-T9nZMRR,Ys0w7R8wGVTctOOLQnh00A</a>
@@ -594,21 +624,59 @@ A = Q_absorbed @ C_KV^T     # 在 latent space 计算
 文件位置：<code>images/mla-principle.excalidraw</code></p>
 </blockquote>
 
-        <div class="button-row">
-          <a href="../../posts/index.html" class="button secondary">返回文章中心</a>
-          <a href="../../chatbot.html" class="button primary">询问 Blog Bot</a>
-        </div>
-      </article>
-    </main>
-  </div>
+        </article>
 
-  <script>
-    window.BLOG_BOT_CONFIG = {
-      endpoint: "https://blog-deepseek-bot.jwshen2344.workers.dev/chat",
-      title: "Blog Bot",
-      launcherText: "Bot"
-    };
-  </script>
-  <script src="../../assets/chatbot-widget.js" defer></script>
+        <footer class="article-footer">
+          <div class="article-footer-tags"><span>标签</span><div class="text-tag-links"><a class="text-tag-link" href="../../posts/index.html?tag=%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B6">注意力机制</a><a class="text-tag-link" href="../../posts/index.html?tag=Transformer">Transformer</a><a class="text-tag-link" href="../../posts/index.html?tag=MHA">MHA</a><a class="text-tag-link" href="../../posts/index.html?tag=GQA">GQA</a><a class="text-tag-link" href="../../posts/index.html?tag=MLA">MLA</a><a class="text-tag-link" href="../../posts/index.html?tag=%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96">推理优化</a><a class="text-tag-link" href="../../posts/index.html?tag=KV%20Cache">KV Cache</a></div></div>
+          <nav class="post-nav" aria-label="相邻文章"><a class="post-nav-card prev" href="../../posts/2026-06-29-flash-attention-deep-dive/flash-attention-deep-dive.html">
+          <span class="post-nav-label">较早一篇</span>
+          <span class="post-nav-title">FlashAttention 完整解析：从原理到 CUDA/Triton 实现</span>
+        </a>
+          <a class="post-nav-card next" href="../../posts/2026-06-29-ai-operator-guide/ai-operator-guide.html">
+          <span class="post-nav-label">较新一篇</span>
+          <span class="post-nav-title">AI算子入门比较指南</span>
+        </a></nav>
+          <p class="article-back"><a href="../../posts/index.html">← 返回全部文章</a></p>
+        </footer>
+      </div>
+      <aside class="article-aside" aria-label="本文目录">
+        <nav class="toc">
+          <p class="toc-title">本文目录</p>
+          <div class="toc-list"><a class="toc-h2" href="#引子-注意力-头-到底是什么">📐 引子：注意力「头」到底是什么？</a><a class="toc-h2" href="#第一章-标准多头注意力-mha">🧩 第一章：标准多头注意力 (MHA)</a><a class="toc-h3" href="#基本概念">基本概念</a><a class="toc-h3" href="#数量关系">数量关系</a><a class="toc-h3" href="#参数规模">参数规模</a><a class="toc-h3" href="#推理瓶颈">推理瓶颈</a><a class="toc-h2" href="#第二章-多查询注意力-mqa">🔗 第二章：多查询注意力 (MQA)</a><a class="toc-h3" href="#动机">动机</a><a class="toc-h3" href="#数量关系-1">数量关系</a><a class="toc-h3" href="#kv-cache-节省">KV Cache 节省</a><a class="toc-h3" href="#代价">代价</a><a class="toc-h2" href="#第三章-分组查询注意力-gqa">👥 第三章：分组查询注意力 (GQA)</a><a class="toc-h3" href="#gqa-的折中方案">GQA 的折中方案</a><a class="toc-h3" href="#数量关系-2">数量关系</a><a class="toc-h3" href="#边界情况">边界情况</a><a class="toc-h3" href="#工业界实践">工业界实践</a><a class="toc-h3" href="#为什么是-g-8-最流行">为什么是 G=8 最流行？</a><a class="toc-h2" href="#第四章-数值约束详解">🔢 第四章：数值约束详解</a><a class="toc-h3" href="#4-1-整除约束">4.1 整除约束</a><a class="toc-h3" href="#4-2-head-维度约束">4.2 Head 维度约束</a><a class="toc-h3" href="#4-3-kv-cache-大小的精确公式">4.3 KV Cache 大小的精确公式</a><a class="toc-h3" href="#4-4-节省率公式">4.4 节省率公式</a><a class="toc-h2" href="#第五章-多头潜在注意力-mla">🧪 第五章：多头潜在注意力 (MLA)</a><a class="toc-h3" href="#deepseek-的创新">DeepSeek 的创新</a><a class="toc-h3" href="#与传统-gqa-的关键区别">与传统 GQA 的关键区别</a><a class="toc-h3" href="#数学原理">数学原理</a><a class="toc-h3" href="#matrix-absorption">Matrix Absorption</a><a class="toc-h3" href="#kv-cache-对比-deepseek-v2-参数">KV Cache 对比（DeepSeek-V2 参数）</a><a class="toc-h2" href="#第六章-总结与速查">📊 第六章：总结与速查</a><a class="toc-h3" href="#核心公式速查">核心公式速查</a><a class="toc-h3" href="#选择指南">选择指南</a><a class="toc-h3" href="#推荐阅读">推荐阅读</a><a class="toc-h2" href="#下一步">🚀 下一步</a><a class="toc-h3" href="#本文配套图解">📊 本文配套图解</a></div>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-copy">© 2026 Jiawei Shen · Freeze the Flame</p>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../../posts/index.html">文章索引</a>
+        <a href="../../llm-wiki/index.html">LLM Wiki</a>
+        <a href="../../chatbot.html">Blog Bot</a>
+        <a href="../../sitemap.html">网站地图</a>
+        <a href="https://github.com/freezetheflame" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="全站文章搜索">
+    <div class="search-dialog-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search-input placeholder="搜索标题、标签或摘要…" autocomplete="off" aria-label="搜索关键词">
+      <button type="button" class="search-dialog-close" data-search-close aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-dialog-body" data-search-results>
+      <p class="search-hint">输入关键词搜索全部 187 篇文章。</p>
+    </div>
+    <div class="search-dialog-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
+<script src="../../assets/site.js" defer></script>
+<script>window.BLOG_BOT_CONFIG={endpoint:"https://blog-deepseek-bot.jwshen2344.workers.dev/chat",title:"Blog Bot"};</script>
+<script src="../../assets/chatbot-widget.js" defer></script>
 </body>
 </html>
